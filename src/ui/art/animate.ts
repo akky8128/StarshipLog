@@ -25,6 +25,10 @@ function prefersStill(): boolean {
 /** キャンバスを描き、画面にあるあいだ一定の間隔で描き直す（水面・明かりの瞬き） */
 export function animate(canvas: HTMLCanvasElement, draw: (frame: number) => void): HTMLCanvasElement {
   draw(frame)
+  // 画面に置かれた後、置き場所の大きさに合わせて描き直す（描画の前なのでちらつかない）
+  requestAnimationFrame(() => {
+    if (canvas.isConnected) draw(frame)
+  })
   if (prefersStill()) return canvas
   live.add({ canvas, draw })
   if (timer === null) timer = window.setInterval(tick, TICK)

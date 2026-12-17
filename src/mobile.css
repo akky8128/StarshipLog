@@ -1,0 +1,253 @@
+/* スマホ・タッチ操作のための見た目（仮想スティック、地図の切り替え、縦画面の配置） */
+
+/* キーボードとタッチで違う案内（指で操作する画面ではタッチの案内を出す） */
+.for-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .for-keys {
+    display: none;
+  }
+  .for-touch {
+    display: inline;
+  }
+}
+
+/* 地図の拡大と全体の切り替え（スマホで、全体だとマスが小さくなりすぎる地図だけ出る） */
+.map {
+  position: relative;
+}
+
+.map-toggle {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.ground-canvas {
+  cursor: pointer;
+}
+
+/* 宇宙の仮想スティック：触れた所に出る */
+.space {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stick-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border: 2px solid rgba(244, 244, 244, 0.45);
+  border-radius: 50%;
+  pointer-events: none;
+  display: none;
+}
+
+.stick-ring.active {
+  display: block;
+}
+
+.stick-knob {
+  position: absolute;
+  left: 32px;
+  top: 32px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 216, 74, 0.55);
+}
+
+/*
+ * スマホの縦画面：上に状態、まん中に絵（地図・宇宙・船内）、下に文章と操作。
+ * 画面の高さにぴったり収め、ページ全体はスクロールさせない。
+ */
+@media (max-width: 600px) {
+  html,
+  body {
+    font-size: 15px;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+
+  #app {
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .game-screen {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: calc(100dvh - 12px - env(safe-area-inset-bottom));
+  }
+
+  .game-screen .window {
+    margin-bottom: 0;
+    padding: 6px 10px;
+  }
+
+  .game-screen .status {
+    flex: 0 0 auto;
+    gap: 0 10px;
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+
+  .game-screen .stats {
+    gap: 0 12px;
+  }
+
+  .game-screen .status-goal {
+    font-size: 0.8rem;
+  }
+
+  .game-screen .stage {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .game-screen .map,
+  .game-screen .space {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+    overflow: hidden;
+  }
+
+  .game-screen .map {
+    padding: 6px;
+  }
+
+  .game-screen .message {
+    flex: 0 0 auto;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .game-screen .message.idle {
+    display: none;
+  }
+
+  /* 下の操作：大きな十字ボタン（親指で押しやすく）と、その横のボタン */
+  .game-screen .controls {
+    flex: 0 0 auto;
+    align-items: center;
+  }
+
+  .game-screen .dpad {
+    grid-template-columns: repeat(3, 62px);
+    grid-template-rows: repeat(3, 52px);
+    gap: 5px;
+  }
+
+  .game-screen .pad {
+    font-size: 1.3rem;
+  }
+
+  .game-screen .pad.up {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .game-screen .pad.left {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .game-screen .pad.right {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .game-screen .pad.down {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .game-screen .menu-buttons .btn {
+    padding: 10px 12px;
+  }
+
+  /* 宇宙では画面をなぞって飛ぶので、操縦ボタンの代わりに大きな「近づく」を出す */
+  .game-screen .controls.flying .flight-pad {
+    display: none;
+  }
+
+  .game-screen .controls.flying .menu-buttons {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .game-screen .controls.flying .approach {
+    grid-column: 1 / -1;
+    padding: 14px;
+    font-size: 1.1rem;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* 文章を読む間：上に小さめの絵、下に文章と選択肢。操作ボタンは隠す */
+  .game-screen .overlay {
+    position: static;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .game-screen .overlay .dialog {
+    flex: 1 1 auto;
+    height: 100%;
+    max-height: none;
+    padding: 8px 12px;
+  }
+
+  .game-screen .pages {
+    max-height: none;
+    min-height: 5em;
+  }
+
+  .game-screen.mode-scene.on-ground .map {
+    flex: 0 0 34%;
+  }
+
+  .game-screen.mode-scene.on-ground .overlay {
+    flex: 1 1 0;
+  }
+
+  .game-screen.mode-scene .controls,
+  .game-screen.mode-shop .controls,
+  .game-screen.mode-inventory .controls,
+  .game-screen.mode-ending .controls,
+  .game-screen.mode-scene .message,
+  .game-screen.mode-ending .message,
+  .game-screen.mode-scene.in-space .space,
+  .game-screen.mode-shop .map,
+  .game-screen.mode-shop .space,
+  .game-screen.mode-inventory .map,
+  .game-screen.mode-inventory .space,
+  .game-screen.mode-ending .map,
+  .game-screen.mode-ending .space {
+    display: none;
+  }
+
+  /* 絵の大きさは描画のときに指定されるので、スマホでは画面の幅に合わせて上書きする */
+  .game-screen .scene-art {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 32dvh;
+    object-fit: contain;
+  }
+
+  .game-screen .btn.choice {
+    padding: 10px 8px 10px 28px;
+  }
+}

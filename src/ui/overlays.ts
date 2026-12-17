@@ -5,6 +5,7 @@ import type { Page } from '../engine/text'
 import type { RunState } from '../engine/state'
 import type { UiContext } from './app'
 import { button, h, windowBox } from './dom'
+import { byInput } from './device'
 import { pagerDone } from './pager'
 
 export function overlay(className: string, ...children: (HTMLElement | null)[]): HTMLElement {
@@ -64,7 +65,7 @@ export function renderScene(ctx: UiContext, run: RunState): HTMLElement {
             }),
           ),
         )
-      : h('p', { class: 'hint read-hint' }, 'クリック・Enter で進む'),
+      : h('p', { class: 'hint read-hint' }, byInput('クリック・Enter で進む', 'タップで進む')),
   )
 }
 

@@ -1,13 +1,14 @@
 import type { Choice, GameData } from '../src/data/schema'
 import { reduce } from '../src/engine/game'
-import { tileAt, visibleObjects, type PlacedObject } from '../src/engine/map'
+import { visibleObjects } from '../src/engine/map'
 import { createRng, type Rng } from '../src/engine/rng'
 import { currentScene } from '../src/engine/scene'
 import { distance } from '../src/engine/sector'
 import { blocks, isClosed } from '../src/engine/closures'
+import { walkPath } from '../src/engine/path'
 import { fuelPrice, shopProducts } from '../src/engine/shop'
 import { goalPois, nearbyPoi, visiblePois } from '../src/engine/space'
-import type { Action, Dir, FlyInput, Poi, RunState } from '../src/engine/state'
+import type { Action, FlyInput, Poi, RunState } from '../src/engine/state'
 import { buildContext, currentGoal, fill, renderPages } from '../src/engine/text'
 
 /** 自動で1周を遊ぶテスト用のプレイヤー。行き止まり・死にすぎ・1周の長さを調べる。 */
@@ -66,51 +67,6 @@ const LEG_LIMIT_SEC = 240
 /** 画面で読む・選ぶ・歩く・飛ぶのにかかるおおよその秒数から、1周の分数を見積もる */
 export function estimateMinutes(s: BotStats): number {
   return (s.pages * 4.5 + s.choices * 3 + s.steps * 0.35 + s.flightSec * 1.2) / 60
-}
-
-const DIRS: readonly [Dir, number, number][] = [
-  ['up', 0, -1],
-  ['down', 0, 1],
-  ['left', -1, 0],
-  ['right', 1, 0],
-]
-
-/** 目的の物の隣まで歩く道（最後の一歩でぶつかる）。危険な地形はなるべく避ける。 */
-function pathTo(state: RunState, data: GameData, target: PlacedObject): Dir[] | null {
-  return search(state, data, target, true) ?? search(state, data, target, false)
-}
-
-function search(state: RunState, data: GameData, target: PlacedObject, avoidHazard: boolean): Dir[] | null {
-  const area = data.areas[state.area]
-  if (!area) return null
-  const blocked = new Set(visibleObjects(state, data).map((o) => `${o.x},${o.y}`))
-  const start = `${state.x},${state.y}`
-  const prev = new Map<string, [string, Dir] | null>([[start, null]])
-  const queue: [number, number][] = [[state.x, state.y]]
-  while (queue.length > 0) {
-    const [x, y] = queue.shift() as [number, number]
-    for (const [dir, dx, dy] of DIRS) {
-      const nx = x + dx
-      const ny = y + dy
-      if (nx === target.x && ny === target.y) {
-        const path: Dir[] = [dir]
-        let k: string = `${x},${y}`
-        while (prev.get(k)) {
-          const [pk, pd] = prev.get(k) as [string, Dir]
-          path.unshift(pd)
-          k = pk
-        }
-        return path
-      }
-      const key = `${nx},${ny}`
-      const tile = tileAt(area, nx, ny)
-      if (!tile?.walkable || blocked.has(key) || prev.has(key)) continue
-      if (avoidHazard && tile.hazard) continue
-      prev.set(key, [`${x},${y}`, dir])
-      queue.push([nx, ny])
-    }
-  }
-  return null
 }
 
 function endsInDeath(choice: Choice, data: GameData): boolean {
@@ -195,7 +151,7 @@ function exploreAction(state: RunState, data: GameData): Action | string {
   const canAfford = state.stats.money >= 20
   const targets = [...sites, ...(shop && needsSupplies(state) && canAfford && !state.flags['bot:shopped'] ? [shop] : []), ...(ship ? [ship] : [])]
   for (const target of targets) {
-    const path = pathTo(state, data, target)
+    const path = walkPath(state, data, target)
     if (path && path[0]) return { type: 'move', dir: path[0] }
   }
   return `地上で行き先がない（${state.area}）`

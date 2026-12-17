@@ -1,7 +1,9 @@
 import type { GameData } from '../data/schema'
 import { finishRunRecord, syncRecords, type Records } from '../engine/records'
 import { clearRun, loadRecords, saveRecords, saveRun, type LoadResult } from '../engine/save'
-import type { Action, RunState } from '../engine/state'
+import type { Cell } from '../engine/path'
+import type { Action, Dir, RunState } from '../engine/state'
+import type { StickVector } from './stick'
 import type { SafeStore } from './storage'
 
 export type Screen = 'title' | 'name' | 'game' | 'records'
@@ -22,6 +24,8 @@ export interface UiState {
   readonly recall: number
   /** 結末の文章を読み終え、旅の記録を見ているか */
   readonly endingSummary: boolean
+  /** スマホで、地上の地図を拡大せず全体で見ているか */
+  readonly wholeMap: boolean
 }
 
 export interface UiActions {
@@ -39,6 +43,16 @@ export interface UiActions {
   clearRecords(): void
   /** 宇宙の操縦ボタン（画面のボタン用） */
   hold(key: string, down: boolean): void
+  /** 地上で1歩動き、押し続けている間は歩き続ける（十字ボタン用）。離したら stopWalking */
+  walkHold(dir: Dir): void
+  /** タップした所まで自動で歩く（人や物なら、ぶつかって話す・調べる） */
+  walkTo(cell: Cell): void
+  /** 歩き続けるのをやめる */
+  stopWalking(): void
+  /** スマホの地図の、拡大と全体の切り替え */
+  toggleWholeMap(): void
+  /** 仮想スティックの倒し（離したら null） */
+  stick(vector: StickVector | null): void
 }
 
 export interface UiContext {
@@ -71,6 +85,7 @@ export function initialState(loaded: LoadResult['status'], store: SafeStore): Ui
     nameDraft: '',
     inventoryOpen: false,
     confirm: null,
+    wholeMap: false,
     ...FRESH_PAGER,
     notice:
       loaded === 'broken'

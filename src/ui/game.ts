@@ -1,8 +1,11 @@
 import type { GameData } from '../data/schema'
 import { currentGoal } from '../engine/text'
-import type { Dir, RunState } from '../engine/state'
+import type { RunState } from '../engine/state'
 import type { UiContext } from './app'
+import { renderControls } from './controls'
+import { byInput } from './device'
 import { button, h, windowBox } from './dom'
+import { attachStick } from './stickPad'
 import { groundCanvas } from './art/ground'
 import { renderEnding } from './ending'
 import { renderInventory, renderScene, renderShop } from './overlays'
@@ -56,67 +59,46 @@ function renderStatus(run: RunState, data: GameData): HTMLElement {
   )
 }
 
-function renderMap(run: RunState, data: GameData): HTMLElement {
-  const area = data.areas[run.area]
+/** 地上の地図。スマホでは主人公の周りを拡大し、「全体」ボタンで地図全体と切り替える。タップした所へ歩く */
+function renderMap(ctx: UiContext, run: RunState): HTMLElement {
+  const area = ctx.data.areas[run.area]
   if (!area) return windowBox('map')
-  return windowBox(`map theme-${area.theme}`, groundCanvas(run, data))
+  const toggle = button('', () => ctx.actions.toggleWholeMap(), { class: 'btn tiny map-toggle' })
+  toggle.hidden = true
+  const canvas = groundCanvas(run, ctx.data, {
+    wantWhole: ctx.state.wholeMap,
+    onTap: (cell) => ctx.actions.walkTo(cell),
+    onChoice: (choice) => {
+      toggle.hidden = !choice.canToggle
+      toggle.textContent = choice.mode === 'zoom' ? '全体を見る' : '拡大する'
+    },
+  })
+  return windowBox(`map theme-${area.theme}`, canvas, toggle)
 }
 
-function renderSpace(): HTMLElement {
-  return windowBox('space', h('canvas', { class: 'space-canvas', attrs: { 'data-space': '', role: 'img', 'aria-label': '宇宙の様子' } }))
+function renderSpace(ctx: UiContext): HTMLElement {
+  const box = windowBox('space', h('canvas', { class: 'space-canvas', attrs: { 'data-space': '', role: 'img', 'aria-label': '宇宙の様子' } }))
+  attachStick(box, (vector) => ctx.actions.stick(vector))
+  return box
 }
 
-const HINTS: Readonly<Record<string, string>> = {
-  explore: '矢印キーで歩く。人や物にぶつかると、話す・調べる。光る枠の場所が物語の続き。船に戻ると酸素を補給し、出航できる。',
-  space: '↑で噴射、↓で逆噴射、←→で向きを変える。「！」の場所が目的地。近づいて Enter。M で船内へ。',
+const HINTS: Readonly<Record<string, [string, string]>> = {
+  explore: [
+    '矢印キーで歩く。人や物にぶつかると、話す・調べる。光る枠の場所が物語の続き。船に戻ると酸素を補給し、出航できる。',
+    '十字ボタンか、地図をタップして歩く。人や物をタップすると、話す・調べる。光る枠の場所が物語の続き。',
+  ],
+  space: [
+    '↑で噴射、↓で逆噴射、←→で向きを変える。「！」の場所が目的地。近づいて Enter。M で船内へ。',
+    '画面をなぞった向きへ船が進む。「！」の場所が目的地。近づいたら「近づく」。',
+  ],
 }
 
 function renderMessage(run: RunState, notice: string | null): HTMLElement {
-  const text = run.message ?? HINTS[run.mode.kind] ?? ''
-  return windowBox('message', h('p', { attrs: { 'aria-live': 'polite' } }, text), notice ? h('p', { class: 'notice' }, notice) : null)
-}
-
-function holdButton(ctx: UiContext, label: string, control: string, cls: string): HTMLButtonElement {
-  const el = button(label, () => undefined, { class: `btn pad ${cls}`, title: label })
-  const press = (down: boolean) => (event: Event) => {
-    event.preventDefault()
-    ctx.actions.hold(control, down)
-  }
-  el.addEventListener('pointerdown', press(true))
-  ;['pointerup', 'pointerleave', 'pointercancel'].forEach((type) => el.addEventListener(type, press(false)))
-  return el
-}
-
-function renderControls(ctx: UiContext, run: RunState): HTMLElement {
-  const free = !ctx.state.inventoryOpen
-  const exploring = run.mode.kind === 'explore' && free
-  const flying = run.mode.kind === 'space' && free
-  const move = (dir: Dir) => () => ctx.actions.dispatch({ type: 'move', dir })
-  const pad = (label: string, dir: Dir, cls: string): HTMLButtonElement =>
-    button(label, move(dir), { class: `btn pad ${cls}`, disabled: !exploring, title: label })
-  const dpad = flying
-    ? h(
-        'div',
-        { class: 'dpad' },
-        holdButton(ctx, '噴射', 'thrust', 'up'),
-        holdButton(ctx, '←', 'left', 'left'),
-        holdButton(ctx, '→', 'right', 'right'),
-        holdButton(ctx, '逆噴射', 'reverse', 'down'),
-      )
-    : h('div', { class: 'dpad' }, pad('↑', 'up', 'up'), pad('←', 'left', 'left'), pad('→', 'right', 'right'), pad('↓', 'down', 'down'))
-  return h(
-    'div',
-    { class: 'controls' },
-    dpad,
-    h(
-      'div',
-      { class: 'menu-buttons' },
-      flying ? button('近づく（Enter）', () => ctx.actions.dispatch({ type: 'approach' }), { class: 'btn' }) : null,
-      flying ? button('船内へ（M）', () => ctx.actions.dispatch({ type: 'shipMenu' }), { class: 'btn' }) : null,
-      button('持ち物（I）', () => ctx.actions.toggleInventory(true), { class: 'btn', disabled: !(exploring || flying) }),
-      button('記録を見る', () => ctx.actions.goto('records'), { class: 'btn', disabled: !(exploring || flying) }),
-    ),
-  )
+  const hint = HINTS[run.mode.kind]
+  const text = run.message ?? (hint ? byInput(hint[0], hint[1]) : '')
+  // スマホでは、知らせることがない間は伝言の欄を畳む
+  const idle = run.message === null && notice === null
+  return windowBox(idle ? 'message idle' : 'message', h('p', { attrs: { 'aria-live': 'polite' } }, text), notice ? h('p', { class: 'notice' }, notice) : null)
 }
 
 function renderOverlay(ctx: UiContext, run: RunState): HTMLElement | null {
@@ -136,11 +118,12 @@ export function renderGame(ctx: UiContext): HTMLElement {
   const run = ctx.state.run
   if (!run) return h('div', { class: 'screen' }, button('タイトルへ', () => ctx.actions.backToTitle()))
   const inSpace = run.poi === null
+  const overlayKind = ctx.state.inventoryOpen && (run.mode.kind === 'explore' || run.mode.kind === 'space') ? 'inventory' : run.mode.kind
   return h(
     'div',
-    { class: 'screen game-screen' },
+    { class: `screen game-screen mode-${overlayKind} ${inSpace ? 'in-space' : 'on-ground'}` },
     renderStatus(run, ctx.data),
-    h('div', { class: 'stage' }, inSpace ? renderSpace() : renderMap(run, ctx.data), renderOverlay(ctx, run)),
+    h('div', { class: 'stage' }, inSpace ? renderSpace(ctx) : renderMap(ctx, run), renderOverlay(ctx, run)),
     renderMessage(run, ctx.state.notice),
     renderControls(ctx, run),
   )

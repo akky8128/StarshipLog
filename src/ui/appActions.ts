@@ -4,9 +4,10 @@ import { lastStory, startRunRecord, EMPTY_RECORDS } from '../engine/records'
 import { createRng } from '../engine/rng'
 import { createRun, randomName, sanitizeName } from '../engine/run'
 import { clearRun, loadRun, saveRecords, saveRun } from '../engine/save'
-import type { RunState } from '../engine/state'
+import type { Action, RunState } from '../engine/state'
 import { FRESH_PAGER, PLAY_FAILED, newSeed, type UiActions, type UiState } from './appState'
 import type { Flight } from './flight'
+import type { Walker } from './walker'
 import { advancePager, currentPages, inRecall } from './pager'
 import type { SafeStore } from './storage'
 
@@ -15,6 +16,7 @@ export interface ActionDeps {
   readonly data: GameData
   readonly store: SafeStore
   readonly flight: Flight
+  readonly walker: Walker
   getState(): UiState
   set(patch: Partial<UiState>): void
   /** 画面を描き直さずに状態だけ変える（名前の入力中にカーソルを失わないように） */
@@ -53,6 +55,15 @@ function advance(d: ActionDeps): void {
   if (next.page !== state.page || next.typed !== state.typed) d.set(next)
 }
 
+/** 遊びを1手進めて画面に反映する（自動の歩きの1歩もここを通る） */
+export function playStep(d: ActionDeps, action: Action): void {
+  const prev = d.getState().run
+  if (!prev || prev.mode.kind === 'ending') return
+  const run = safeReduce(prev, action, d.data)
+  if (run === null) return d.set({ notice: PLAY_FAILED })
+  if (run !== prev) d.commit(prev, run)
+}
+
 export function createActions(d: ActionDeps): UiActions {
   const { data, store, set } = d
   return {
@@ -71,11 +82,9 @@ export function createActions(d: ActionDeps): UiActions {
       set({ screen: 'game', run: result.run, inventoryOpen: false, notice: null, ...FRESH_PAGER })
     },
     dispatch: (action) => {
-      const prev = d.getState().run
-      if (!prev || prev.mode.kind === 'ending') return
-      const run = safeReduce(prev, action, data)
-      if (run === null) return set({ notice: PLAY_FAILED })
-      if (run !== prev) d.commit(prev, run)
+      // 自分で動かしたら、タップで始めた自動の歩きはやめる
+      if (action.type === 'move') d.walker.stop()
+      playStep(d, action)
     },
     advance: () => advance(d),
     showSummary: () => set({ endingSummary: true }),
@@ -86,5 +95,10 @@ export function createActions(d: ActionDeps): UiActions {
       set({ records: EMPTY_RECORDS, confirm: null })
     },
     hold: (key, down) => d.flight.hold(key, down),
+    walkHold: (dir) => d.walker.hold(dir),
+    walkTo: (cell) => d.walker.to(cell),
+    stopWalking: () => d.walker.stop(),
+    toggleWholeMap: () => set({ wholeMap: !d.getState().wholeMap }),
+    stick: (vector) => d.flight.stick(vector),
   }
 }

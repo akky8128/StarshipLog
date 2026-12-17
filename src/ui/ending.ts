@@ -6,6 +6,7 @@ import type { RunState } from '../engine/state'
 import type { UiContext } from './app'
 import { portraitCanvas, vignetteCanvas } from './art/pictures'
 import { button, h } from './dom'
+import { byInput } from './device'
 import { overlay, renderPagesBox } from './overlays'
 import { currentPages, pagerDone } from './pager'
 
@@ -107,7 +108,7 @@ function renderRecall(ctx: UiContext, run: RunState, cards: readonly RecallCard[
       { class: 'recall-stage', attrs: { 'aria-live': 'polite' }, onClick: () => ctx.actions.advance() },
       card.kind === 'choice' ? choiceCard(ctx, run, card) : personCard(card),
     ),
-    h('p', { class: 'hint read-hint' }, `${index + 1} / ${cards.length}　クリック・Enter で次へ`),
+    h('p', { class: 'hint read-hint' }, `${index + 1} / ${cards.length}　`, byInput('クリック・Enter で次へ', 'タップで次へ')),
   )
 }
 
@@ -125,6 +126,6 @@ export function renderEnding(ctx: UiContext, run: RunState): HTMLElement {
     renderPagesBox(ctx, pages),
     done
       ? h('div', { class: 'choices' }, button('旅の記録を見る', () => ctx.actions.showSummary(), { class: 'btn choice' }))
-      : h('p', { class: 'hint read-hint' }, 'クリック・Enter で進む'),
+      : h('p', { class: 'hint read-hint' }, byInput('クリック・Enter で進む', 'タップで進む')),
   )
 }

@@ -1,4 +1,5 @@
 import './style.css'
+import './mobile.css'
 import { loadGameData } from './data/index'
 import { startApp } from './ui/app'
 import { createSafeStore } from './ui/storage'

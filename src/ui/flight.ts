@@ -2,6 +2,7 @@ import type { GameData } from '../data/schema'
 import { reduce } from '../engine/game'
 import type { FlyInput, RunState } from '../engine/state'
 import { drawSpace } from './space/draw'
+import { stickInput, type StickVector } from './stick'
 
 /** 宇宙での操縦。画面全体を描き直さず、キャンバスだけを毎コマ描く。 */
 export interface FlightOptions {
@@ -26,6 +27,8 @@ export interface Flight {
   releaseAll(): void
   /** 宇宙の画面が出ていれば、描画を始める */
   wake(): void
+  /** 仮想スティックの倒し（離したら null）。倒している間はボタンやキーより優先する */
+  stick(vector: StickVector | null): void
 }
 
 const KEY_CONTROLS: Readonly<Record<string, string>> = {
@@ -65,7 +68,7 @@ function safeFly(opt: FlightOptions, run: RunState, input: FlyInput, dt: number)
 }
 
 /** 1コマ進めて描く。続けて描くなら true */
-function step(opt: FlightOptions, held: ReadonlySet<string>, clock: Clock, now: number): boolean {
+function step(opt: FlightOptions, held: ReadonlySet<string>, clock: Clock, now: number, stick: StickVector | null): boolean {
   const run = opt.getRun()
   const canvas = opt.root.querySelector<HTMLCanvasElement>('canvas[data-space]')
   if (!run || !canvas || run.mode.kind !== 'space') {
@@ -77,7 +80,7 @@ function step(opt: FlightOptions, held: ReadonlySet<string>, clock: Clock, now: 
   const dt = clock.last === 0 ? 0 : Math.min(0.1, (now - clock.last) / 1000)
   clock.last = now
   clock.time += dt
-  const input = inputOf(held)
+  const input = stick ? stickInput(stick, run.ship.angle) : inputOf(held)
   const next = dt > 0 ? safeFly(opt, run, input, dt) : run
   if (next === null) {
     opt.onError()
@@ -114,9 +117,10 @@ function keyHandler(opt: FlightOptions, held: Set<string>): Flight['key'] {
 export function createFlight(opt: FlightOptions): Flight {
   const held = new Set<string>()
   const clock: Clock = { raf: 0, last: 0, lastSave: 0, time: 0 }
+  let stick: StickVector | null = null
   const frame = (now: number): void => {
     clock.raf = 0
-    if (step(opt, held, clock, now)) clock.raf = requestAnimationFrame(frame)
+    if (step(opt, held, clock, now, stick)) clock.raf = requestAnimationFrame(frame)
   }
   const wake = (): void => {
     if (clock.raf !== 0) return
@@ -130,7 +134,14 @@ export function createFlight(opt: FlightOptions): Flight {
       else held.delete(control)
       if (down) wake()
     },
-    releaseAll: () => held.clear(),
+    releaseAll: () => {
+      held.clear()
+      stick = null
+    },
     wake,
+    stick: (vector) => {
+      stick = vector
+      if (vector) wake()
+    },
   }
 }

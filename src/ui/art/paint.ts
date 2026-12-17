@@ -31,10 +31,12 @@ export function createPainter(widthDots: number, heightDots: number, scale: numb
   if (canvas.width !== widthDots * px || canvas.height !== heightDots * px) {
     canvas.width = widthDots * px
     canvas.height = heightDots * px
-    canvas.style.width = `${(widthDots * px) / dpr}px`
-    canvas.style.height = `${(heightDots * px) / dpr}px`
   }
+  canvas.style.width = `${(widthDots * px) / dpr}px`
+  canvas.style.height = `${(heightDots * px) / dpr}px`
   const ctx = canvas.getContext('2d')
+  // 前の描画でずらした原点を戻してから消す
+  ctx?.setTransform(1, 0, 0, 1, 0, 0)
   ctx?.clearRect(0, 0, canvas.width, canvas.height)
   const rect = (x: number, y: number, w: number, h: number, color: string): void => {
     if (!ctx) return

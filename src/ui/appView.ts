@@ -58,6 +58,8 @@ export function createRenderer(d: ViewDeps): () => void {
     const sameView = view === lastView
     lastView = view
     const hasSave = state.screen === 'title' && loadRun(d.store, d.data).status === 'ok'
+    // 描き直すと仮想スティックの部品も作り直されて指を離したのが届かないので、倒しを戻しておく
+    d.flight.stick(null)
     d.root.replaceChildren(renderScreen({ state, data: d.data, actions: d.actions, hasSave }))
     focusAfterRender(d.root, sameView, focusedIndex)
     startTyping()
@@ -75,7 +77,18 @@ export function listenToPage(d: ViewDeps, saveNow: () => void): void {
     if (handleKey(event, { state, data: d.data, actions: d.actions, hasSave: false })) event.preventDefault()
   })
   document.addEventListener('keyup', (event) => d.flight.key(event, false))
-  window.addEventListener('blur', () => d.flight.releaseAll())
+  window.addEventListener('blur', () => {
+    d.flight.releaseAll()
+    d.actions.stopWalking()
+  })
+  // 画面を回したり大きさを変えたりしたら、地図の映し方を合わせ直す（名前の入力中は描き直さない）
+  let resizeTimer = 0
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer)
+    resizeTimer = window.setTimeout(() => {
+      if (d.getState().screen === 'game') d.set({})
+    }, 200)
+  })
   // 飛行中の位置は2秒ごとにしか保存しないので、ページを閉じる時にも保存する
   window.addEventListener('pagehide', saveNow)
 }

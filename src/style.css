@@ -523,12 +523,6 @@ p {
   font-family: var(--font);
 }
 
-@media (max-width: 520px) {
-  html,
-  body {
-    font-size: 15px;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .next-mark {
