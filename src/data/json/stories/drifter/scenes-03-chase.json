@@ -1,0 +1,174 @@
+[
+  {
+    "id": "drifter_hide",
+    "text": [
+      {"t": "{site:drifter_b_hide}の暗がりに、身をひそめた。"},
+      {"t": "船体の外を、何かがゆっくりと横切っていく。"}
+    ],
+    "choices": [
+      {"label": "息をひそめる", "next": "drifter_hide_found"}
+    ]
+  },
+  {
+    "id": "drifter_hide_found",
+    "text": [
+      {"t": "足音。誰かが乗りこんできた。"},
+      {"t": "白い装甲服の一団。胸に、見慣れない紋章がある。", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "{hunter}", "t": "「No.7。そこにいるのはわかっています」", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "{hunter}", "t": "「あなたは英雄になるために生まれた。帰りましょう」", "when": {"pick": "identity", "is": "clone"}},
+      {"t": "黒い作業服の男が、探知機を振りかざしている。", "when": {"pick": "identity", "is": "android"}},
+      {"who": "{hunter}", "t": "「出てこいよ、製品番号七〇四」", "when": {"pick": "identity", "is": "android"}},
+      {"who": "{hunter}", "t": "「不良品は回収して、溶かす。それが仕事でね」", "when": {"pick": "identity", "is": "android"}},
+      {"t": "灰色の外套の老人が、杖をついて立っていた。", "when": {"pick": "identity", "is": "cryo"}},
+      {"who": "{hunter}", "t": "「百年ぶりのお目覚めだね、{name}」", "when": {"pick": "identity", "is": "cryo"}},
+      {"who": "{hunter}", "t": "「君は、知りすぎたまま眠ってしまった」", "when": {"pick": "identity", "is": "cryo"}},
+      {"t": "オルガが売ったのだ。この隠れ場所を。"},
+      {"who": "{companion}", "t": "「どうしましょう……囲まれてます」", "when": {"not": {"pick": "persona", "is": "cynic"}}},
+      {"who": "{companion}", "t": "「情報屋め。だから言ったんだ」", "when": {"pick": "persona", "is": "cynic"}}
+    ],
+    "choices": [
+      {"label": "物陰から不意を突く（HP-5〜25）", "require": {"stat": "hp", "gte": 26}, "effects": [{"meet": "drifter_hunter"}, {"chance": 0.5, "then": [{"stat": "hp", "add": -5}, {"flag": "drifter_strike_clean"}], "else": [{"stat": "hp", "add": -25}]}], "next": "drifter_hide_strike"},
+      {"label": "{companion}と囮作戦をとる", "when": {"counter": "drifter_trust", "gte": 2}, "effects": [{"meet": "drifter_hunter"}, {"log": "{companion}と囮作戦をとった", "quote": "{companion}が、わざと物音を立てて走り出した。"}, {"if": {"counter": "drifter_trust", "gte": 3}, "then": [{"counter": "drifter_trust", "add": 1}, {"goto": "drifter_hide_decoy"}], "else": [{"stat": "hp", "add": -10}, {"goto": "drifter_hide_decoy_rough"}]}]},
+      {"label": "区画の空気を抜いて閉じこめる（酸素-20）", "require": {"stat": "oxygen", "gte": 21}, "effects": [{"stat": "oxygen", "add": -20}, {"meet": "drifter_hunter"}, {"log": "罠で追っ手を足止めした", "quote": "区画の弁を開くと、空気が音を立てて抜けていった。"}], "next": "drifter_hide_trap"},
+      {"label": "姿を見せて話をする", "effects": [{"meet": "drifter_hunter"}, {"log": "追っ手の前に姿を見せた", "quote": "物陰から出て、両手を上げた。"}], "next": "drifter_hide_talk"}
+    ]
+  },
+  {
+    "id": "drifter_hide_strike",
+    "text": [
+      {"t": "背後から飛びかかり、相手を床に押し倒した。"},
+      {"t": "相手は受け身も取れずに倒れ、動かなくなった。", "when": {"flag": "drifter_strike_clean"}},
+      {"t": "もみ合ううちに、肩を壁に強く打ちつけた。", "when": {"flag": "drifter_strike_clean", "is": false}},
+      {"who": "{hunter}", "t": "「……撃ちますか。英雄なら、そうする」", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "{hunter}", "t": "「やるじゃねえか。製品のくせによ」", "when": {"pick": "identity", "is": "android"}},
+      {"who": "{hunter}", "t": "「若いね。私には、もう走る足がない」", "when": {"pick": "identity", "is": "cryo"}},
+      {"t": "相手の腰には、船の鍵と燃料の札がぶら下がっている。"}
+    ],
+    "choices": [
+      {"label": "見逃してやる", "effects": [{"flag": "drifter_spared"}, {"log": "追っ手を見逃した", "quote": "組み伏せた{hunter}が、黙ってこちらを見上げていた。"}], "next": "drifter_hide_spare"},
+      {"label": "相手の船から燃料を奪う（燃料+20）", "effects": [{"stat": "fuel", "add": 20}, {"log": "追っ手の燃料を奪った"}], "next": "drifter_hide_after"}
+    ]
+  },
+  {
+    "id": "drifter_hide_spare",
+    "text": [
+      {"t": "手を離すと、相手は信じられないという顔をした。"},
+      {"who": "{hunter}", "t": "「……英雄らしくない。けれど、覚えておきます」", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "{hunter}", "t": "「甘いな。……まあ、借りにしといてやる」", "when": {"pick": "identity", "is": "android"}},
+      {"who": "{hunter}", "t": "「百年前の君も、そうだったよ。記録で読んだ」", "when": {"pick": "identity", "is": "cryo"}}
+    ],
+    "choices": [
+      {"label": "外へ急ぐ", "next": "drifter_hide_after"}
+    ]
+  },
+  {
+    "id": "drifter_hide_decoy",
+    "text": [
+      {"t": "{companion}が、わざと物音を立てて走り出した。"},
+      {"t": "追っ手がそちらへ向かったすきに、裏の通路へ抜けた。"},
+      {"t": "合流した{companion}は、息を切らせて笑っていた。"},
+      {"who": "{companion}", "t": "「こ、怖かった……でも、うまくいきましたね」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「囮は得意でね。昔から逃げ足だけは速い」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「……あの人たちの動き方は、知ってますから」", "when": {"pick": "persona", "is": "secret"}}
+    ],
+    "choices": [
+      {"label": "外へ急ぐ", "next": "drifter_hide_after"}
+    ]
+  },
+  {
+    "id": "drifter_hide_decoy_rough",
+    "text": [
+      {"t": "{companion}が、わざと物音を立てて走り出した。"},
+      {"t": "だが、足がもつれた。{hunter}の手が、{companion}の襟をつかむ。"},
+      {"t": "とっさに体当たりして、二人で床を転がった。"},
+      {"t": "息の合わない作戦だった。それでも、どうにか裏の通路へ抜けた。"},
+      {"who": "{companion}", "t": "「ご、ごめんなさい……。助けてくれて、ありがとう」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「……悪い。次は、もっとうまくやる」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「どうして……わたしなんかのために」", "when": {"pick": "persona", "is": "secret"}}
+    ],
+    "choices": [
+      {"label": "外へ急ぐ", "next": "drifter_hide_after"}
+    ]
+  },
+  {
+    "id": "drifter_hide_trap",
+    "text": [
+      {"t": "区画の弁を開くと、空気が音を立てて抜けていった。"},
+      {"t": "隔壁の向こうで、追っ手が拳を打ちつけている。"},
+      {"who": "{hunter}", "t": "「逃げても無駄です。あなたは、あなたからは逃げられない」", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "{hunter}", "t": "「覚えてろよ、ポンコツ」", "when": {"pick": "identity", "is": "android"}},
+      {"who": "{hunter}", "t": "「歴史はね、君ひとりでは動かせないよ」", "when": {"pick": "identity", "is": "cryo"}},
+      {"t": "自分の酸素も、ずいぶん減ってしまった。"}
+    ],
+    "choices": [
+      {"label": "外へ急ぐ", "next": "drifter_hide_after"}
+    ]
+  },
+  {
+    "id": "drifter_hide_talk",
+    "text": [
+      {"t": "物陰から出て、両手を上げた。"},
+      {"who": "{hunter}", "t": "「あなたの前に、六人いました。誰も目覚めなかった」", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "{hunter}", "t": "「あなただけが、私たちの希望なのです」", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "{hunter}", "t": "「あんたの頭の中身はな、盗品なんだよ」", "when": {"pick": "identity", "is": "android"}},
+      {"who": "{hunter}", "t": "「死んだ男の記憶さ。持ち主の家族が騒ぎ出した」", "when": {"pick": "identity", "is": "android"}},
+      {"who": "{hunter}", "t": "「君は百年前、ある日の真実を見た」", "when": {"pick": "identity", "is": "cryo"}},
+      {"who": "{hunter}", "t": "「それが表に出ると、今の秩序が崩れるんだ」", "when": {"pick": "identity", "is": "cryo"}},
+      {"t": "そのとき、{companion}が非常灯を叩き割った。"},
+      {"t": "暗闇の中、手を引かれて走った。"}
+    ],
+    "choices": [
+      {"label": "外へ急ぐ", "effects": [{"counter": "drifter_trust", "add": 1}], "next": "drifter_hide_after"}
+    ]
+  },
+  {
+    "id": "drifter_hide_after",
+    "text": [
+      {"t": "{site:drifter_b_hide}の外へ転がり出た。"},
+      {"t": "追っ手の船が、遠くでゆっくりと旋回している。"},
+      {"t": "通信機に、オルガから短い通信が届いた。"},
+      {"who": "オルガ", "t": "「生きてたかい。悪く思うなよ、商売でね」"},
+      {"who": "オルガ", "t": "「詫びに、あんたの船へ燃料を少し送っといた」"},
+      {"who": "オルガ", "t": "「それと、もうひとつ。あんたの{cradle}を教えてやる」"}
+    ],
+    "choices": [
+      {"label": "通信を聞く", "effects": [{"stat": "fuel", "add": 15}], "next": "drifter_go"}
+    ]
+  },
+  {
+    "id": "drifter_beacon",
+    "text": [
+      {"t": "信号の正体は、{v:law}の追跡灯だった。"},
+      {"t": "あたりを通る船の位置を、片っぱしから拾っている。"},
+      {"t": "この船の位置も、とっくに拾われているだろう。"},
+      {"t": "{companion}が、追跡灯の配線をのぞきこんだ。"},
+      {"who": "{companion}", "t": "「偽の位置を流せば、しばらく欺けるかもしれません」", "when": {"not": {"pick": "persona", "is": "cynic"}}},
+      {"who": "{companion}", "t": "「偽の位置を流してやろう。昔取った杵柄だ」", "when": {"pick": "persona", "is": "cynic"}}
+    ],
+    "choices": [
+      {"label": "偽の位置を流す（燃料-10）", "require": {"stat": "fuel", "gte": 11}, "effects": [{"stat": "fuel", "add": -10}, {"chance": 0.7, "then": [{"flag": "drifter_decoy"}, {"goto": "drifter_beacon_done"}], "else": [{"goto": "drifter_beacon_fail"}]}]},
+      {"label": "そのまま離れる"}
+    ]
+  },
+  {
+    "id": "drifter_beacon_done",
+    "text": [
+      {"t": "追跡灯は、遠い宙域にこの船がいると告げ始めた。"},
+      {"t": "しばらくは、追っ手の目をそらせるはずだ。"}
+    ],
+    "choices": [
+      {"label": "信号を離れる"}
+    ]
+  },
+  {
+    "id": "drifter_beacon_fail",
+    "text": [
+      {"t": "配線をつないだ途端、追跡灯が火花を散らして黙りこんだ。"},
+      {"t": "偽の位置は、どこにも流れなかったらしい。"},
+      {"t": "燃料だけが、きれいに減っていた。"}
+    ],
+    "choices": [
+      {"label": "信号を離れる"}
+    ]
+  }
+]

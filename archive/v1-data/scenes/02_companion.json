@@ -1,0 +1,85 @@
+[
+  {
+    "id": "talk1",
+    "text": [
+      { "when": { "persona": "doctor" }, "t": "{companion}「あなたのカプセル、記録が消されていました」\n「誰かが、あなたの過去を隠したかったのかもしれません」" },
+      { "when": { "persona": "smuggler" }, "t": "{companion}「お前のカプセルは、積み荷の目録に載ってなかった」\n「つまり密航者か……それとも、もっとやっかいな荷物か、だ」" },
+      { "when": { "persona": "agent" }, "t": "{companion}「あなたのカプセルについて、何か覚えていることは？」\n「……いえ、ただの好奇心です」" }
+    ],
+    "choices": [
+      { "label": "「助けてくれて、ありがとう」", "effects": [{ "flag": "talk1_done" }, { "counter": "trust", "add": 1 }], "next": "talk1_warm" },
+      { "label": "「あんたこそ、何者なんだ」", "effects": [{ "flag": "talk1_done" }], "next": "talk1_cold" }
+    ]
+  },
+  {
+    "id": "talk1_warm",
+    "text": [
+      { "when": { "persona": "doctor" }, "t": "{companion}は、ほっとしたように笑った。" },
+      { "when": { "persona": "smuggler" }, "t": "{companion}「……礼を言われるのは慣れてないんだ」" },
+      { "when": { "persona": "agent" }, "t": "{companion}は少し驚いた顔をして、目をそらした。" }
+    ],
+    "choices": [{ "label": "話を終える" }]
+  },
+  {
+    "id": "talk1_cold",
+    "text": [
+      { "when": { "persona": "doctor" }, "t": "{companion}「ただの船医ですよ。……信じてもらえないかもしれませんが」" },
+      { "when": { "persona": "smuggler" }, "t": "{companion}「何者でもないさ。金になる荷を運ぶだけの、ただの運び屋だ」" },
+      { "when": { "persona": "agent" }, "t": "{companion}「……調査員だと言ったはずです」\n声が、少しだけ硬くなった。" }
+    ],
+    "choices": [{ "label": "話を終える" }]
+  },
+  {
+    "id": "talk2",
+    "text": [
+      { "when": { "persona": "doctor" }, "t": "{companion}「{site:clue}で、何を見つけたんですか？　顔色が良くないです」" },
+      { "when": { "persona": "smuggler" }, "t": "{companion}「{site:clue}で何を見た？　隠しごとは高くつくぜ」" },
+      { "when": { "persona": "agent" }, "t": "{companion}「{site:clue}で、何か見つかりましたか？」\nどこか、答えを知っているような口ぶりだ。" }
+    ],
+    "choices": [
+      { "label": "見たことを正直に話す", "effects": [{ "flag": "talk2_done" }, { "counter": "trust", "add": 1 }], "next": "talk2_share" },
+      { "label": "「何も見つからなかった」と言う", "effects": [{ "flag": "talk2_done" }], "next": "talk2_hide" }
+    ]
+  },
+  {
+    "id": "talk2_share",
+    "text": [
+      { "t": "あなたは、見たものをすべて話した。" },
+      { "when": { "persona": "doctor" }, "t": "{companion}「話してくれて、ありがとうございます。一緒に答えを探しましょう」" },
+      { "when": { "persona": "smuggler" }, "t": "{companion}「……そいつは、たしかにやっかいな荷物だ。だが乗りかかった船だ」" },
+      { "when": { "persona": "agent" }, "t": "{companion}は長いあいだ黙っていた。\n「……あなたは、正直な人ですね」" }
+    ],
+    "choices": [{ "label": "話を終える" }]
+  },
+  {
+    "id": "talk2_hide",
+    "text": [{ "t": "{companion}は「そうですか」とだけ言った。\n船の中に、気まずい沈黙が流れた。" }],
+    "choices": [{ "label": "話を終える" }]
+  },
+  {
+    "id": "talk3",
+    "text": [
+      { "t": "{companion}「あの存在……{a:name}。あれは、何を望んでいるんだろう」" },
+      { "when": { "flag": "alien_friend" }, "t": "{companion}は、あなたが持ち帰った物をじっと見つめている。" },
+      { "when": { "flag": "alien_hostile" }, "t": "{companion}は、あなたの傷を見て眉をひそめた。" }
+    ],
+    "choices": [
+      { "label": "「わかり合える気がする」", "effects": [{ "flag": "talk3_done" }, { "counter": "trust", "add": 1 }], "next": "talk3_hope" },
+      { "label": "「関わらないほうがいい」", "effects": [{ "flag": "talk3_done" }], "next": "talk3_fear" }
+    ]
+  },
+  {
+    "id": "talk3_hope",
+    "text": [
+      { "when": { "persona": "doctor" }, "t": "{companion}「あなたがそう言うなら、きっとそうなんでしょうね」" },
+      { "when": { "persona": "smuggler" }, "t": "{companion}「異星の連中と商売か。悪くない夢だ」" },
+      { "when": { "persona": "agent" }, "t": "{companion}「……{v:agentOrg}は、そうは考えていません。でも、私は……」\n{companion}は言葉を切った。" }
+    ],
+    "choices": [{ "label": "話を終える" }]
+  },
+  {
+    "id": "talk3_fear",
+    "text": [{ "t": "{companion}は、小さくうなずいた。\n窓の外の闇が、少しだけ濃くなった気がした。" }],
+    "choices": [{ "label": "話を終える" }]
+  }
+]

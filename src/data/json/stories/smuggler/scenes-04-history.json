@@ -1,0 +1,422 @@
+[
+  {
+    "id": "smuggler_client",
+    "text": [
+      { "t": "{site:smuggler_b_client}。香の匂いがたちこめる、薄暗い部屋。" },
+      { "t": "ロウは、絹張りの椅子に深く腰かけていた。小柄な、年老いた女だ。" },
+      { "who": "ロウ", "t": "「よく来たね、{name}。さあ、箱を見せておくれ」" },
+      { "t": "ロウの後ろに、灰色の外套の男が立っている。" },
+      { "t": "襟元に、{v:power}の紋章が光った。" },
+      { "who": "灰色の男", "t": "「中身を確認させてもらう」" },
+      { "t": "男が封印を解く。初めて、積み荷の正体を目にした。", "when": { "flag": "smuggler_opened", "is": false } }
+    ],
+    "choices": [
+      { "label": "箱の中をのぞく", "when": { "flag": "smuggler_opened", "is": false }, "effects": [{ "learn": "cargo" }, { "meet": "smuggler_cargo" }], "next": "smuggler_client_{cargo}" },
+      { "label": "箱を差し出す", "when": { "flag": "smuggler_opened" }, "next": "smuggler_client_{cargo}" }
+    ]
+  },
+  {
+    "id": "smuggler_client_child",
+    "text": [
+      { "t": "箱の中で眠っていたのは、小さな女の子だった。", "when": { "flag": "smuggler_opened", "is": false } },
+      { "t": "首の名札に、『ミリ』とある。裏には『鍵　第七系統』の刻印。", "when": { "flag": "smuggler_opened", "is": false } },
+      { "t": "ミリが、{name}の外套の裾を握りしめている。", "when": { "flag": "smuggler_opened" } },
+      { "who": "灰色の男", "t": "「間違いない。『鍵』の血筋だ」" },
+      { "who": "灰色の男", "t": "「この子の血があれば、止まった門がふたたび開く」", "when": { "pick": "history", "is": "gate" } },
+      { "who": "灰色の男", "t": "「この子の血があれば、眠れる旧艦隊が目を覚ます」", "when": { "pick": "history", "is": "war" } },
+      { "who": "灰色の男", "t": "「この子は、鍵として機械に繋がれる。一生ね」" },
+      { "who": "灰色の男", "t": "「それで{v:conflict}——その問いに、答えが出る」" },
+      { "who": "ミリ", "t": "「……行かなくちゃ、だめ？」", "when": { "flag": "smuggler_opened" } }
+    ],
+    "choices": [
+      { "label": "ミリを渡す", "effects": [{ "take": "smuggler_crate" }, { "take": "smuggler_open_crate" }, { "flag": "smuggler_delivered" }, { "log": "ミリを{v:power}に引き渡した" }], "next": "smuggler_client_paid" },
+      { "label": "やはり渡せない、と告げる", "next": "smuggler_client_flee" }
+    ]
+  },
+  {
+    "id": "smuggler_client_seed",
+    "text": [
+      { "t": "冷却材の中に、ひと抱えほどの卵が沈んでいた。", "when": { "flag": "smuggler_opened", "is": false } },
+      { "t": "ラベルには『{a:name}　生体核』とある。", "when": { "flag": "smuggler_opened", "is": false } },
+      { "who": "灰色の男", "t": "「本物だ。{a:name}の卵」" },
+      { "who": "灰色の男", "t": "「死んだ星に植えれば、星は甦る。生きた星に植えれば、星は死ぬ」" },
+      { "who": "灰色の男", "t": "「{v:rebels}の本拠に植える、と脅すだけでいい。戦は終わる」" },
+      { "who": "灰色の男", "t": "「本当に植えるかどうかは、連中の返事しだいだ」" },
+      { "t": "男の声は、天気の話でもするように平らだった。" }
+    ],
+    "choices": [
+      { "label": "卵を渡す", "effects": [{ "take": "smuggler_crate" }, { "take": "smuggler_open_crate" }, { "flag": "smuggler_delivered" }, { "log": "卵を{v:power}に引き渡した" }], "next": "smuggler_client_paid" },
+      { "label": "やはり渡せない、と告げる", "next": "smuggler_client_flee" }
+    ]
+  },
+  {
+    "id": "smuggler_client_archive",
+    "text": [
+      { "t": "箱の中には、拳ほどのデータ核がひとつ。", "when": { "flag": "smuggler_opened", "is": false } },
+      { "t": "表面に『{v:legend}　最後の記録』と浮かんでいる。", "when": { "flag": "smuggler_opened", "is": false } },
+      { "who": "灰色の男", "t": "「よろしい。これで、余計な真実がひとつ消える」" },
+      { "who": "灰色の男", "t": "「中身を見たかね？ ……見ていようが、同じことだ」" },
+      { "who": "灰色の男", "t": "「歴史は、勝った者が書く。{v:legend}の物語もね」" },
+      { "who": "灰色の男", "t": "「この核は、今夜のうちに炉で溶かす」" }
+    ],
+    "choices": [
+      { "label": "データ核を渡す", "effects": [{ "take": "smuggler_crate" }, { "take": "smuggler_open_crate" }, { "flag": "smuggler_delivered" }, { "log": "記録を{v:power}に引き渡した" }], "next": "smuggler_client_paid" },
+      { "label": "やはり渡せない、と告げる", "next": "smuggler_client_flee" }
+    ]
+  },
+  {
+    "id": "smuggler_client_paid",
+    "text": [
+      { "t": "取引は、あっけなく終わった。" },
+      { "who": "ロウ", "t": "「借金は帳消しだ。これは、おまけだよ」" },
+      { "t": "ロウが放ってよこした硬貨の袋は、ずしりと重かった。" },
+      { "who": "ロウ", "t": "「さあ、お行き。……振り返らないほうが、身のためさ」" },
+      { "t": "灰色の男が、箱を抱えて部屋を出ていく。" },
+      { "t": "閉まる扉の隙間から、ミリの目がこちらを見ていた。", "when": { "pick": "cargo", "is": "child" } },
+      { "t": "箱の中で、卵の光が一度だけ強く瞬いた。", "when": { "pick": "cargo", "is": "seed" } },
+      { "t": "データ核の青い光が、扉の向こうに消えた。", "when": { "pick": "cargo", "is": "archive" } }
+    ],
+    "choices": [
+      { "label": "部屋を出る（お金+120）", "effects": [{ "stat": "money", "add": 120 }, { "chapter": "c5a" }] }
+    ]
+  },
+  {
+    "id": "smuggler_client_flee",
+    "text": [
+      { "who": "ロウ", "t": "「……なんだって？」" },
+      { "t": "ロウの用心棒たちが、一斉に銃を抜いた。" },
+      { "who": "灰色の男", "t": "「残念だ。運び屋ごと、回収させてもらう」" },
+      { "who": "{companion}", "t": "「{name}、こっち！ 換気口から船へ！」", "when": { "not": { "left": "smuggler_companion" } } }
+    ],
+    "choices": [
+      { "label": "箱を抱えて走る（HP-10、しくじればHP-30）", "require": { "stat": "hp", "gte": 31 }, "effects": [{ "if": { "not": { "left": "smuggler_companion" } }, "then": [{ "chance": 0.75, "then": [{ "stat": "hp", "add": -10 }], "else": [{ "stat": "hp", "add": -30 }] }], "else": [{ "chance": 0.45, "then": [{ "stat": "hp", "add": -10 }], "else": [{ "stat": "hp", "add": -30 }] }] }, { "flag": "smuggler_defied" }, { "log": "取引の場から積み荷を奪って逃げた" }], "next": "smuggler_client_escape" },
+      { "label": "煙幕を張って逃げる", "effects": [{ "flag": "smuggler_defied" }, { "flag": "smuggler_tracked" }, { "log": "取引の場から積み荷を奪って逃げた" }], "next": "smuggler_client_smoke" }
+    ]
+  },
+  {
+    "id": "smuggler_client_escape",
+    "text": [
+      { "t": "銃声。肩に焼けるような痛み。それでも、箱は離さなかった。" },
+      { "t": "{ship}に転がりこみ、ハッチを叩き閉める。" },
+      { "who": "ロウ", "t": "「馬鹿だね、{name}。借金も命も、まとめて取り立ててやる」" },
+      { "t": "目指すは{place:smuggler_b_hideout}。{v:rebels}の隠れ家だ。" }
+    ],
+    "choices": [
+      { "label": "飛び立つ", "effects": [{ "chapter": "c4b" }, { "launch": true }] }
+    ]
+  },
+  {
+    "id": "smuggler_client_smoke",
+    "text": [
+      { "t": "床に叩きつけた発煙筒が、部屋を白く塗りつぶした。" },
+      { "t": "咳きこむ声の中を、箱を引きずって走る。" },
+      { "who": "ロウ", "t": "「マグダ！ 聞こえるかい、運び屋が逃げたよ！」" },
+      { "t": "{ship}に転がりこむ。追っ手に、行き先を知られたかもしれない。" },
+      { "t": "目指すは{place:smuggler_b_hideout}。{v:rebels}の隠れ家だ。" }
+    ],
+    "choices": [
+      { "label": "飛び立つ", "effects": [{ "chapter": "c4b" }, { "launch": true }] }
+    ]
+  },
+  {
+    "id": "smuggler_hideout",
+    "text": [
+      { "t": "{site:smuggler_b_hideout}の奥に、灯りがともっていた。" },
+      { "t": "廃船の中で、{v:rebels}の者たちが寝泊まりしている。" },
+      { "t": "痩せた子ども。傷だらけの老人。銃を抱いたまま眠る若者。" },
+      { "who": "ジン", "t": "「来てくれたか、{name}。歓迎する。……何もないけどね」" },
+      { "t": "ジンは、片脚を引きずって歩いてきた。" },
+      { "t": "箱の封を、ジンが切る。初めて、積み荷の正体を目にした。", "when": { "flag": "smuggler_opened", "is": false } }
+    ],
+    "choices": [
+      { "label": "箱の中をのぞく", "when": { "flag": "smuggler_opened", "is": false }, "effects": [{ "learn": "cargo" }, { "meet": "smuggler_cargo" }, { "meet": "smuggler_rebel" }], "next": "smuggler_hideout_{cargo}" },
+      { "label": "積み荷を見せる", "when": { "flag": "smuggler_opened" }, "effects": [{ "meet": "smuggler_rebel" }], "next": "smuggler_hideout_{cargo}" }
+    ]
+  },
+  {
+    "id": "smuggler_hideout_child",
+    "text": [
+      { "t": "箱の中で眠っていたのは、小さな女の子だった。", "when": { "flag": "smuggler_opened", "is": false } },
+      { "who": "ジン", "t": "「この子が『鍵』か。……まだ、こんなに小さいのに」" },
+      { "who": "ジン", "t": "「{v:power}がこの子を手にすれば、門が開く。連中の門がね」", "when": { "pick": "history", "is": "gate" } },
+      { "who": "ジン", "t": "「{v:power}がこの子を手にすれば、旧艦隊が目を覚ます」", "when": { "pick": "history", "is": "war" } },
+      { "who": "ジン", "t": "「この子は、我々が預かる。人質にはしない。……約束はできないが」" },
+      { "who": "ジン", "t": "「いつか、我々にもこの子の血が必要になるかもしれない」" },
+      { "t": "ジンの目は、正直だった。正直すぎるほどに。" }
+    ],
+    "choices": [
+      { "label": "黙ってうなずく", "next": "smuggler_hideout_end" }
+    ]
+  },
+  {
+    "id": "smuggler_hideout_seed",
+    "text": [
+      { "t": "冷却材の中に、ひと抱えほどの卵が沈んでいた。", "when": { "flag": "smuggler_opened", "is": false } },
+      { "who": "ジン", "t": "「{a:name}の卵……本物だ」" },
+      { "who": "ジン", "t": "「我々の母星は、もう長くない。空気が薄れ、畑が枯れていく」" },
+      { "who": "ジン", "t": "「この卵を植えれば、星は甦る。何百万の命が救われる」" },
+      { "who": "ジン", "t": "「もし{v:power}が攻めてくれば……卵には、別の使い方もある」" },
+      { "t": "ジンは、そこで言葉を切った。" }
+    ],
+    "choices": [
+      { "label": "黙ってうなずく", "next": "smuggler_hideout_end" }
+    ]
+  },
+  {
+    "id": "smuggler_hideout_archive",
+    "text": [
+      { "t": "箱の中には、拳ほどのデータ核がひとつ。", "when": { "flag": "smuggler_opened", "is": false } },
+      { "who": "ジン", "t": "「{v:legend}の記録……これで、{v:power}の嘘を暴ける」" },
+      { "t": "ジンは記録を最後まで見た。そして、長いこと黙っていた。" },
+      { "who": "ジン", "t": "「……記録には、続きがある。我々の祖先の罪も、映っている」" },
+      { "who": "ジン", "t": "「公にするなら、前半だけだ。後半は……消すしかない」" },
+      { "who": "ジン", "t": "「勝つためには、きれいな物語が要るんだ」" }
+    ],
+    "choices": [
+      { "label": "黙ってうなずく", "next": "smuggler_hideout_end" }
+    ]
+  },
+  {
+    "id": "smuggler_hideout_end",
+    "text": [
+      { "who": "ジン", "t": "「合流地点で、{v:rebels}の艦隊が待っている。そこで荷を引き渡してほしい」" },
+      { "who": "ジン", "t": "「{v:law}も嗅ぎつけている。急いでくれ」" },
+      { "t": "隠れ家の子どもが、干した果物をひとつ、差し出してきた。" },
+      { "t": "ジンの仲間が、黙って傷の手当てをしてくれた。" },
+      { "who": "ジン", "t": "「燃料も少しなら回せる。……少しだけ、だがな」" }
+    ],
+    "choices": [
+      { "label": "果物を受け取る（HP+30）", "effects": [{ "stat": "hp", "add": 30 }, { "chapter": "c5b" }] },
+      { "label": "燃料を分けてもらう（燃料+20）", "effects": [{ "stat": "fuel", "add": 20 }, { "chapter": "c5b" }] },
+      { "label": "果物を子どもに返す", "effects": [{ "counter": "smuggler_care", "add": 1 }, { "stat": "hp", "add": 20 }, { "chapter": "c5b" }] }
+    ]
+  },
+  {
+    "id": "smuggler_final_a",
+    "text": [
+      { "t": "取引を終えて、星の海へ出た。" },
+      { "t": "前方の宙域に、二つの影があった。" },
+      { "t": "ひとつは{v:power}の巡洋艦。積み荷を乗せて、ゆっくりと離れていく。" },
+      { "t": "もうひとつは、黒い船。マグダだ。" },
+      { "who": "マグダ", "t": "「やあ、{name}。ロウから連絡があってね」" },
+      { "who": "マグダ", "t": "「取引が済んだら、運び屋の居場所を教える。そういう約束だったのさ」" },
+      { "who": "マグダ", "t": "「口封じ、ってやつだよ」" }
+    ],
+    "choices": [
+      { "label": "マグダの言葉を待つ", "when": { "any": [{ "flag": "smuggler_hunter_moved" }, { "flag": "smuggler_hunter_spared" }, { "flag": "smuggler_hunter_paid" }] }, "next": "smuggler_final_a_ally" },
+      { "label": "身構える", "when": { "not": { "any": [{ "flag": "smuggler_hunter_moved" }, { "flag": "smuggler_hunter_spared" }, { "flag": "smuggler_hunter_paid" }] } }, "next": "smuggler_final_a_hostile" }
+    ]
+  },
+  {
+    "id": "smuggler_final_a_ally",
+    "text": [
+      { "who": "マグダ", "t": "「でも、あたしは降りるよ。……借りがあるからね」", "when": { "flag": "smuggler_hunter_moved" } },
+      { "who": "マグダ", "t": "「命の借りは、命で返す。賞金稼ぎの流儀さ」", "when": { "all": [{ "flag": "smuggler_hunter_spared" }, { "flag": "smuggler_hunter_moved", "is": false }] } },
+      { "who": "マグダ", "t": "「金はもうもらった。同じ獲物で二度は稼がない主義でね」", "when": { "all": [{ "flag": "smuggler_hunter_paid" }, { "flag": "smuggler_hunter_moved", "is": false }, { "flag": "smuggler_hunter_spared", "is": false }] } },
+      { "who": "マグダ", "t": "「ロウの金は、腐った匂いがする」" },
+      { "who": "マグダ", "t": "「それより、あの巡洋艦。追いかけるなら、手を貸してもいい」" },
+      { "t": "巡洋艦の灯りが、少しずつ遠ざかっていく。" },
+      { "t": "あの中に、{cargoname}がいる。", "when": { "pick": "cargo", "is": "child" } },
+      { "t": "あの中に、{cargoname}がある。", "when": { "not": { "pick": "cargo", "is": "child" } } }
+    ],
+    "choices": [
+      { "label": "金を手に、静かに去る", "effects": [{ "ending": "smuggler_end_paid" }, { "log": "受け取った金を手に、去った" }] },
+      { "label": "巡洋艦を追う（HP-30）", "require": { "stat": "hp", "gte": 31 }, "effects": [{ "stat": "hp", "add": -30 }], "next": "smuggler_reclaim" },
+      { "label": "誰にも告げず、ひとり遠くへ", "when": { "left": "smuggler_companion" }, "effects": [{ "ending": "smuggler_end_alone" }, { "log": "誰にも告げずに姿を消した" }] }
+    ]
+  },
+  {
+    "id": "smuggler_final_a_hostile",
+    "text": [
+      { "who": "マグダ", "t": "「悪く思うな。これも仕事だ」", "when": { "flag": "smuggler_hunter_beaten", "is": false } },
+      { "who": "マグダ", "t": "「推進器の礼をしに来たよ。利子をつけてね」", "when": { "flag": "smuggler_hunter_beaten" } },
+      { "t": "黒い船の砲門が開く。逃げ場はない。", "when": { "flag": "smuggler_warned", "is": false } },
+      { "t": "黒い船の砲門が開く。だが、取り立て屋の言葉どおりだ。逃げ道は用意してある。", "when": { "flag": "smuggler_warned" } },
+      { "who": "{companion}", "t": "「{name}、まだ手はある！ 巡洋艦の陰に入れば……！」", "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "counter": "smuggler_trust", "gte": 2 }] } },
+      { "t": "{companion}は、うつむいたまま動かない。", "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "counter": "smuggler_trust", "lte": 1 }] } }
+    ],
+    "choices": [
+      { "label": "{companion}の策に乗る（HP-30）", "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "counter": "smuggler_trust", "gte": 2 }] }, "require": { "stat": "hp", "gte": 31 }, "effects": [{ "stat": "hp", "add": -30 }], "next": "smuggler_reclaim" },
+      { "label": "用意した逃げ道へ飛ぶ（燃料-20）", "when": { "all": [{ "flag": "smuggler_warned" }, { "not": { "left": "smuggler_companion" } }] }, "require": { "stat": "fuel", "gte": 21 }, "effects": [{ "stat": "fuel", "add": -20 }], "next": "smuggler_final_a_escape" },
+      { "label": "ひとり全速で逃げる（燃料-20）", "when": { "left": "smuggler_companion" }, "require": { "stat": "fuel", "gte": 21 }, "effects": [{ "ending": "smuggler_end_alone" }, { "stat": "fuel", "add": -20 }, { "log": "マグダの砲火の中を逃げ延びた" }] },
+      { "label": "エンジンを切る", "next": "smuggler_caught" }
+    ]
+  },
+  {
+    "id": "smuggler_reclaim",
+    "text": [
+      { "t": "マグダの船と並んで、巡洋艦を追った。", "when": { "any": [{ "flag": "smuggler_hunter_moved" }, { "flag": "smuggler_hunter_spared" }, { "flag": "smuggler_hunter_paid" }] } },
+      { "t": "{companion}が、黒い船の砲火をかわして、巡洋艦の陰へ滑りこむ。", "when": { "not": { "any": [{ "flag": "smuggler_hunter_moved" }, { "flag": "smuggler_hunter_spared" }, { "flag": "smuggler_hunter_paid" }] } } },
+      { "t": "巡洋艦の格納庫へ、体当たり同然に飛びこんだ。" },
+      { "t": "銃声。煙。腕に走る痛み。" },
+      { "t": "格納庫の奥で、ミリが泣いていた。", "when": { "pick": "cargo", "is": "child" } },
+      { "t": "格納庫の奥で、卵が助けを呼ぶように光っていた。", "when": { "pick": "cargo", "is": "seed" } },
+      { "t": "格納庫の奥で、データ核が明滅していた。", "when": { "pick": "cargo", "is": "archive" } },
+      { "t": "抱えて、走った。{ship}のハッチが閉まる音を、背中で聞いた。" },
+      { "who": "{companion}", "t": "「出します！ つかまって！」", "when": { "not": { "left": "smuggler_companion" } } }
+    ],
+    "choices": [
+      { "label": "飛び去る", "effects": [{ "ending": "smuggler_end_reclaim" }, { "flag": "smuggler_out_reclaim" }, { "log": "積み荷を巡洋艦から奪い返した" }] }
+    ]
+  },
+  {
+    "id": "smuggler_caught",
+    "text": [
+      { "t": "エンジンを切った。計器の灯りが、ひとつずつ消えていく。" },
+      { "t": "黒い船が、ゆっくりと横づけしてくる。" },
+      { "who": "マグダ", "t": "「賢明だね。……悪いが、仕事は仕事だ」" },
+      { "t": "手首に、冷たい手錠がかかった。" },
+      { "who": "{companion}", "t": "「{name}……！」", "when": { "not": { "left": "smuggler_companion" } } }
+    ],
+    "choices": [
+      { "label": "目を閉じる", "effects": [{ "ending": "smuggler_end_caged" }, { "log": "マグダに捕らえられた", "quote": "手首に、冷たい手錠がかかった。" }] }
+    ]
+  },
+  {
+    "id": "smuggler_final_b",
+    "text": [
+      { "t": "合流地点。{v:rebels}の艦隊が、寄せ集めの船を並べて待っていた。" },
+      { "t": "そのとき、背後から{v:law}の艦影が現れた。" },
+      { "who": "ジン", "t": "「急げ、{name}！ 荷をこちらへ！」" },
+      { "t": "そして、もう一隻。黒い船が、{v:law}の前に割りこんだ。", "when": { "any": [{ "flag": "smuggler_hunter_moved" }, { "flag": "smuggler_hunter_spared" }, { "flag": "smuggler_hunter_paid" }] } },
+      { "who": "マグダ", "t": "「借りを返しに来たよ。さっさと行きな！」", "when": { "any": [{ "flag": "smuggler_hunter_moved" }, { "flag": "smuggler_hunter_spared" }] } },
+      { "who": "マグダ", "t": "「勘違いするな。{v:power}の払いが悪いだけさ」", "when": { "all": [{ "flag": "smuggler_hunter_paid" }, { "flag": "smuggler_hunter_moved", "is": false }, { "flag": "smuggler_hunter_spared", "is": false }] } },
+      { "t": "{v:law}の後ろに、黒い船も見えた。マグダは、決着をつける気だ。", "when": { "not": { "any": [{ "flag": "smuggler_hunter_moved" }, { "flag": "smuggler_hunter_spared" }, { "flag": "smuggler_hunter_paid" }] } } },
+      { "t": "{cargoname}を、誰に託すのか。今、決めなければならない。" },
+      { "who": "{companion}", "t": "「どっちを選んでも、ついていきます」", "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "pick": "persona", "is": "kind" }] } },
+      { "who": "{companion}", "t": "「歴史の分かれ目ってやつだ。しくじるなよ」", "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "pick": "persona", "is": "cynic" }] } },
+      { "who": "{companion}", "t": "「今度は、あなたが決めて。わたしは、それに従う」", "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "pick": "persona", "is": "secret" }] } }
+    ],
+    "choices": [
+      { "label": "{v:rebels}に託す", "next": "smuggler_final_banner" },
+      { "label": "誰の手にも渡さない", "when": { "any": [{ "counter": "smuggler_care", "gte": 2 }, { "all": [{ "flag": "smuggler_opened" }, { "counter": "smuggler_trust", "gte": 2 }] }] }, "next": "smuggler_final_free" },
+      { "label": "積み荷を置いて、ひとり逃げる", "when": { "left": "smuggler_companion" }, "effects": [{ "ending": "smuggler_end_alone" }, { "log": "積み荷を宙域に置き去りにした" }] }
+    ]
+  },
+  {
+    "id": "smuggler_final_banner",
+    "text": [
+      { "t": "ミリの手を引いて、ジンの船へ移した。", "when": { "pick": "cargo", "is": "child" } },
+      { "who": "ミリ", "t": "「……また、会える？」", "when": { "pick": "cargo", "is": "child" } },
+      { "t": "卵の箱を、ジンの船へ移した。光が、一度だけ揺れた。", "when": { "pick": "cargo", "is": "seed" } },
+      { "t": "データ核を、ジンの手に渡した。ジンは、それを強く握った。", "when": { "pick": "cargo", "is": "archive" } },
+      { "who": "ジン", "t": "「ありがとう。歴史は、あんたの名を覚えているだろう」" },
+      { "t": "{v:rebels}の艦隊が、一斉に旗を掲げた。" },
+      { "t": "{v:law}の艦影が、ためらうように止まった。" }
+    ],
+    "choices": [
+      { "label": "見届ける", "effects": [{ "ending": "smuggler_end_banner" }, { "flag": "smuggler_out_banner" }, { "log": "積み荷を{v:rebels}に託した" }] }
+    ]
+  },
+  {
+    "id": "smuggler_final_free",
+    "text": [
+      { "t": "ミリの手を握った。ジンの船にも、{v:power}の船にも、乗せない。", "when": { "pick": "cargo", "is": "child" } },
+      { "who": "ミリ", "t": "「わたし、どこへ行くの？」", "when": { "pick": "cargo", "is": "child" } },
+      { "t": "その問いに、ミリが自分で答えられる場所へ。", "when": { "pick": "cargo", "is": "child" } },
+      { "t": "卵を抱えた。これは、誰の武器でもない。", "when": { "pick": "cargo", "is": "seed" } },
+      { "t": "{a:name}の住む宙域へ。卵を、生まれるべき場所へ還す。", "when": { "pick": "cargo", "is": "seed" } },
+      { "t": "データ核を、{ship}の送信機につないだ。", "when": { "pick": "cargo", "is": "archive" } },
+      { "t": "前半も、後半も。切らずに、すべての回線へ。", "when": { "pick": "cargo", "is": "archive" } },
+      { "who": "ジン", "t": "「{name}！ 何をする気だ！」" },
+      { "who": "{companion}", "t": "「……あなたなら、そうすると思った」", "when": { "not": { "left": "smuggler_companion" } } },
+      { "t": "{ship}は、両軍のあいだを抜けて、星図の外へ飛んだ。" }
+    ],
+    "choices": [
+      { "label": "前を向く", "effects": [{ "ending": "smuggler_end_free" }, { "flag": "smuggler_out_free" }, { "log": "積み荷を誰の手にも渡さなかった" }] }
+    ]
+  },
+  {
+    "id": "smuggler_final_a_escape",
+    "text": [
+      { "t": "事前に調べておいた古い採掘坑道へ、{ship}を滑りこませた。" },
+      { "t": "背後で砲火が岩を砕く。だが、迷路のような坑道の奥までは届かない。" },
+      { "who": "マグダ", "t": "「……読んでたのかい。ロウより、あんたのほうが一枚上手だね」" },
+      { "who": "{companion}", "t": "「抜けました！ もう、追ってきません」", "when": { "not": { "left": "smuggler_companion" } } },
+      { "t": "懐の硬貨の袋が、重たく揺れた。" }
+    ],
+    "choices": [
+      { "label": "振り返らずに飛ぶ", "effects": [{ "ending": "smuggler_end_paid" }, { "log": "罠を読んで逃げ道を用意していた" }] }
+    ]
+  },
+  {
+    "id": "smuggler_escort",
+    "text": [
+      { "t": "信号の主は、ロウの紋を描いた小型艇だった。" },
+      { "t": "乗りこんできたのは、港で見かけた取り立て屋だった。" },
+      { "who": "取り立て屋", "t": "「よう、{name}。ここからは、俺が道案内だ」" },
+      { "who": "取り立て屋", "t": "「{place:smuggler_b_client}で、ロウさんと買い手がお待ちかねさ」" },
+      { "t": "男は、{ship}のタンクに燃料を足していった。ロウの差し入れだという。" },
+      { "t": "男は貨物室をのぞきこみ、箱を見て口笛を吹いた。" },
+      { "who": "取り立て屋", "t": "「……おいおい、封が切れてるじゃねえか。ロウさんに知れたら事だぞ」", "when": { "flag": "smuggler_opened" } },
+      { "who": "取り立て屋", "t": "「ひとつ、いいことを教えてやろうか。……タダじゃねえがな」" }
+    ],
+    "choices": [
+      { "label": "話を買う（お金15）", "require": { "stat": "money", "gte": 15 }, "effects": [{ "stat": "fuel", "add": 20 }, { "stat": "money", "add": -15 }, { "flag": "smuggler_warned" }, { "flag": "smuggler_escorted" }], "next": "smuggler_escort_warn" },
+      { "label": "黙って案内させる", "effects": [{ "stat": "fuel", "add": 20 }, { "flag": "smuggler_escorted" }], "next": "smuggler_escort_quiet" }
+    ]
+  },
+  {
+    "id": "smuggler_escort_warn",
+    "text": [
+      { "who": "取り立て屋", "t": "「ロウさんはな、用済みの道具は捨てる主義だ」" },
+      { "who": "取り立て屋", "t": "「取引が済んだら、あんたの居場所を賞金稼ぎに流す手はずさ」" },
+      { "who": "取り立て屋", "t": "「俺から聞いたって言うなよ。……昔のよしみだ」" },
+      { "t": "男はそれきり口をつぐみ、航路を端末に打ちこんだ。" }
+    ],
+    "choices": [
+      { "label": "逃げ道を調べておく" }
+    ]
+  },
+  {
+    "id": "smuggler_escort_quiet",
+    "text": [
+      { "t": "男は鼻歌まじりに、航路を端末に打ちこんだ。" },
+      { "who": "取り立て屋", "t": "「さあ、行きな。ロウさんは、待たされるのが嫌いだ」" },
+      { "t": "小型艇が離れていく。窓の外の星が、やけに冷たく見えた。" }
+    ],
+    "choices": [
+      { "label": "航路をたどる" }
+    ]
+  },
+  {
+    "id": "smuggler_scout",
+    "text": [
+      { "t": "信号の主は、継ぎはぎだらけの古い戦闘艇だった。" },
+      { "t": "操縦席にいたのは、十五、六の少年だった。" },
+      { "who": "斥候の少年", "t": "「あんたが{name}？ ジンさんの使いで来た。テツだ」" },
+      { "who": "テツ", "t": "「隠れ家までの抜け道を案内する。{v:law}の巡回がひどくてさ」" },
+      { "who": "テツ", "t": "「……その箱が、俺たちの切り札なんだろ？」" },
+      { "who": "テツ", "t": "「母さんも妹も、{v:power}の封鎖で死んだ。だから、勝たなきゃ」" },
+      { "t": "テツは自分の戦闘艇から、燃料を少し分けてくれた。" },
+      { "t": "少年の手は、操縦桿を握りしめて白くなっていた。" }
+    ],
+    "choices": [
+      { "label": "「勝ったら、何がしたい」と聞く", "effects": [{ "stat": "fuel", "add": 20 }, { "flag": "smuggler_scouted" }], "next": "smuggler_scout_dream" },
+      { "label": "黙って後に続く", "effects": [{ "stat": "fuel", "add": 20 }, { "flag": "smuggler_scouted" }], "next": "smuggler_scout_follow" }
+    ]
+  },
+  {
+    "id": "smuggler_scout_dream",
+    "text": [
+      { "who": "テツ", "t": "「え？ ……考えたこと、なかった」" },
+      { "who": "テツ", "t": "「勝つことしか、教わらなかったから」" },
+      { "t": "テツは、困ったように笑った。その笑顔は、まだ子どもだった。" },
+      { "t": "この子の未来も、貨物室の積み荷にかかっている。" }
+    ],
+    "choices": [
+      { "label": "後に続く" }
+    ]
+  },
+  {
+    "id": "smuggler_scout_follow",
+    "text": [
+      { "t": "テツの戦闘艇が、岩の群れの隙間を縫って進む。" },
+      { "t": "巡回の灯りが、すぐ脇をかすめていった。" },
+      { "who": "テツ", "t": "「ここまで来れば大丈夫。隠れ家は、{place:smuggler_b_hideout}だ」" }
+    ],
+    "choices": [
+      { "label": "後に続く" }
+    ]
+  }
+]

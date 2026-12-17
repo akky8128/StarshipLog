@@ -1,0 +1,200 @@
+[
+  {
+    "id": "captain_sig_pod",
+    "text": [
+      {"t": "脱出ポッドがひとつ、ゆっくりと回っている。"},
+      {"t": "窓の奥で、男がひとり眠っていた。酸素の残りは、わずか。"},
+      {"t": "植民地から逃げ出した者らしい。熱はない。", "when": {"pick": "disaster", "is": "colony"}},
+      {"t": "客船の乗員の制服を着ている。", "when": {"pick": "disaster", "is": "liner"}},
+      {"t": "公社の作業着。採掘基地から逃げ出したらしい。", "when": {"pick": "disaster", "is": "mine"}},
+      {"who": "{companion}", "t": "「乗せる余裕、ありますか」"}
+    ],
+    "choices": [
+      {"label": "酸素を分けて収容する（酸素-20）", "require": {"stat": "oxygen", "gte": 40}, "effects": [{"stat": "oxygen", "add": -20}, {"counter": "captain_saved", "add": 1}], "next": "captain_sig_pod2"},
+      {"label": "救難ビーコンを付けて離れる", "next": "captain_sig_pod3"}
+    ]
+  },
+  {
+    "id": "captain_sig_pod2",
+    "text": [
+      {"t": "男は目を覚ますと、何度も礼を言った。"},
+      {"t": "船室の生存者は、これで{counter:captain_saved}人になった。"}
+    ],
+    "choices": [
+      {"label": "航行に戻る"}
+    ]
+  },
+  {
+    "id": "captain_sig_pod3",
+    "text": [
+      {"t": "ポッドに小さなビーコンを取りつけた。"}
+    ],
+    "choices": [
+      {"label": "航行に戻る"}
+    ]
+  },
+  {
+    "id": "captain_sig_intercept",
+    "text": [
+      {"t": "雑音の中に、暗号化された通信が混じっている。"},
+      {"t": "トビが、三分で解いてみせた。"},
+      {"who": "暗号通信", "t": "「生存者の数は、少ないほどよい」"},
+      {"who": "暗号通信", "t": "「救助船の動きを、引き続き監視せよ。ヴァイス」"},
+      {"t": "{companion}の指が、一瞬だけ止まった。", "when": {"pick": "persona", "is": "secret"}},
+      {"who": "船医マルタ", "t": "「少ないほどよい、だとさ。救助船に聞かせる言葉かね」"}
+    ],
+    "choices": [
+      {"label": "通信を記録しておく", "effects": [{"flag": "captain_intercept"}]},
+      {"label": "聞かなかったことにする"}
+    ]
+  },
+  {
+    "id": "captain_sig_vulture",
+    "text": [
+      {"t": "古い回収船が、こちらに並んできた。"},
+      {"who": "回収屋", "t": "「よう、救助船。事故のあとは稼ぎどきでね」"},
+      {"who": "回収屋", "t": "「現場の位置を教えてくれりゃ、燃料を分けるぜ」"},
+      {"who": "機関士トビ", "t": "「……あいつら、残された人の荷物まで持ってきますよ」"}
+    ],
+    "choices": [
+      {"label": "現場の位置を売る（燃料+20）", "effects": [{"stat": "fuel", "add": 20}, {"counter": "captain_trust", "add": -1}], "next": "captain_sig_vulture2"},
+      {"label": "燃料を買う（お金20、燃料+15）", "require": {"stat": "money", "gte": 20}, "effects": [{"stat": "money", "add": -20}, {"stat": "fuel", "add": 15}]},
+      {"label": "追い払う"}
+    ]
+  },
+  {
+    "id": "captain_sig_vulture2",
+    "text": [
+      {"t": "回収船は、満足そうに現場のほうへ去っていった。"}
+    ],
+    "choices": [
+      {"label": "航行に戻る"}
+    ]
+  },
+  {
+    "id": "captain_sig_echo",
+    "text": [
+      {"t": "信号の中から、言葉にならない響きが届いた。"},
+      {"t": "{a:name}が、見送ってくれているようだった。", "when": {"flag": "captain_bond"}},
+      {"t": "誰かが、何かを伝えようとしている。", "when": {"flag": "captain_bond", "is": false}},
+      {"t": "その意味は、もうわからない。", "when": {"flag": "captain_bond", "is": false}}
+    ],
+    "choices": [
+      {"label": "耳をすます（HP+10）", "effects": [{"stat": "hp", "add": 10}]}
+    ]
+  },
+  {
+    "id": "captain_land_news",
+    "text": [
+      {"t": "駅の大画面に、ニュースが流れている。"},
+      {"t": "植民地の熱病は『局地的な食中毒』と発表された。", "when": {"pick": "disaster", "is": "colony"}},
+      {"t": "客船の事故は『機関の老朽化』が原因とされた。", "when": {"pick": "disaster", "is": "liner"}},
+      {"t": "落盤は『鉱夫の操作ミス』と報じられた。", "when": {"pick": "disaster", "is": "mine"}},
+      {"who": "{companion}", "t": "「……嘘ばっかりだ」"}
+    ],
+    "choices": [
+      {"label": "画面から目をそらす"}
+    ]
+  },
+  {
+    "id": "captain_land_family",
+    "text": [
+      {"t": "ひとりの老人が、{ship}の船体を見上げていた。"},
+      {"who": "老人", "t": "「救助船かね。息子が、あの事故の現場にいるんだ」"},
+      {"who": "老人", "t": "「名前はハンス。もし会ったら……」"}
+    ],
+    "choices": [
+      {"label": "生存者の名簿を確かめる", "effects": [{"if": {"counter": "captain_saved", "gte": 6}, "then": [{"goto": "captain_land_family_yes"}], "else": [{"goto": "captain_land_family_no"}]}]}
+    ]
+  },
+  {
+    "id": "captain_land_family_yes",
+    "text": [
+      {"who": "船医マルタ", "t": "「あるよ。ハンス。うちの船室で寝てる」"},
+      {"t": "老人は、その場に座りこんで泣いた。"}
+    ],
+    "choices": [
+      {"label": "船室へ案内する", "effects": [{"counter": "captain_trust", "add": 1}]}
+    ]
+  },
+  {
+    "id": "captain_land_family_no",
+    "text": [
+      {"t": "名簿の{counter:captain_saved}人の中に、その名はなかった。", "when": {"counter": "captain_saved", "gte": 1}},
+      {"t": "名簿は、白紙のままだった。", "when": {"counter": "captain_saved", "lte": 0}},
+      {"who": "老人", "t": "「……そうかい。ありがとう、探してくれて」"}
+    ],
+    "choices": [
+      {"label": "見送る"}
+    ]
+  },
+  {
+    "id": "captain_land_scav",
+    "text": [
+      {"t": "残骸の陰で、物音がした。"},
+      {"t": "回収屋の子どもが、壁の配線をはがしていた。"},
+      {"who": "回収屋の子ども", "t": "「見逃してよ。これ売らないと、今夜食べられないんだ」"}
+    ],
+    "choices": [
+      {"label": "酸素ボンベを分けてやる", "when": {"item": "oxygen_tank"}, "effects": [{"take": "oxygen_tank"}, {"counter": "captain_trust", "add": 1}], "next": "captain_land_scav2"},
+      {"label": "見なかったことにする"}
+    ]
+  },
+  {
+    "id": "captain_land_scav2",
+    "text": [
+      {"t": "子どもは、ボンベを抱えて走り去った。"}
+    ],
+    "choices": [
+      {"label": "探索に戻る"}
+    ]
+  },
+  {
+    "id": "captain_adrift",
+    "text": [
+      {"t": "燃料計の針が、ゼロで止まった。"},
+      {"t": "{ship}は星の海の真ん中で、ゆっくりと回っている。"},
+      {"t": "救助船が、救助を待つ側になった。"},
+      {"t": "船室で、{counter:captain_saved}人の生存者が息をひそめている。", "when": {"all": [{"counter": "captain_saved", "gte": 1}, {"flag": "captain_surrendered", "is": false}]}},
+      {"who": "機関士トビ", "t": "「船長……すみません。燃料の計算、甘かったです」"}
+    ],
+    "choices": [
+      {"label": "基地へ救難信号を送る（お金35）", "require": {"stat": "money", "gte": 35}, "effects": [{"stat": "money", "add": -35}, {"stat": "fuel", "add": 25}], "next": "captain_adrift_halva"},
+      {"label": "{a:name}に呼びかける", "when": {"flag": "captain_bond"}, "effects": [{"stat": "fuel", "add": 20}], "next": "captain_adrift_alien"},
+      {"label": "トビと配管から燃料をかき集める（HP-15）", "effects": [{"stat": "hp", "add": -15}, {"stat": "fuel", "add": 10}], "next": "captain_adrift_scrape"}
+    ]
+  },
+  {
+    "id": "captain_adrift_halva",
+    "text": [
+      {"t": "半日後、基地の古い曳航船が、闇の向こうから現れた。"},
+      {"who": "司令ハルヴァ", "t": "「まったく、世話の焼ける船長だ」"},
+      {"who": "司令ハルヴァ", "t": "「燃料代は、あんたの手当から引いとくよ」"}
+    ],
+    "choices": [
+      {"label": "礼を言う"}
+    ]
+  },
+  {
+    "id": "captain_adrift_alien",
+    "text": [
+      {"t": "窓の外に、見覚えのある光がともった。"},
+      {"t": "{ship}の船体が、見えない手に押されるように動きだす。"},
+      {"who": "機関士トビ", "t": "「燃料計が……上がってる。どうやって？」"}
+    ],
+    "choices": [
+      {"label": "光に礼を言う"}
+    ]
+  },
+  {
+    "id": "captain_adrift_scrape",
+    "text": [
+      {"t": "焼けるような配管に手を突っこみ、残りかすを集めた。"},
+      {"t": "トビの手にも、{name}の手にも、赤い火傷が残った。"},
+      {"who": "船医マルタ", "t": "「ふたりとも手を出しな。……まったく、似た者同士だよ」"}
+    ],
+    "choices": [
+      {"label": "先を急ぐ"}
+    ]
+  }
+]

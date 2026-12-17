@@ -1,0 +1,269 @@
+{
+ "sector": {
+  "width": 3000,
+  "height": 1950,
+  "counts": {
+   "planet": 3,
+   "station": 2,
+   "wreck": 2,
+   "signal": 5
+  },
+  "asteroids": 4,
+  "storms": 2
+ },
+ "flight": {
+  "accel": 80,
+  "maxSpeed": 170,
+  "turnRate": 3.0,
+  "drag": 0.04,
+  "fuelPerSec": 3.5,
+  "approach": 28,
+  "sensor": 420,
+  "asteroidDamagePerSec": 7,
+  "stormFuelPerSec": 2.5
+ },
+ "areaPools": {
+  "planet": [
+   "harmonia",
+   "nivl",
+   "zephyra",
+   "ortho"
+  ],
+  "station": [
+   "kessel",
+   "verge",
+   "lumen"
+  ],
+  "wreck": [
+   "hulk_mine",
+   "hulk_liner",
+   "hulk_relay"
+  ]
+ },
+ "histories": [
+  {
+   "id": "gate",
+   "name": "門の崩壊",
+   "desc": "百年あまり前、星々を結ぶ『門』が一斉に止まった。星々は孤立し、燃料は金より高い。",
+   "fuelPrice": 45,
+   "vars": {
+    "era": "門の崩壊から123年",
+    "power": "再接続派",
+    "rebels": "自立派",
+    "conflict": "門を開き直すか、孤立を守るか",
+    "law": "再接続派の巡視船",
+    "outlaw": "燃料を奪う略奪船",
+    "currency": "クレジット",
+    "legend": "門を止めた男"
+   }
+  },
+  {
+   "id": "war",
+   "name": "連邦内戦",
+   "desc": "星々を結ぶ『門』は動いている。だが地球連邦と辺境同盟の内戦は、二十年目に入った。",
+   "fuelPrice": 30,
+   "vars": {
+    "era": "内戦二十年目",
+    "power": "地球連邦",
+    "rebels": "辺境同盟",
+    "conflict": "連邦に従うか、辺境の自由を守るか",
+    "law": "連邦の検問艦",
+    "outlaw": "戦争に乗じた私掠船",
+    "currency": "クレジット",
+    "legend": "辺境の英雄"
+   }
+  }
+ ],
+ "aliens": [
+  {
+   "id": "swarm",
+   "name": "結晶の群れ",
+   "ecology": "結晶に宿る群体の知性。無数の個が、ひとつの意識を分け合っている。",
+   "taboo": "ひとりきりで話しかけること。群れにとって、孤立した個は病んだ存在だ。"
+  },
+  {
+   "id": "warden",
+   "name": "守り手",
+   "ecology": "滅びた文明が遺した自動機械。主を失った今も、遺跡を守り続けている。",
+   "taboo": "偽り。守り手はすべてを記録し、嘘をついた者を排除する。"
+  },
+  {
+   "id": "nomad",
+   "name": "渡り",
+   "ecology": "大気の中を漂う半透明の生き物。音のない歌で語り、星から星へ渡っていく。",
+   "taboo": "物を持ち続けること。渡りにとって、所有は不自由の印だ。"
+  }
+ ],
+ "personas": [
+  {
+   "id": "kind",
+   "name": "誠実で心配性"
+  },
+  {
+   "id": "cynic",
+   "name": "皮肉屋だが情に厚い"
+  },
+  {
+   "id": "secret",
+   "name": "何かを隠している"
+  }
+ ],
+ "companionNames": [
+  "リオ",
+  "カナエ",
+  "ユーリ",
+  "サバ",
+  "ノア",
+  "イツキ",
+  "ミナト",
+  "セナ"
+ ],
+ "shipNames": [
+  "ミラ号",
+  "カリーナ号",
+  "セドナ号",
+  "アルゴ号",
+  "ハヤテ号"
+ ],
+ "playerNames": [
+  "アキラ",
+  "ミオ",
+  "ソラ",
+  "レン",
+  "ハル",
+  "ユキ",
+  "カイ",
+  "ナギ",
+  "ルカ",
+  "トキ",
+  "エル",
+  "シオン"
+ ],
+ "oxygenOutDamage": 6,
+ "products": {
+  "fuel": {
+   "name": "燃料（+20）",
+   "amount": 20,
+   "desc": "船の燃料。推進すると減る。"
+  },
+  "oxygen": {
+   "name": "酸素（+30）",
+   "amount": 30,
+   "price": 20,
+   "desc": "宇宙服の酸素。地上で外を歩くと減る。"
+  }
+ },
+ "adriftScene": "common_adrift",
+ "deathEndings": {
+  "oxygen": "death_oxygen",
+  "wounds": "death_wounds"
+ },
+ "events": [
+  {
+   "id": "ev_pod",
+   "at": "signal",
+   "scene": "common_ev_pod"
+  },
+  {
+   "id": "ev_trader",
+   "at": "signal",
+   "scene": "common_ev_trader"
+  },
+  {
+   "id": "ev_raiders",
+   "at": "signal",
+   "scene": "common_ev_raiders"
+  },
+  {
+   "id": "ev_probe",
+   "at": "signal",
+   "scene": "common_ev_probe"
+  },
+  {
+   "id": "ev_song",
+   "at": "signal",
+   "scene": "common_ev_song"
+  },
+  {
+   "id": "ev_graveyard",
+   "at": "signal",
+   "scene": "common_ev_graveyard"
+  },
+  {
+   "id": "ev_storm_land",
+   "at": "land",
+   "scene": "common_ev_dust",
+   "when": {
+    "place": "planet"
+   }
+  },
+  {
+   "id": "ev_coin_land",
+   "at": "land",
+   "scene": "common_ev_coin"
+  },
+  {
+   "id": "ev_beggar_land",
+   "at": "land",
+   "scene": "common_ev_beggar",
+   "when": {
+    "place": "station"
+   }
+  },
+  {
+   "id": "ev_leak_land",
+   "at": "land",
+   "scene": "common_ev_leak",
+   "when": {
+    "place": "wreck"
+   }
+  }
+ ],
+ "endings": [
+  {
+   "id": "death_oxygen",
+   "title": "息が尽きる",
+   "text": [
+    {
+     "t": "最後の酸素が、ヘルメットの中で細い音を立てた。"
+    },
+    {
+     "t": "見上げた空に、{ship}の灯りが小さく見えた。"
+    },
+    {
+     "t": "あと少しだった。そう思ったのが、最後だった。"
+    }
+   ]
+  },
+  {
+   "id": "death_wounds",
+   "title": "力尽きる",
+   "text": [
+    {
+     "t": "体が言うことをきかない。"
+    },
+    {
+     "t": "{name}の旅は、ここで終わった。"
+    },
+    {
+     "t": "誰かがこの話を拾ってくれるだろうか。"
+    }
+   ]
+  },
+  {
+   "id": "death_adrift",
+   "title": "虚空を漂う",
+   "text": [
+    {
+     "t": "燃料のない船は、星々のあいだをゆっくり回り続ける。"
+    },
+    {
+     "t": "救難信号に応える声は、ついに来なかった。"
+    },
+    {
+     "t": "{ship}は今も、どこかで静かに漂っている。"
+    }
+   ]
+  }
+ ]
+}

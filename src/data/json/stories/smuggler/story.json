@@ -1,0 +1,299 @@
+{
+  "id": "smuggler",
+  "name": "逃亡中の密輸者",
+  "tagline": "その積み荷は、歴史を変える。",
+  "start": {
+    "stats": { "hp": 100, "oxygen": 70, "maxOxygen": 100, "fuel": 50, "maxFuel": 80, "money": 80 },
+    "area": "smuggler_dock",
+    "scene": "smuggler_open",
+    "items": { "smuggler_crate": 1, "oxygen_tank": 1 }
+  },
+  "picks": {
+    "cargo": [
+      { "id": "child", "name": "眠る少女", "desc": "眠らされた少女。古い封印を解く『鍵』の血を引く。積み荷ではなく、ひとりの人間。" },
+      { "id": "seed", "name": "異星の卵", "desc": "異星の存在の卵。ひとつの星を救うことも、滅ぼすこともできる。" },
+      { "id": "archive", "name": "真実の記録", "desc": "伝説の真実を記録したデータ核。公になれば、争いの大義がひっくり返る。" }
+    ]
+  },
+  "words": {
+    "cargoname": [
+      { "t": "ミリ", "when": { "pick": "cargo", "is": "child" } },
+      { "t": "{a:name}の卵", "when": { "pick": "cargo", "is": "seed" } },
+      { "t": "データ核" }
+    ],
+    "cargorole": [
+      { "t": "『鍵』の血を引く少女", "when": { "pick": "cargo", "is": "child" } },
+      { "t": "星を生かしも殺しもする卵", "when": { "pick": "cargo", "is": "seed" } },
+      { "t": "{v:legend}の最後の記録" }
+    ]
+  },
+  "shipScene": "smuggler_ship",
+  "adriftScene": "smuggler_adrift",
+  "closures": [
+    { "at": "start", "when": { "any": [{ "chapter": "c1" }, { "chapter": "c2" }, { "chapter": "c3" }] }, "block": ["shop"], "text": "封鎖のせいで、{here}の店はシャッターを下ろしている。" },
+    { "at": "start", "when": { "any": [{ "chapter": "c2" }, { "chapter": "c3" }] }, "block": ["land"], "text": "{here}の港口を、{v:law}がふさいでいる。手配中の身では降りられない。" },
+    { "at": "start", "when": { "flag": "smuggler_defied" }, "block": ["land"], "text": "{here}の桟橋で、ロウの手下が待ち構えている。降りられない。" }
+  ],
+  "chapters": [
+    { "id": "c1", "goal": "港の封鎖を抜け、船の係留を解く" },
+    { "id": "c2", "goal": [{ "t": "{place:smuggler_b_wreck}で沈んだ船を探る", "when": { "flag": "smuggler_fixer_done" } }, { "t": "{place:smuggler_b_fixer}で仕事を探す" }] },
+    { "id": "c3", "goal": [{ "t": "{place:smuggler_b_refuge}に身を隠す", "when": { "flag": "smuggler_ambushed" } }, { "t": "追っ手をかわし、身を隠す場所を探す" }] },
+    { "id": "c4a", "goal": [{ "t": "{place:smuggler_b_client}で積み荷を渡す", "when": { "flag": "smuggler_escorted" } }, { "t": "ロウの迎えと落ち合う" }] },
+    { "id": "c4b", "goal": [{ "t": "{place:smuggler_b_hideout}へ向かう", "when": { "flag": "smuggler_scouted" } }, { "t": "{v:rebels}の斥候と落ち合う" }] },
+    { "id": "c5a", "goal": "取引の後始末をつける" },
+    { "id": "c5b", "goal": "{v:rebels}の艦隊と合流する" }
+  ],
+  "beats": [
+    { "id": "smuggler_b_bar", "chapter": "c1", "at": "start", "scene": "smuggler_bar", "glyph": "酒" },
+    { "id": "smuggler_b_gate", "chapter": "c1", "at": "start", "scene": "smuggler_gate", "glyph": "関" },
+    { "id": "smuggler_b_alley", "chapter": "c1", "at": "start", "scene": "smuggler_alley", "glyph": "裏" },
+    { "id": "smuggler_b_fixer", "chapter": "c2", "at": { "kind": "station", "awayFromStart": true }, "scene": "smuggler_fixer", "glyph": "仲" },
+    { "id": "smuggler_b_wreck", "chapter": "c2", "at": "wreck", "scene": "smuggler_wreck", "glyph": "骸", "when": { "flag": "smuggler_fixer_done" } },
+    { "id": "smuggler_b_ambush", "chapter": "c3", "at": "signal", "scene": "smuggler_ambush", "glyph": "追" },
+    { "id": "smuggler_b_refuge", "chapter": "c3", "at": "planet", "scene": "smuggler_refuge", "glyph": "隠", "when": { "flag": "smuggler_ambushed" } },
+    { "id": "smuggler_b_escort", "chapter": "c4a", "at": "signal", "scene": "smuggler_escort", "glyph": "迎" },
+    { "id": "smuggler_b_client", "chapter": "c4a", "at": { "kind": "station", "awayFromStart": true }, "scene": "smuggler_client", "glyph": "主", "when": { "flag": "smuggler_escorted" } },
+    { "id": "smuggler_b_scout", "chapter": "c4b", "at": "signal", "scene": "smuggler_scout", "glyph": "斥" },
+    { "id": "smuggler_b_hideout", "chapter": "c4b", "at": "wreck", "scene": "smuggler_hideout", "glyph": "旗", "when": { "flag": "smuggler_scouted" } },
+    { "id": "smuggler_b_tail", "chapter": ["c4a", "c4b"], "at": "signal", "scene": "smuggler_tail", "glyph": "影", "when": { "flag": "smuggler_tracked" } },
+    { "id": "smuggler_b_final_a", "chapter": "c5a", "at": "signal", "scene": "smuggler_final_a", "glyph": "終" },
+    { "id": "smuggler_b_final_b", "chapter": "c5b", "at": "signal", "scene": "smuggler_final_b", "glyph": "終" }
+  ],
+  "events": [
+    { "id": "smuggler_ev_talk_debt", "at": "ship", "scene": "smuggler_talk_debt", "priority": 9, "when": { "chapter": "c2" } },
+    { "id": "smuggler_ev_talk_cargo", "at": "ship", "scene": "smuggler_talk_cargo_{cargo}", "priority": 8, "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "flag": "smuggler_opened" }, { "any": [{ "chapter": "c3" }, { "chapter": "c4a" }, { "chapter": "c4b" }] }] } },
+    { "id": "smuggler_ev_talk_sealed", "at": "ship", "scene": "smuggler_talk_sealed", "priority": 8, "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "flag": "smuggler_opened", "is": false }, { "any": [{ "chapter": "c3" }, { "chapter": "c4a" }, { "chapter": "c4b" }] }] } },
+    { "id": "smuggler_ev_talk_magda", "at": "ship", "scene": "smuggler_talk_magda", "priority": 7, "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "flag": "smuggler_ambushed" }, { "any": [{ "chapter": "c3" }, { "chapter": "c4a" }, { "chapter": "c4b" }] }] } },
+    { "id": "smuggler_ev_talk_secret", "at": "ship", "scene": "smuggler_talk_secret", "priority": 9, "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "pick": "persona", "is": "secret" }, { "any": [{ "chapter": "c4a" }, { "chapter": "c4b" }] }] } },
+    { "id": "smuggler_ev_talk_past", "at": "ship", "scene": "smuggler_talk_past", "priority": 9, "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "not": { "pick": "persona", "is": "secret" } }, { "any": [{ "chapter": "c4a" }, { "chapter": "c4b" }] }] } },
+    { "id": "smuggler_ev_talk_deliver", "at": "ship", "scene": "smuggler_talk_deliver", "priority": 5, "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "chapter": "c4a" }] } },
+    { "id": "smuggler_ev_talk_defy", "at": "ship", "scene": "smuggler_talk_defy", "priority": 5, "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "chapter": "c4b" }] } },
+    { "id": "smuggler_ev_talk_mili", "at": "ship", "scene": "smuggler_talk_mili", "priority": 6, "when": { "all": [{ "pick": "cargo", "is": "child" }, { "flag": "smuggler_opened" }, { "any": [{ "chapter": "c4a" }, { "chapter": "c4b" }, { "chapter": "c5b" }] }] } },
+    { "id": "smuggler_ev_talk_final_high", "at": "ship", "scene": "smuggler_talk_final_high", "priority": 9, "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "any": [{ "chapter": "c5a" }, { "chapter": "c5b" }] }, { "counter": "smuggler_trust", "gte": 2 }] } },
+    { "id": "smuggler_ev_talk_final_low", "at": "ship", "scene": "smuggler_talk_final_low", "priority": 9, "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "any": [{ "chapter": "c5a" }, { "chapter": "c5b" }] }, { "counter": "smuggler_trust", "lte": 1 }] } },
+    { "id": "smuggler_ev_alone_first", "at": "ship", "scene": "smuggler_alone_first", "priority": 9, "when": { "left": "smuggler_companion" } },
+    { "id": "smuggler_ev_alone_final", "at": "ship", "scene": "smuggler_alone_final", "priority": 9, "when": { "all": [{ "left": "smuggler_companion" }, { "any": [{ "chapter": "c5a" }, { "chapter": "c5b" }] }] } },
+    { "id": "smuggler_ev_sig_wanted", "at": "signal", "scene": "smuggler_sig_wanted", "priority": 1, "when": { "any": [{ "chapter": "c2" }, { "chapter": "c3" }] } },
+    { "id": "smuggler_ev_sig_patrol", "at": "signal", "scene": "smuggler_sig_patrol", "priority": 1, "when": { "any": [{ "chapter": "c2" }, { "chapter": "c3" }, { "chapter": "c4a" }, { "chapter": "c4b" }] } },
+    { "id": "smuggler_ev_sig_refugees", "at": "signal", "scene": "smuggler_sig_refugees", "priority": 1, "when": { "any": [{ "chapter": "c3" }, { "chapter": "c4a" }, { "chapter": "c4b" }, { "chapter": "c5a" }, { "chapter": "c5b" }] } },
+    { "id": "smuggler_ev_sig_alien", "at": "signal", "scene": "smuggler_sig_alien", "priority": 1, "weight": 2, "when": { "any": [{ "chapter": "c3" }, { "chapter": "c4a" }, { "chapter": "c4b" }, { "chapter": "c5a" }, { "chapter": "c5b" }] } },
+    { "id": "smuggler_ev_land_poster", "at": "land", "scene": "smuggler_land_poster", "priority": 1, "when": { "all": [{ "place": "station" }, { "not": { "chapter": "c1" } }] } },
+    { "id": "smuggler_ev_land_collector", "at": "land", "scene": "smuggler_land_collector", "priority": 1, "when": { "all": [{ "any": [{ "chapter": "c3" }, { "chapter": "c4a" }] }, { "flag": "smuggler_defied", "is": false }] } },
+    { "id": "smuggler_ev_land_rumor", "at": "land", "scene": "smuggler_land_rumor", "priority": 1, "when": { "all": [{ "place": "planet" }, { "any": [{ "chapter": "c3" }, { "chapter": "c4a" }, { "chapter": "c4b" }, { "chapter": "c5a" }, { "chapter": "c5b" }] }] } },
+    { "id": "smuggler_ev_land_mili", "at": "land", "scene": "smuggler_land_mili", "priority": 2, "when": { "all": [{ "pick": "cargo", "is": "child" }, { "flag": "smuggler_opened" }, { "flag": "smuggler_delivered", "is": false }, { "place": "planet" }] } },
+    { "id": "smuggler_ev_land_return", "at": "land", "scene": "smuggler_land_return", "priority": 5, "when": { "all": [{ "left": "smuggler_companion" }, { "any": [{ "chapter": "c4b" }, { "chapter": "c5b" }] }] } },
+    { "id": "smuggler_ev_land_fuelman", "at": "land", "scene": "smuggler_land_fuelman", "priority": 4, "repeat": true, "when": { "all": [{ "not": { "chapter": "c1" } }, { "any": [{ "place": "station" }, { "place": "planet" }] }, { "stat": "fuel", "lte": 27 }, { "stat": "money", "gte": 20, "lte": 44 }] } }
+  ],
+  "cast": [
+    {
+      "id": "smuggler_companion",
+      "name": "{companion}",
+      "role": "{ship}の相棒",
+      "look": { "kind": "human", "color": "#5f8fb4" },
+      "epilogue": [
+        { "t": "{companion}は一度船を降り、自分の足で戻ってきた。今も隣にいる。", "when": { "flag": "smuggler_rejoined" } },
+        { "t": "{companion}は家族の借金を返し終え、小さな港で働いているという。", "when": { "all": [{ "left": "smuggler_companion" }, { "pick": "persona", "is": "secret" }] } },
+        { "t": "{companion}とは、あの星で別れたきりだ。噂も聞かない。", "when": { "left": "smuggler_companion" } },
+        { "t": "{companion}は今も、{name}の隣で航路を描いている。", "when": { "counter": "smuggler_trust", "gte": 3 } },
+        { "t": "{companion}は今も{ship}に乗っている。口数は少ないままだ。", "when": { "counter": "smuggler_trust", "gte": 1 } },
+        { "t": "{companion}とは、仕事が終わると同時に別れた。" }
+      ]
+    },
+    {
+      "id": "smuggler_hunter",
+      "name": "マグダ",
+      "role": "執念深い賞金稼ぎ",
+      "look": { "kind": "human", "color": "#a04048" },
+      "epilogue": [
+        { "t": "マグダは賞金稼ぎをやめた。娘の目覚めを、病室で待っている。", "when": { "flag": "smuggler_hunter_moved" } },
+        { "t": "マグダは今も賞金首を追う。{name}の名だけは、手配書から外して。", "when": { "flag": "smuggler_hunter_spared" } },
+        { "t": "マグダは受け取った金で、娘の治療費をひと月分払ったという。", "when": { "flag": "smuggler_hunter_paid" } },
+        { "t": "マグダの船は、修理に一年かかった。彼女は今も{name}を探している。", "when": { "flag": "smuggler_hunter_beaten" } },
+        { "t": "マグダは今も、獲物の匂いを追って星々を渡っている。" }
+      ]
+    },
+    {
+      "id": "smuggler_client",
+      "name": "ロウ",
+      "role": "依頼主。闇市港の金貸し",
+      "look": { "kind": "human", "color": "#8a5a9a" },
+      "epilogue": [
+        { "t": "ロウは大損を出し、闇市港から姿を消した。", "when": { "flag": "smuggler_defied" } },
+        { "t": "ロウは{v:power}との取引で財をなし、港をひとつ買い取った。", "when": { "flag": "smuggler_delivered" } },
+        { "t": "ロウは今も、闇市港で金を貸している。" }
+      ]
+    },
+    {
+      "id": "smuggler_fixer",
+      "name": "オズ",
+      "role": "義手の仲買人",
+      "look": { "kind": "human", "color": "#b08a50" },
+      "epilogue": [
+        { "t": "オズは帳面の貸しを、一度も取り立てに来なかった。", "when": { "flag": "smuggler_loan" } },
+        { "t": "オズは引き揚げた航法装置で、古い船を一隻よみがえらせた。", "when": { "flag": "smuggler_job" } },
+        { "t": "オズは今も、本物の算盤をはじいている。" }
+      ]
+    },
+    {
+      "id": "smuggler_rebel",
+      "name": "ジン",
+      "role": "{v:rebels}の連絡員",
+      "look": { "kind": "human", "color": "#6a8a50" },
+      "epilogue": [
+        { "t": "ジンは{v:rebels}の英雄になった。片脚を引きずり、演説して回っている。", "when": { "flag": "smuggler_out_banner" } },
+        { "t": "ジンは荷を逃した責任を問われた。だが、どこか安堵していたという。", "when": { "flag": "smuggler_out_free" } },
+        { "t": "ジンの隠れ家は、{v:power}に焼かれたと聞いた。", "when": { "flag": "smuggler_delivered" } },
+        { "t": "ジンの消息は、わからない。" }
+      ]
+    },
+    {
+      "id": "smuggler_cargo",
+      "name": "{cargoname}",
+      "role": "{cargorole}",
+      "look": { "kind": "thing", "color": "#b8c4d0" },
+      "epilogue": [
+        { "t": "ミリは、星図にない星で、よく笑う娘に育った。", "when": { "all": [{ "pick": "cargo", "is": "child" }, { "flag": "smuggler_out_free" }] } },
+        { "t": "ミリは辺境の村で、毎晩{ship}の話をせがむ。", "when": { "all": [{ "pick": "cargo", "is": "child" }, { "flag": "smuggler_out_reclaim" }] } },
+        { "t": "ミリは{v:rebels}の『守り神』として、大事に、窮屈に育てられた。", "when": { "all": [{ "pick": "cargo", "is": "child" }, { "flag": "smuggler_out_banner" }] } },
+        { "t": "ミリの名を呼ぶ者は、もういない。", "when": { "all": [{ "pick": "cargo", "is": "child" }, { "flag": "smuggler_delivered" }] } },
+        { "t": "卵は{a:name}のもとで孵った。その子は、人の言葉を覚えたという。", "when": { "all": [{ "pick": "cargo", "is": "seed" }, { "flag": "smuggler_out_free" }] } },
+        { "t": "卵は{a:name}に還され、遠い星の海で静かに眠っている。", "when": { "all": [{ "pick": "cargo", "is": "seed" }, { "flag": "smuggler_out_reclaim" }] } },
+        { "t": "卵は{v:rebels}の母星に植えられ、枯れた大地に森を生んだ。", "when": { "all": [{ "pick": "cargo", "is": "seed" }, { "flag": "smuggler_out_banner" }] } },
+        { "t": "卵は{v:power}の金庫で、今も脅しの道具として眠っている。", "when": { "all": [{ "pick": "cargo", "is": "seed" }, { "flag": "smuggler_delivered" }] } },
+        { "t": "{v:legend}の記録は、今では子どもの教科書に載っている。", "when": { "all": [{ "pick": "cargo", "is": "archive" }, { "flag": "smuggler_out_free" }] } },
+        { "t": "データ核は今も{ship}の奥で、公になる日を待っている。", "when": { "all": [{ "pick": "cargo", "is": "archive" }, { "flag": "smuggler_out_reclaim" }] } },
+        { "t": "記録の前半だけが、{v:rebels}の旗印として語られている。", "when": { "all": [{ "pick": "cargo", "is": "archive" }, { "flag": "smuggler_out_banner" }] } },
+        { "t": "データ核は溶かされた。真実は、灰になった。", "when": { "all": [{ "pick": "cargo", "is": "archive" }, { "flag": "smuggler_delivered" }] } },
+        { "t": "積み荷の行方を、{name}は知らない。" }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "smuggler_end_paid",
+      "title": "借金のない朝",
+      "text": [
+        { "t": "取引から、一年が過ぎた。" },
+        { "t": "借金は消えた。{ship}は、もう誰のものでもない。" },
+        { "t": "あの取引の半年後、{v:power}は『鍵』を使った。", "when": { "pick": "cargo", "is": "child" } },
+        { "t": "止まっていた門が、ひとつ、またひとつと開いていった。", "when": { "all": [{ "pick": "cargo", "is": "child" }, { "pick": "history", "is": "gate" }] } },
+        { "t": "眠っていた艦隊が目を覚まし、辺境の空を埋めつくした。", "when": { "all": [{ "pick": "cargo", "is": "child" }, { "pick": "history", "is": "war" }] } },
+        { "t": "{v:conflict}——その争いは、{v:power}の勝利で終わった。", "when": { "pick": "cargo", "is": "child" } },
+        { "t": "機械に繋がれた少女の名を、知る者はいない。", "when": { "pick": "cargo", "is": "child" } },
+        { "t": "{v:rebels}は、卵の脅しに屈した。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "戦は、一発の銃声もなく終わった。{v:power}の勝利だった。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "それ以来、{a:name}の姿を見た者はいない。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "人は、星々の古い隣人を、永遠に敵に回したのだ。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "データ核は、炉の火で溶かされたと聞く。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "{v:legend}の物語は、{v:power}の書いたとおりに語り継がれる。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "{v:conflict}——その争いは、終わらない。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "嘘の上に、次の戦が積み重なっていく。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "{name}は、借金のない朝を迎えた。" },
+        { "who": "{companion}", "t": "「……これで、よかったんだよね」", "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "counter": "smuggler_trust", "gte": 2 }] } },
+        { "t": "窓の外の星が、少しだけ遠く見えた。" }
+      ]
+    },
+    {
+      "id": "smuggler_end_caged",
+      "title": "檻の中の運び屋",
+      "text": [
+        { "t": "{name}は、{v:power}の監獄に送られた。" },
+        { "t": "罪状は、密輸。刑期は、誰も教えてくれない。" },
+        { "t": "看守の噂話で、『鍵』が使われたと知った。", "when": { "pick": "cargo", "is": "child" } },
+        { "t": "{v:conflict}——その争いは、{v:power}の勝利で終わったという。", "when": { "pick": "cargo", "is": "child" } },
+        { "t": "看守の噂話で、{v:rebels}が降伏したと知った。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "卵ひとつの脅しで、長い争いが終わったのだという。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "看守の噂話で、{v:legend}の新しい伝記が出たと知った。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "そこには、あの記録のことは一行も書かれていない。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "誰が何を運んだのか。歴史は、それを記さなかった。" },
+        { "t": "面会室のガラス越しに、{companion}がうつむいていた。", "when": { "not": { "left": "smuggler_companion" } } },
+        { "t": "小さな窓から、ときおり艦隊の灯りが見える。" },
+        { "t": "{name}は、灯りが消えるまで、それを見上げている。" }
+      ]
+    },
+    {
+      "id": "smuggler_end_reclaim",
+      "title": "奪い返した明日",
+      "text": [
+        { "t": "{v:power}の巡洋艦は、空の格納庫を抱えて帰っていった。" },
+        { "t": "ミリは今、辺境の小さな村で暮らしている。", "when": { "pick": "cargo", "is": "child" } },
+        { "t": "『鍵』を失った{v:power}は、決着を力でつけられなくなった。", "when": { "pick": "cargo", "is": "child" } },
+        { "t": "ひとりの少女を機械に繋ぐ未来は、消えた。", "when": { "pick": "cargo", "is": "child" } },
+        { "t": "卵は、{a:name}のもとへ還した。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "切り札を失った{v:power}は、{v:rebels}との話し合いの席についた。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "星を焼く脅しで、争いが決まることはなくなった。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "データ核は、今も{ship}の奥で眠っている。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "いつか、正しい日に公にする。そう決めている。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "嘘の上の勝利は、まだ誰のものでもない。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "{v:conflict}——その答えは、まだ出ていない。" },
+        { "t": "借金は倍になった。ロウの手下は、今も{name}を探している。" },
+        { "t": "ときおり、遠くで黒い船が灯りを点滅させる。挨拶のように。", "when": { "any": [{ "flag": "smuggler_hunter_moved" }, { "flag": "smuggler_hunter_spared" }, { "flag": "smuggler_hunter_paid" }] } },
+        { "who": "{companion}", "t": "「さあ、次はどこへ逃げる？」", "when": { "not": { "left": "smuggler_companion" } } },
+        { "t": "{ship}は、今日も飛び続けている。" }
+      ]
+    },
+    {
+      "id": "smuggler_end_banner",
+      "title": "反旗の運び屋",
+      "text": [
+        { "t": "自立派は、ミリを守り抜いた。門は、二度と開かなかった。", "when": { "all": [{ "pick": "cargo", "is": "child" }, { "pick": "history", "is": "gate" }] } },
+        { "t": "孤立の時代は、終わらないまま続いていく。", "when": { "all": [{ "pick": "cargo", "is": "child" }, { "pick": "history", "is": "gate" }] } },
+        { "t": "辺境同盟は、ミリの血で、眠れる艦隊を目覚めさせた。", "when": { "all": [{ "pick": "cargo", "is": "child" }, { "pick": "history", "is": "war" }] } },
+        { "t": "連邦は和平を乞い、二十年の内戦は辺境の勝利で終わった。", "when": { "all": [{ "pick": "cargo", "is": "child" }, { "pick": "history", "is": "war" }] } },
+        { "t": "ミリは、{v:rebels}の『守り神』として育てられた。", "when": { "pick": "cargo", "is": "child" } },
+        { "t": "自分の意志とは、関係なく。", "when": { "pick": "cargo", "is": "child" } },
+        { "t": "卵は、{v:rebels}の母星に植えられた。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "枯れかけた星に、緑と雨が戻ってきた。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "{v:power}は、もう手を出せなくなった。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "卵に、もうひとつの使い道があることを、誰もが知っていたから。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "記録の前半だけが、銀河じゅうに流された。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "{v:power}の大義は崩れ、争いは{v:rebels}の勝利に傾いた。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "記録の後半を知る者は、{name}とジンだけだ。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "新しい歴史もまた、都合のいい物語の上に建っている。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "教科書は、{name}を『反旗の運び屋』と呼ぶ。" },
+        { "t": "それが誇りなのか、重荷なのか。{name}には、まだわからない。" },
+        { "who": "{companion}", "t": "「英雄なんて柄じゃないよね、お互い」", "when": { "all": [{ "not": { "left": "smuggler_companion" } }, { "counter": "smuggler_trust", "gte": 2 }] } }
+      ]
+    },
+    {
+      "id": "smuggler_end_free",
+      "title": "誰のものでもない星",
+      "text": [
+        { "t": "ミリは、星図に載らない小さな星で大きくなった。", "when": { "pick": "cargo", "is": "child" } },
+        { "t": "『鍵』を失った両軍は、銃のかわりに言葉を探しはじめた。", "when": { "pick": "cargo", "is": "child" } },
+        { "t": "二十年後、大人になったミリは、自分の意志である決断をする。", "when": { "pick": "cargo", "is": "child" } },
+        { "t": "それは、また別の物語だ。", "when": { "pick": "cargo", "is": "child" } },
+        { "t": "卵は、{a:name}のもとへ還った。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "やがて{a:name}は、人に語りかけてきた。銀河で初めてのことだった。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "{v:conflict}——その争いは、大きな出会いの前で色あせた。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "両軍は、異星の隣人と向き合うために、ひとつの卓についた。", "when": { "pick": "cargo", "is": "seed" } },
+        { "t": "記録は、すべての回線に同時に流れた。前半も、後半も。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "{v:power}の嘘も、{v:rebels}の罪も、ひとつ残らず。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "大義を失った両軍は、銃を下ろした。", "when": { "pick": "cargo", "is": "archive" } },
+        { "t": "長い話し合いが始まった。歴史は、その年を『真実の年』と呼ぶ。", "when": { "pick": "cargo", "is": "archive" } },
+        { "who": "{companion}", "t": "「ねえ、{name}。次は、何を運ぶ？」", "when": { "not": { "left": "smuggler_companion" } } },
+        { "t": "{ship}は、今日も星の海を飛んでいる。" },
+        { "t": "運んでいるのは、もう、誰かの歴史ではない。" }
+      ]
+    },
+    {
+      "id": "smuggler_end_alone",
+      "title": "ひとりきりの航路",
+      "text": [
+        { "t": "積み荷は、ロウに渡した。その先は、考えないようにしている。", "when": { "flag": "smuggler_delivered" } },
+        { "t": "積み荷は、あの宙域に置いてきた。", "when": { "flag": "smuggler_delivered", "is": false } },
+        { "t": "誰がそれを拾ったのか、{name}は知らない。", "when": { "flag": "smuggler_delivered", "is": false } },
+        { "t": "風の噂で、{v:conflict}の争いが、また形を変えたと聞いた。" },
+        { "t": "どちらが勝ったのか。知りたいとも思わない。" },
+        { "t": "副操縦席は、空いたままだ。" },
+        { "t": "ときどき、そこに{companion}がいるつもりで話しかけてしまう。" },
+        { "t": "借金も、追っ手も、相棒もない。" },
+        { "t": "何もない航路を、{ship}は飛び続ける。" }
+      ]
+    }
+  ],
+  "items": [
+    { "id": "smuggler_crate", "name": "封印された箱", "kind": "key", "desc": "ロウから預かった積み荷。棺ほどの大きさで、中身は知らされていない。" },
+    { "id": "smuggler_open_crate", "name": "封の切れた箱", "kind": "key", "desc": "中身を知ってしまった積み荷。もう、ただの荷物ではない。" }
+  ]
+}

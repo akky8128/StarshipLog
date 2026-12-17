@@ -1,0 +1,332 @@
+[
+  {
+    "id": "smuggler_ambush",
+    "text": [
+      { "t": "信号に近づいた瞬間、計器が真っ赤に染まった。" },
+      { "t": "罠だ。岩陰から、黒い船が滑り出てくる。" },
+      { "t": "船首に、牙をむいた猟犬の紋章。賞金稼ぎマグダの船だ。" },
+      { "who": "マグダ", "t": "「見つけたよ、{name}。逃げ足だけは、噂どおりだね」" },
+      { "who": "マグダ", "t": "「エンジンを切りな。積み荷を渡せば、命までは取らない」" },
+      { "who": "マグダ", "t": "「どうやって追いついたかって？ 礼なら、そっちの相棒に言いな」", "when": { "pick": "persona", "is": "secret" } },
+      { "who": "マグダ", "t": "「位置を知らせる信号、毎日きっちり届いてたよ。盗み聞きだけどね」", "when": { "pick": "persona", "is": "secret" } }
+    ],
+    "choices": [
+      { "label": "{companion}を問いただす", "when": { "pick": "persona", "is": "secret" }, "effects": [{ "meet": "smuggler_hunter" }, { "flag": "smuggler_secret_out" }], "next": "smuggler_secret" },
+      { "label": "通信に応じる", "when": { "not": { "pick": "persona", "is": "secret" } }, "effects": [{ "meet": "smuggler_hunter" }], "next": "smuggler_ambush2" }
+    ]
+  },
+  {
+    "id": "smuggler_secret",
+    "text": [
+      { "t": "{companion}の顔から、血の気が引いていた。" },
+      { "who": "{companion}", "t": "「……ロウに、頼まれてたの。あなたの居場所を、毎日知らせろって」" },
+      { "who": "{companion}", "t": "「箱を開けたり、行き先を変えたりしたら、すぐ知らせろって」" },
+      { "who": "{companion}", "t": "「わたしの家族の借金を、帳消しにする約束で」" },
+      { "who": "{companion}", "t": "「箱を開けたこと、ロウにはまだ言ってない。……言えなかった」", "when": { "flag": "smuggler_opened" } },
+      { "who": "{companion}", "t": "「信号が盗み聞きされてるなんて、知らなかった。……ごめんなさい」" },
+      { "t": "通信の向こうで、マグダが退屈そうに指を鳴らしている。" }
+    ],
+    "choices": [
+      { "label": "{companion}を許す", "effects": [{ "counter": "smuggler_trust", "add": 2 }, { "flag": "smuggler_forgiven" }, { "log": "{companion}の裏切りを許した", "quote": "「信号が盗み聞きされてるなんて、知らなかった。……ごめんなさい」" }], "next": "smuggler_secret_forgive" },
+      { "label": "黙って、発信機を壊させる", "effects": [{ "counter": "smuggler_trust", "add": -1 }], "next": "smuggler_secret_cold" },
+      { "label": "次の港で降りろと告げる", "effects": [{ "counter": "smuggler_trust", "add": -2 }, { "flag": "smuggler_parting" }, { "log": "{companion}に船を降りろと告げた", "quote": "「……ロウに、頼まれてたの。あなたの居場所を、毎日知らせろって」" }], "next": "smuggler_secret_part" }
+    ]
+  },
+  {
+    "id": "smuggler_secret_forgive",
+    "text": [
+      { "who": "{companion}", "t": "「……どうして。怒鳴られて、当然なのに」" },
+      { "t": "{companion}は震える手で発信機を外し、床に叩きつけた。" },
+      { "who": "{companion}", "t": "「もう、誰にも知らせない。今度こそ、あなたの相棒でいる」" }
+    ],
+    "choices": [
+      { "label": "マグダに向き直る", "next": "smuggler_ambush2" }
+    ]
+  },
+  {
+    "id": "smuggler_secret_cold",
+    "text": [
+      { "t": "{companion}は黙って発信機を外し、靴の底で踏み潰した。" },
+      { "who": "{companion}", "t": "「……許してくれなくていい。でも、最後まで手伝わせて」" },
+      { "t": "その声に、返事はしなかった。" }
+    ],
+    "choices": [
+      { "label": "マグダに向き直る", "next": "smuggler_ambush2" }
+    ]
+  },
+  {
+    "id": "smuggler_secret_part",
+    "text": [
+      { "who": "{companion}", "t": "「……わかった。当然、だよね」" },
+      { "t": "{companion}は発信機を外して、手のひらで握りつぶした。" },
+      { "who": "{companion}", "t": "「それまでは、ちゃんと飛ぶ。それだけは、約束する」" }
+    ],
+    "choices": [
+      { "label": "マグダに向き直る", "next": "smuggler_ambush2" }
+    ]
+  },
+  {
+    "id": "smuggler_ambush2",
+    "text": [
+      { "who": "マグダ", "t": "「さて。そっちの話は、ついたかい」", "when": { "pick": "persona", "is": "secret" } },
+      { "who": "マグダ", "t": "「どこへ逃げても無駄さ。お前の船の匂いは、もう覚えた」", "when": { "not": { "pick": "persona", "is": "secret" } } },
+      { "who": "マグダ", "t": "「{v:power}は、積み荷さえ戻れば、お前の首はどうでもいいそうだ」" },
+      { "who": "マグダ", "t": "「三つ数える。決めな」" },
+      { "t": "マグダの船の砲門が、ゆっくりとこちらを向いた。" },
+      { "who": "{companion}", "t": "「{name}……どうします？」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "{companion}", "t": "「撃つか、逃げるか、口で丸めこむか。好きなのを選べ」", "when": { "pick": "persona", "is": "cynic" } }
+    ],
+    "choices": [
+      { "label": "撃ち合う（HP-15、しくじればHP-35）", "require": { "stat": "hp", "gte": 36 }, "effects": [{ "flag": "smuggler_ambushed" }, { "if": { "flag": "smuggler_intel" }, "then": [{ "chance": 0.8, "then": [{ "stat": "hp", "add": -15 }, { "goto": "smuggler_fight" }], "else": [{ "stat": "hp", "add": -35 }, { "flag": "smuggler_tracked" }, { "goto": "smuggler_fight_lost" }] }], "else": [{ "chance": 0.5, "then": [{ "stat": "hp", "add": -15 }, { "goto": "smuggler_fight" }], "else": [{ "stat": "hp", "add": -35 }, { "flag": "smuggler_tracked" }, { "goto": "smuggler_fight_lost" }] }] }] },
+      { "label": "小惑星の陰へ逃げこむ（燃料-15）", "require": { "stat": "fuel", "gte": 16 }, "effects": [{ "stat": "fuel", "add": -15 }, { "flag": "smuggler_ambushed" }, { "if": { "counter": "smuggler_trust", "gte": 2 }, "then": [{ "chance": 0.8, "then": [], "else": [{ "stat": "hp", "add": -10 }, { "flag": "smuggler_tracked" }] }], "else": [{ "chance": 0.5, "then": [], "else": [{ "stat": "hp", "add": -10 }, { "flag": "smuggler_tracked" }] }] }], "next": "smuggler_flee" },
+      { "label": "金で手を打つ（お金50）", "require": { "stat": "money", "gte": 50 }, "effects": [{ "stat": "money", "add": -50 }, { "flag": "smuggler_ambushed" }, { "flag": "smuggler_hunter_paid" }], "next": "smuggler_paid" },
+      { "label": "話をする", "effects": [{ "flag": "smuggler_ambushed" }], "next": "smuggler_parley" }
+    ]
+  },
+  {
+    "id": "smuggler_fight",
+    "text": [
+      { "t": "先に撃ったのは、こちらだった。狙うは、左の古い推進器。", "when": { "flag": "smuggler_intel" } },
+      { "t": "先に撃ったのは、こちらだった。", "when": { "flag": "smuggler_intel", "is": false } },
+      { "t": "マグダの船の推進器が火を噴く。返しの一撃が、{ship}の腹をえぐった。" },
+      { "t": "警報。煙。{companion}の叫び声。", "when": { "not": { "left": "smuggler_companion" } } },
+      { "t": "警報。煙。答える者のいない、がらんとした操縦席。", "when": { "left": "smuggler_companion" } },
+      { "t": "やがて、マグダの船は傾き、ゆっくりと漂いはじめた。" },
+      { "who": "マグダ", "t": "「……やるじゃないか。とどめを刺すなら、今だよ」" }
+    ],
+    "choices": [
+      { "label": "照準を外し、見逃す", "effects": [{ "flag": "smuggler_hunter_spared" }, { "flag": "smuggler_tracked", "value": false }, { "log": "撃ち負かしたマグダを見逃した" }], "next": "smuggler_fight_spare" },
+      { "label": "推進器を撃ち抜いて去る", "effects": [{ "flag": "smuggler_hunter_beaten" }, { "flag": "smuggler_tracked", "value": false }, { "log": "マグダの船を撃ち抜いた" }], "next": "smuggler_fight_leave" }
+    ]
+  },
+  {
+    "id": "smuggler_fight_spare",
+    "text": [
+      { "t": "照準を外し、通信を開いた。" },
+      { "who": "マグダ", "t": "「……甘いね。後悔するよ」" },
+      { "who": "マグダ", "t": "「でも、借りはできた。賞金稼ぎは、借りを忘れない」" },
+      { "t": "黒い船は、救難信号を出しながら遠ざかっていった。" }
+    ],
+    "choices": [
+      { "label": "先を急ぐ" }
+    ]
+  },
+  {
+    "id": "smuggler_fight_leave",
+    "text": [
+      { "t": "もう一撃。マグダの船の推進器が、白い火花を散らして止まった。" },
+      { "who": "マグダ", "t": "「覚えておきな、{name}。必ず、取り立てに行く」" },
+      { "t": "黒い船は、星の海に取り残された。" },
+      { "who": "{companion}", "t": "「……あの人、生きて帰れるでしょうか」", "when": { "all": [{ "pick": "persona", "is": "kind" }, { "not": { "left": "smuggler_companion" } }] } },
+      { "who": "{companion}", "t": "「賞金稼ぎってのは、しぶといもんさ。また会うぜ」", "when": { "all": [{ "pick": "persona", "is": "cynic" }, { "not": { "left": "smuggler_companion" } }] } },
+      { "who": "{companion}", "t": "「……恨まれたね、きっと」", "when": { "all": [{ "pick": "persona", "is": "secret" }, { "not": { "left": "smuggler_companion" } }] } }
+    ],
+    "choices": [
+      { "label": "先を急ぐ" }
+    ]
+  },
+  {
+    "id": "smuggler_fight_lost",
+    "text": [
+      { "t": "先に撃ったのは、こちらだった。だが、狙いがわずかに逸れた。" },
+      { "t": "返しの一撃が、{ship}の腹をえぐる。警報が鳴りやまない。" },
+      { "who": "{companion}", "t": "「機関が持ちません！ 逃げましょう！」", "when": { "all": [{ "pick": "persona", "is": "kind" }, { "not": { "left": "smuggler_companion" } }] } },
+      { "who": "{companion}", "t": "「くそっ、機関が焼ける！ ずらかるぞ！」", "when": { "all": [{ "pick": "persona", "is": "cynic" }, { "not": { "left": "smuggler_companion" } }] } },
+      { "who": "{companion}", "t": "「だめ、機関が……！ 逃げて！」", "when": { "all": [{ "pick": "persona", "is": "secret" }, { "not": { "left": "smuggler_companion" } }] } },
+      { "t": "煙を吐きながら、{ship}は岩陰へ逃げこんだ。" },
+      { "who": "マグダ", "t": "「逃げな。手負いの獲物ほど、追いがいがある」" }
+    ],
+    "choices": [
+      { "label": "先を急ぐ", "effects": [{ "log": "マグダとの撃ち合いに敗れた" }] }
+    ]
+  },
+  {
+    "id": "smuggler_flee",
+    "text": [
+      { "t": "推進器を全開に。{ship}は、岩の群れの中へ飛びこんだ。" },
+      { "t": "操縦桿を{companion}に任せた。岩のあいだを、糸を通すように抜けていく。", "when": { "all": [{ "counter": "smuggler_trust", "gte": 2 }, { "not": { "left": "smuggler_companion" } }] } },
+      { "t": "岩が船体をこすり、火花が散る。後ろで、砲火が岩を砕く。", "when": { "flag": "smuggler_tracked", "is": false } },
+      { "t": "岩が船体をえぐった。警報。後ろで、砲火が岩を砕く。", "when": { "flag": "smuggler_tracked" } },
+      { "t": "どれだけ飛んだか。計器から、黒い船の影が消えた。" },
+      { "who": "{companion}", "t": "「……振り切った、かな」", "when": { "not": { "left": "smuggler_companion" } } },
+      { "t": "今度こそ、撒いた。マグダの船は、岩の向こうで迷っている。", "when": { "flag": "smuggler_tracked", "is": false } },
+      { "t": "だが、マグダは獲物の匂いを覚えている。きっと、また来る。", "when": { "flag": "smuggler_tracked" } }
+    ],
+    "choices": [
+      { "label": "先を急ぐ", "effects": [{ "log": "岩の群れに飛びこみマグダを撒いた" }] }
+    ]
+  },
+  {
+    "id": "smuggler_paid",
+    "text": [
+      { "t": "なけなしの金を、マグダの口座に送った。" },
+      { "who": "マグダ", "t": "「……ふん。話のわかる獲物は、嫌いじゃない」" },
+      { "who": "マグダ", "t": "「依頼主には、取り逃がしたと言っておくよ」" },
+      { "who": "マグダ", "t": "「次に会うときは、金じゃ済まないかもしれないけどね」" },
+      { "t": "黒い船は、音もなく岩陰へ消えた。" }
+    ],
+    "choices": [
+      { "label": "先を急ぐ", "effects": [{ "log": "マグダに金を払って見逃させた" }] }
+    ]
+  },
+  {
+    "id": "smuggler_parley",
+    "text": [
+      { "who": "マグダ", "t": "「話？ 時間稼ぎなら、もっとうまくやりな」" },
+      { "t": "口を開くより先に、ミリが通信機をのぞきこんだ。", "when": { "all": [{ "flag": "smuggler_opened" }, { "pick": "cargo", "is": "child" }] } },
+      { "who": "ミリ", "t": "「……おばさん、だれ？」", "when": { "all": [{ "flag": "smuggler_opened" }, { "pick": "cargo", "is": "child" }] } },
+      { "t": "通信の向こうで、マグダが息をのむ音がした。", "when": { "all": [{ "flag": "smuggler_opened" }, { "pick": "cargo", "is": "child" }] } },
+      { "t": "ネズミの話を思い出す。眠ったままの、マグダの娘のことを。", "when": { "flag": "smuggler_intel" } }
+    ],
+    "choices": [
+      { "label": "眠ったままの娘の話をする", "when": { "flag": "smuggler_intel" }, "effects": [{ "flag": "smuggler_hunter_moved" }, { "flag": "smuggler_tracked", "value": false }], "next": "smuggler_parley_daughter" },
+      { "label": "ミリに話をさせる", "when": { "all": [{ "flag": "smuggler_opened" }, { "pick": "cargo", "is": "child" }] }, "effects": [{ "flag": "smuggler_hunter_moved" }, { "flag": "smuggler_tracked", "value": false }], "next": "smuggler_parley_mili" },
+      { "label": "隙を見て逃げる", "effects": [{ "flag": "smuggler_tracked" }], "next": "smuggler_parley_fail" }
+    ]
+  },
+  {
+    "id": "smuggler_parley_daughter",
+    "text": [
+      { "who": "マグダ", "t": "「……誰に聞いた」" },
+      { "t": "通信の向こうに、長い沈黙が落ちた。" },
+      { "who": "マグダ", "t": "「あの子は、もう七年も眠ってる。治療費のために、こんな仕事をしてる」" },
+      { "who": "マグダ", "t": "「……お前の積み荷にも、待ってる誰かがいるのかい」" },
+      { "who": "マグダ", "t": "「今回は見逃す。理由は聞くな」" },
+      { "t": "黒い船の砲門が、ゆっくりと閉じていった。" }
+    ],
+    "choices": [
+      { "label": "先を急ぐ", "effects": [{ "log": "マグダの娘の話をした" }] }
+    ]
+  },
+  {
+    "id": "smuggler_parley_mili",
+    "text": [
+      { "who": "ミリ", "t": "「わたし、ミリ。箱の中で、ずっと寝てたの」" },
+      { "who": "マグダ", "t": "「……子ども、だって？ 依頼書には『積み荷』としか」" },
+      { "who": "マグダ", "t": "「あたしにも、眠ったままの娘がいる。……くそっ」" },
+      { "who": "マグダ", "t": "「行きな。今回だけだ。あたしは、子どもは狩らない」" },
+      { "who": "ミリ", "t": "「ばいばい、おばさん」" }
+    ],
+    "choices": [
+      { "label": "先を急ぐ", "effects": [{ "log": "ミリがマグダと言葉を交わした" }] }
+    ]
+  },
+  {
+    "id": "smuggler_parley_fail",
+    "text": [
+      { "who": "マグダ", "t": "「話は終わりかい。なら、撃つよ」" },
+      { "t": "砲火が走る。だが、光は船体をかすめただけだった。" },
+      { "who": "マグダ", "t": "「逃げな。逃げて、疲れきったところを狩るのが、あたしのやり方さ」" },
+      { "t": "黒い船は追ってこなかった。少なくとも、今は。" }
+    ],
+    "choices": [
+      { "label": "先を急ぐ", "effects": [{ "log": "話の途中で、マグダから逃げ出した" }] }
+    ]
+  },
+  {
+    "id": "smuggler_refuge",
+    "text": [
+      { "t": "{site:smuggler_b_refuge}の陰に、{ship}を隠した。" },
+      { "t": "{place:smuggler_b_refuge}の風が、焼けた船体を冷ましていく。" },
+      { "t": "古い避難小屋に、救急箱がひとつ残っていた。" },
+      { "t": "{companion}は、黙って荷物をまとめていた。", "when": { "any": [{ "flag": "smuggler_parting" }, { "counter": "smuggler_trust", "lte": -2 }] } },
+      { "t": "通信機が鳴った。二つの回線が、同時に。", "when": { "not": { "any": [{ "flag": "smuggler_parting" }, { "counter": "smuggler_trust", "lte": -2 }] } } }
+    ],
+    "choices": [
+      { "label": "{companion}を見送る", "when": { "any": [{ "flag": "smuggler_parting" }, { "counter": "smuggler_trust", "lte": -2 }] }, "effects": [{ "give": "medpack" }, { "leave": "smuggler_companion" }, { "if": { "flag": "smuggler_parting" }, "then": [], "else": [{ "log": "{companion}と別れた" }] }], "next": "smuggler_refuge_part" },
+      { "label": "救急箱を拾い、通信に出る", "when": { "not": { "any": [{ "flag": "smuggler_parting" }, { "counter": "smuggler_trust", "lte": -2 }] } }, "effects": [{ "give": "medpack" }], "next": "smuggler_refuge_low" }
+    ]
+  },
+  {
+    "id": "smuggler_refuge_part",
+    "text": [
+      { "t": "{companion}は、小さな鞄ひとつを肩にかけていた。" },
+      { "who": "{companion}", "t": "「迷惑ばかりかけたね。……本当に、ごめん」", "when": { "pick": "persona", "is": "secret" } },
+      { "who": "{companion}", "t": "「あなたの飛び方には、もうついていけません」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "{companion}", "t": "「悪いな。お前の船には、もう乗れねえ」", "when": { "pick": "persona", "is": "cynic" } },
+      { "who": "{companion}", "t": "「この星から、定期便が出てる。それで帰るよ」" },
+      { "t": "振り返らずに、{companion}は風の中へ歩いていった。" },
+      { "t": "{ship}の操縦席が、急に広く感じられた。" },
+      { "t": "そのとき、通信機が鳴った。二つの回線が、同時に。" }
+    ],
+    "choices": [
+      { "label": "通信に出る", "next": "smuggler_refuge_low" }
+    ]
+  },
+  {
+    "id": "smuggler_refuge_low",
+    "text": [
+      { "who": "ロウ", "t": "「生きてたかい、{name}。マグダに追われたそうじゃないか」" },
+      { "who": "ロウ", "t": "「受け渡しは{place:smuggler_b_client}だ。買い手がそこで待ってる」" },
+      { "who": "ロウ", "t": "「届けりゃ借金は帳消し。上乗せで、報酬もはずんでやるよ」" },
+      { "who": "ロウ", "t": "「……箱を開けたね？ まあいい。届けりゃ、不問にしてやるさ」", "when": { "all": [{ "flag": "smuggler_opened" }, { "pick": "persona", "is": "secret" }, { "flag": "smuggler_forgiven", "is": false }] } },
+      { "who": "ロウ", "t": "「前金を送っておいた。受け取るかどうかは、好きにおし」" },
+      { "who": "ロウ", "t": "「買い手が誰かって？ 聞かないのが、長生きの秘訣だよ」" }
+    ],
+    "choices": [
+      { "label": "前金を受け取る（お金+30）", "effects": [{ "stat": "money", "add": 30 }, { "flag": "smuggler_advance" }, { "meet": "smuggler_rebel" }], "next": "smuggler_refuge_jin" },
+      { "label": "前金を受け取らず、もう一つの回線に出る", "effects": [{ "meet": "smuggler_rebel" }], "next": "smuggler_refuge_jin" }
+    ]
+  },
+  {
+    "id": "smuggler_refuge_jin",
+    "text": [
+      { "who": "ジン", "t": "「はじめまして、{name}。{v:rebels}のジンだ」" },
+      { "who": "ジン", "t": "「あんたの積み荷のことは知っている。{v:power}が、何をしてでも欲しがる荷だ」" },
+      { "who": "ジン", "t": "「ロウの買い手は、{v:power}だよ。届ければ、争いの決着がつく」" },
+      { "who": "ジン", "t": "「連中の勝ちで、ね」" },
+      { "who": "ジン", "t": "「その荷を、こっちへ運んでくれ。{place:smuggler_b_hideout}で待っている」" },
+      { "who": "ジン", "t": "「報酬は、ロウほど出せない。だが、歴史の正しい側に立てる」" },
+      { "who": "ジン", "t": "「近くの岩陰に、燃料の樽を置いてある。好きに使ってくれ」" },
+      { "t": "通信が切れた。風の音だけが残った。" }
+    ],
+    "choices": [
+      { "label": "考える", "next": "smuggler_refuge_choice", "effects": [{ "stat": "fuel", "add": 15 }] }
+    ]
+  },
+  {
+    "id": "smuggler_refuge_choice",
+    "text": [
+      { "who": "{companion}", "t": "「わたしは……あの荷が、誰かを傷つけるのは嫌です」", "when": { "all": [{ "pick": "persona", "is": "kind" }, { "not": { "left": "smuggler_companion" } }] } },
+      { "who": "{companion}", "t": "「借金を消すか、歴史に名を残すか。どっちも、ろくなもんじゃねえ」", "when": { "all": [{ "pick": "persona", "is": "cynic" }, { "not": { "left": "smuggler_companion" } }] } },
+      { "who": "{companion}", "t": "「ロウに逆らえば、わたしの家族の借金も残る。……それでも、従う」", "when": { "all": [{ "pick": "persona", "is": "secret" }, { "not": { "left": "smuggler_companion" } }] } },
+      { "t": "隣で答えてくれる声は、もうない。", "when": { "left": "smuggler_companion" } },
+      { "t": "ロウとの約束か。{v:rebels}の大義か。" },
+      { "t": "どちらを選んでも、{v:conflict}——その行方は変わる。" }
+    ],
+    "choices": [
+      { "label": "ロウとの約束を守る", "effects": [{ "chapter": "c4a" }, { "log": "依頼主ロウとの約束を守った" }] },
+      { "label": "{v:rebels}に荷を運ぶ", "effects": [{ "flag": "smuggler_defied" }, { "chapter": "c4b" }, { "log": "依頼主を裏切ると決めた" }] }
+    ]
+  },
+  {
+    "id": "smuggler_tail",
+    "text": [
+      { "t": "また、あの黒い船だ。" },
+      { "who": "マグダ", "t": "「言ったろう、匂いは覚えたって」" },
+      { "who": "マグダ", "t": "「逃げ回って、そろそろ疲れたころだろう？」" },
+      { "who": "マグダ", "t": "「今度は逃がさない。積み荷を渡しな」" },
+      { "t": "砲門が、まっすぐこちらを向いている。" }
+    ],
+    "choices": [
+      { "label": "撃ち合う（HP-15、しくじればHP-35）", "require": { "stat": "hp", "gte": 36 }, "effects": [{ "if": { "flag": "smuggler_intel" }, "then": [{ "chance": 0.8, "then": [{ "stat": "hp", "add": -15 }, { "goto": "smuggler_fight" }], "else": [{ "stat": "hp", "add": -35 }, { "flag": "smuggler_tracked" }, { "goto": "smuggler_fight_lost" }] }], "else": [{ "chance": 0.5, "then": [{ "stat": "hp", "add": -15 }, { "goto": "smuggler_fight" }], "else": [{ "stat": "hp", "add": -35 }, { "flag": "smuggler_tracked" }, { "goto": "smuggler_fight_lost" }] }] }] },
+      { "label": "金で手を打つ（お金50）", "require": { "stat": "money", "gte": 50 }, "effects": [{ "stat": "money", "add": -50 }, { "flag": "smuggler_hunter_paid" }, { "flag": "smuggler_tracked", "value": false }], "next": "smuggler_paid" },
+      { "label": "眠ったままの娘の話をする", "when": { "flag": "smuggler_intel" }, "effects": [{ "flag": "smuggler_hunter_moved" }, { "flag": "smuggler_tracked", "value": false }], "next": "smuggler_parley_daughter" },
+      { "label": "ミリに話をさせる", "when": { "all": [{ "flag": "smuggler_opened" }, { "pick": "cargo", "is": "child" }, { "flag": "smuggler_delivered", "is": false }] }, "effects": [{ "flag": "smuggler_hunter_moved" }, { "flag": "smuggler_tracked", "value": false }], "next": "smuggler_parley_mili" },
+      { "label": "囮の信号を撒いて逃げる", "next": "smuggler_tail_decoy", "effects": [] }
+    ]
+  },
+  {
+    "id": "smuggler_tail_decoy",
+    "text": [
+      { "t": "偽の船影を映す囮を、三つ同時に放った。" },
+      { "t": "黒い船が、一瞬だけ迷った。その隙に、反対側へ飛ぶ。" },
+      { "who": "マグダ", "t": "「小細工を……！ どこへ行こうと、最後は同じさ」" },
+      { "t": "マグダの声が、雑音にのまれて消えた。" },
+      { "t": "決着は、まだついていない。" }
+    ],
+    "choices": [
+      { "label": "先を急ぐ" }
+    ]
+  }
+]

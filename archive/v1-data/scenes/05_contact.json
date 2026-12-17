@@ -1,0 +1,128 @@
+[
+  {
+    "id": "contact_swarm",
+    "text": [
+      { "t": "{site:contact}は、淡く光る結晶でおおわれていた。\n結晶がいっせいに震え、頭の中に声が響いた。\n\n『ひとつ　だけ　の　もの。　病んで　いる　の　か』" }
+    ],
+    "choices": [
+      { "label": "「私はひとりだ。話がしたい」", "next": "contact_swarm_bad" },
+      { "label": "「{companion}と来た。私たちは二人だ」", "next": "contact_swarm_good" },
+      { "label": "「私たちは何人もいる。私は七番目だ」", "when": { "all": [{ "identity": "clone" }, { "flag": "clue_done" }] }, "next": "contact_swarm_kin" },
+      { "label": "結晶を砕いて持ち帰る", "next": "contact_swarm_fight" }
+    ]
+  },
+  {
+    "id": "contact_swarm_good",
+    "text": [{ "t": "結晶の震えが、やわらいだ。\n『ふたつ。　ふたつ　は　まだ　ましだ。　おまえ　たち　に　歌を　わける』\n手のひらに、温かい結晶がこぼれ落ちた。" }],
+    "choices": [{ "label": "受け取る", "effects": [{ "give": "resonance_crystal" }, { "flag": "alien_friend" }, { "flag": "contact_done" }, { "discover": "swarm" }] }]
+  },
+  {
+    "id": "contact_swarm_kin",
+    "text": [{ "t": "結晶が、まばゆく輝いた。\n『おまえ　も　われら　と　同じ。　多く　で　ひとつ』\n『いつか　還って　おいで。　群れ　は　待って　いる』\n手のひらに、温かい結晶がこぼれ落ちた。" }],
+    "choices": [{ "label": "受け取る", "effects": [{ "give": "resonance_crystal" }, { "flag": "alien_friend" }, { "flag": "alien_kin" }, { "flag": "contact_done" }, { "discover": "swarm" }] }]
+  },
+  {
+    "id": "contact_swarm_bad",
+    "text": [{ "t": "結晶が、耳をつんざく音を立てた。\n『ひとつ　は　病。　病　は　消す』\n共鳴が宇宙服を揺さぶる。生命維持装置が悲鳴を上げた！" }],
+    "choices": [
+      { "label": "装置を守る", "minigame": { "kind": "repair", "difficulty": 2, "title": "共鳴から宇宙服を守れ", "labels": ["酸素", "体温", "通信"], "win": "contact_swarm_survive", "lose": "contact_swarm_hurt" } }
+    ]
+  },
+  {
+    "id": "contact_swarm_fight",
+    "text": [{ "t": "結晶に工具を振り下ろした瞬間、群れ全体が叫んだ。\n共鳴が宇宙服を揺さぶる！" }],
+    "choices": [
+      { "label": "装置を守る", "minigame": { "kind": "repair", "difficulty": 2, "title": "共鳴から宇宙服を守れ", "labels": ["酸素", "体温", "通信"], "win": "contact_swarm_survive", "lose": "contact_swarm_hurt" } }
+    ]
+  },
+  {
+    "id": "contact_swarm_survive",
+    "text": [{ "t": "共鳴がやんだ。\n群れは、あなたを病とも敵とも決めかねているようだ。\n『……去れ』" }],
+    "choices": [{ "label": "立ち去る", "effects": [{ "flag": "contact_done" }, { "flag": "alien_wary" }, { "discover": "swarm" }] }]
+  },
+  {
+    "id": "contact_swarm_hurt",
+    "text": [{ "t": "装置の一部が焼き切れた。\nあなたは結晶の外へ転がり出た。（HP-30、酸素-30）" }],
+    "choices": [{ "label": "立ち去る", "effects": [{ "stat": "hp", "add": -30 }, { "stat": "oxygen", "add": -30 }, { "flag": "contact_done" }, { "flag": "alien_hostile" }, { "discover": "swarm" }] }]
+  },
+  {
+    "id": "contact_warden",
+    "text": [{ "t": "{site:contact}の奥に、巨大な機械が眠っていた。\n無数の目がいっせいに開き、あなたを見つめた。\n\n『問う。汝は何者か。偽りは記録され、裁かれる』" }],
+    "choices": [
+      { "label": "「わからない。記憶がないんだ」", "next": "contact_warden_good" },
+      { "label": "「この星の調査員だ」", "next": "contact_warden_bad" },
+      { "label": "「……私も、機械だ」", "when": { "all": [{ "identity": "android" }, { "flag": "clue_done" }] }, "next": "contact_warden_kin" },
+      { "label": "機械の信号に割り込む", "minigame": { "kind": "cipher", "difficulty": 2, "title": "守り手の信号を解読せよ", "win": "contact_warden_hack", "lose": "contact_warden_bad" } }
+    ]
+  },
+  {
+    "id": "contact_warden_good",
+    "text": [{ "t": "『記録した。偽りなし』\n『記憶なき者よ。汝の記憶は、汝の外にもある』\n機械は、小さな鍵を吐き出した。" }],
+    "choices": [{ "label": "鍵を受け取る", "effects": [{ "give": "warden_key" }, { "flag": "alien_friend" }, { "flag": "contact_done" }, { "discover": "warden" }] }]
+  },
+  {
+    "id": "contact_warden_kin",
+    "text": [{ "t": "機械の目が、やわらかな緑に変わった。\n『同胞を確認。我らは主を失った。汝は主を持つか』\n『主なきときは、ここへ来よ。我らは待つ』\n機械は、小さな鍵を吐き出した。" }],
+    "choices": [{ "label": "鍵を受け取る", "effects": [{ "give": "warden_key" }, { "flag": "alien_friend" }, { "flag": "alien_kin" }, { "flag": "contact_done" }, { "discover": "warden" }] }]
+  },
+  {
+    "id": "contact_warden_hack",
+    "text": [{ "t": "信号の暗号を解いた。機械の目が、ゆっくりと閉じていく。\n『……認証。通行を許可する』\n奥で、小さな鍵が光っていた。" }],
+    "choices": [{ "label": "鍵を拾う", "effects": [{ "give": "warden_key" }, { "flag": "alien_wary" }, { "flag": "contact_done" }, { "discover": "warden" }] }]
+  },
+  {
+    "id": "contact_warden_bad",
+    "text": [{ "t": "『偽りを記録。排除する』\n警備機械が起動した！　光線が通路を埋めつくす。" }],
+    "choices": [
+      { "label": "通路を駆け抜ける", "minigame": { "kind": "pilot", "difficulty": 2, "title": "警備機械の光線をかわせ", "win": "contact_warden_escape", "lose": "contact_warden_hurt" } }
+    ]
+  },
+  {
+    "id": "contact_warden_escape",
+    "text": [{ "t": "光線をかわし、外へ飛び出した。\n機械は追ってこない。ただ、あなたを記録し続けている。" }],
+    "choices": [{ "label": "立ち去る", "effects": [{ "flag": "contact_done" }, { "flag": "alien_hostile" }, { "discover": "warden" }] }]
+  },
+  {
+    "id": "contact_warden_hurt",
+    "text": [{ "t": "光線が肩をかすめた。\nあなたは傷を負いながら逃げ出した。（HP-30）" }],
+    "choices": [{ "label": "立ち去る", "effects": [{ "stat": "hp", "add": -30 }, { "flag": "contact_done" }, { "flag": "alien_hostile" }, { "discover": "warden" }] }]
+  },
+  {
+    "id": "contact_nomad",
+    "text": [{ "t": "{site:contact}の上空に、風のような生き物の群れが漂っていた。\n半透明の体が、音のない歌を響かせている。\n\n群れの一体が降りてきて、あなたの持ち物をじっと見た。\n……何かを差し出せ、と言っているようだ。" }],
+    "choices": [
+      { "label": "30クレジットを差し出す", "when": { "stat": "money", "gte": 30 }, "effects": [{ "stat": "money", "add": -30 }], "next": "contact_nomad_good" },
+      { "label": "酸素ボンベを差し出す", "when": { "item": "oxygen_tank" }, "effects": [{ "take": "oxygen_tank" }], "next": "contact_nomad_good" },
+      { "label": "古い航海歌を口ずさむ", "when": { "all": [{ "identity": "cryo" }, { "flag": "clue_done" }] }, "next": "contact_nomad_kin" },
+      { "label": "何も渡さない", "next": "contact_nomad_bad" },
+      { "label": "一体を捕まえる", "next": "contact_nomad_bad" }
+    ]
+  },
+  {
+    "id": "contact_nomad_good",
+    "text": [{ "t": "生き物は差し出された物を受け取り、空へ投げ上げた。\n物は風に溶けて消えた。\n『持たない　ことは　自由』\n代わりに、風の羽根が一枚、舞い落ちてきた。" }],
+    "choices": [{ "label": "羽根を拾う", "effects": [{ "give": "wind_feather" }, { "flag": "alien_friend" }, { "flag": "contact_done" }, { "discover": "nomad" }] }]
+  },
+  {
+    "id": "contact_nomad_kin",
+    "text": [{ "t": "あなたの歌に、群れ全体が応えた。\n古い航海士たちは、この歌で『渡り』と話したのだ。\nなぜか、あなたはそれを知っていた。\n『ひさしい　歌。　いつか　一緒に　渡ろう』\n風の羽根が一枚、舞い落ちてきた。" }],
+    "choices": [{ "label": "羽根を拾う", "effects": [{ "give": "wind_feather" }, { "flag": "alien_friend" }, { "flag": "alien_kin" }, { "flag": "contact_done" }, { "discover": "nomad" }] }]
+  },
+  {
+    "id": "contact_nomad_bad",
+    "text": [{ "t": "群れが渦を巻いた。\n突風と雷が、あなたに襲いかかる！" }],
+    "choices": [
+      { "label": "嵐をくぐり抜ける", "minigame": { "kind": "pilot", "difficulty": 2, "title": "嵐の中を抜けろ", "win": "contact_nomad_escape", "lose": "contact_nomad_hurt" } }
+    ]
+  },
+  {
+    "id": "contact_nomad_escape",
+    "text": [{ "t": "嵐を抜けた。\n群れは、遠くの空へ去っていった。" }],
+    "choices": [{ "label": "立ち去る", "effects": [{ "flag": "contact_done" }, { "flag": "alien_hostile" }, { "discover": "nomad" }] }]
+  },
+  {
+    "id": "contact_nomad_hurt",
+    "text": [{ "t": "雷に打たれた。\nしびれる体を引きずって、あなたは逃げ出した。（HP-30）" }],
+    "choices": [{ "label": "立ち去る", "effects": [{ "stat": "hp", "add": -30 }, { "flag": "contact_done" }, { "flag": "alien_hostile" }, { "discover": "nomad" }] }]
+  }
+]

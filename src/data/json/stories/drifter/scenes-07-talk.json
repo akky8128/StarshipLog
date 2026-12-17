@@ -1,0 +1,288 @@
+[
+  {
+    "id": "drifter_t_first",
+    "text": [
+      {"t": "{ship}は、静かに星の海を進んでいる。"},
+      {"who": "{companion}", "t": "「……生きてますね、わたしたち」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「ひどい目覚めだったな、お互い」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「助けてくれて、ありがとうございます」", "when": {"pick": "persona", "is": "secret"}},
+      {"who": "{companion}", "t": "「……本当に、何も覚えていないんですよね」", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "{companion}は星図を指でなぞりながら、これからの話をした。"},
+      {"t": "行くあてはない。手がかりは、漂流船に残されたものだけ。"},
+      {"t": "窓の外で、漂流船の残骸が光の粒になって散っていった。"}
+    ],
+    "choices": [
+      {"label": "自分が何者なのか、知りたい", "effects": [{"counter": "drifter_trust", "add": 1}], "next": "drifter_t_first2"},
+      {"label": "まずは生き延びたい", "next": "drifter_t_first2"}
+    ]
+  },
+  {
+    "id": "drifter_t_first2",
+    "text": [
+      {"who": "{companion}", "t": "「じゃあ、一緒に探しましょう。わたしも行くところがないし」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「付き合ってやるよ。どうせ船も仕事もなくした」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「……わかりました。お手伝いします」", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "{companion}が差し出した手は、少し震えていた。", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "{ship}の灯りが、ふたりの横顔を静かに照らしていた。"}
+    ],
+    "choices": [
+      {"label": "よろしく頼む"}
+    ]
+  },
+  {
+    "id": "drifter_t_arm",
+    "text": [
+      {"t": "{companion}が、痛む腕をそっとさすっている。"},
+      {"t": "持ち出した薬の箱が、足もとで揺れた。"},
+      {"who": "{companion}", "t": "「平気です。医務助手が自分の手当てなんて、恥ずかしいし」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「見るな。折れてるのは、たぶん気のせいだ」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「……大丈夫です。わたしなんかに、薬はもったいない」", "when": {"pick": "persona", "is": "secret"}}
+    ],
+    "choices": [
+      {"label": "薬で腕を手当てする", "require": {"item": "drifter_meds"}, "effects": [{"take": "drifter_meds"}, {"counter": "drifter_trust", "add": 2}, {"flag": "drifter_treated"}, {"log": "{companion}の腕を手当てした"}], "next": "drifter_t_arm2"},
+      {"label": "薬は取っておく"}
+    ]
+  },
+  {
+    "id": "drifter_t_arm2",
+    "text": [
+      {"t": "添え木を当て、包帯をきつく巻いた。"},
+      {"t": "手は迷わずに動いた。体が、やり方を知っていた。"},
+      {"who": "{companion}", "t": "「……上手ですね。前にも、誰かを手当てしたことが？」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「器用だな。昔は医者か何かだったのか」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「どうして、そこまでしてくれるんですか」", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "答えは、どこにも見つからなかった。"}
+    ],
+    "choices": [
+      {"label": "包帯の端を結ぶ"}
+    ]
+  },
+  {
+    "id": "drifter_t_log",
+    "text": [
+      {"t": "{companion}と並んで、船長の日誌をめくった。"},
+      {"who": "{companion}", "t": "「船長は、優しい人でした。厳しかったけど」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「頑固な爺さんだった。だが、筋は通す人だった」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「船長は……わたしのことも、日誌に書いてましたか」", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "{companion}の指先が、かすかに震えていた。", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "日誌の最後のページに、走り書きがあった。"},
+      {"t": "『荷の中の人へ。あなたは、あなたのものだ』"}
+    ],
+    "choices": [
+      {"label": "その言葉を覚えておく", "effects": [{"counter": "drifter_trust", "add": 1}, {"flag": "drifter_captain_words"}]},
+      {"label": "日誌を閉じる"}
+    ]
+  },
+  {
+    "id": "drifter_t_secret",
+    "text": [
+      {"t": "夜の操縦席で、{companion}がぽつりと言った。"},
+      {"who": "{companion}", "t": "「もし、あなたを待っている人たちがいたら……」"},
+      {"who": "{companion}", "t": "「その人たちのところへ、帰りたいと思いますか」"},
+      {"t": "{companion}は、目をそらしたままだった。"}
+    ],
+    "choices": [
+      {"label": "なぜ、そんなことを聞く", "next": "drifter_t_secret2"},
+      {"label": "帰る場所は、自分で決める", "effects": [{"counter": "drifter_trust", "add": 1}], "next": "drifter_t_secret3"}
+    ]
+  },
+  {
+    "id": "drifter_t_secret2",
+    "text": [
+      {"who": "{companion}", "t": "「……なんとなく、です」"},
+      {"t": "それ以上、{companion}は何も言わなかった。"}
+    ],
+    "choices": [
+      {"label": "そっとしておく"}
+    ]
+  },
+  {
+    "id": "drifter_t_secret3",
+    "text": [
+      {"who": "{companion}", "t": "「……そう、ですよね」"},
+      {"t": "{companion}は、なぜか泣きそうな顔で笑った。"}
+    ],
+    "choices": [
+      {"label": "星図に目を戻す"}
+    ]
+  },
+  {
+    "id": "drifter_t_hunted",
+    "text": [
+      {"t": "追っ手を振り切ってから、{companion}はずっと黙っていた。"},
+      {"t": "計器の灯りだけが、ふたりの顔を照らしている。"},
+      {"who": "{companion}", "t": "「あの人たち、あなたを……物みたいに呼んでました」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「ああいう連中は、どこまでも追ってくる」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「あの人たちのやり方は……知っています」", "when": {"pick": "persona", "is": "secret"}}
+    ],
+    "choices": [
+      {"label": "巻きこんで、すまない", "effects": [{"counter": "drifter_trust", "add": 1}], "next": "drifter_t_hunted2"},
+      {"label": "次の駅で降りてもいい", "next": "drifter_t_hunted3"}
+    ]
+  },
+  {
+    "id": "drifter_t_hunted2",
+    "text": [
+      {"who": "{companion}", "t": "「巻きこまれたんじゃないです。ついてきたんです」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「謝るな。安く見られるぞ」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「謝らないでください。謝らなきゃいけないのは……」", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "言いかけて、{companion}は口をつぐんだ。", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "計器の灯りが、ゆっくりと明滅している。"}
+    ],
+    "choices": [
+      {"label": "うなずく"}
+    ]
+  },
+  {
+    "id": "drifter_t_hunted3",
+    "text": [
+      {"who": "{companion}", "t": "「降りません。絶対に」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「冗談だろ。ここまで来て」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「……降りられないんです、わたし」", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "それきり、その話は出なかった。"}
+    ],
+    "choices": [
+      {"label": "それ以上は言わない"}
+    ]
+  },
+  {
+    "id": "drifter_t_alien",
+    "text": [
+      {"t": "{a:name}の話になった。"},
+      {"t": "無数の個が、ひとつの意識を分け合う生き物。", "when": {"pick": "alien", "is": "swarm"}},
+      {"t": "主を失っても、記録を守り続ける機械。", "when": {"pick": "alien", "is": "warden"}},
+      {"t": "何も持たずに、星から星へ渡る生き物。", "when": {"pick": "alien", "is": "nomad"}},
+      {"who": "{companion}", "t": "「自分が誰かって、あの生き物にも大事なんでしょうか」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「あいつらに比べりゃ、俺たちの悩みなんて小さいな」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「あの生き物は、自分に嘘をつかないんでしょうね」", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "禁忌を破ったことを、{companion}は口にしなかった。", "when": {"flag": "drifter_taboo_broken"}},
+      {"t": "別れぎわの{a:name}の光が、まだ目に残っている。", "when": {"flag": "drifter_alien_ally"}}
+    ],
+    "choices": [
+      {"label": "{companion}はどう思う？", "effects": [{"counter": "drifter_trust", "add": 1}], "next": "drifter_t_alien2"},
+      {"label": "窓の外を眺める"}
+    ]
+  },
+  {
+    "id": "drifter_t_alien2",
+    "text": [
+      {"who": "{companion}", "t": "「わたしは……選んだことが、自分になるんだと思います」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「誰かなんて、死ぬまで決まらねえよ。たぶんな」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「わたしは、自分が誰か、ずっと決められずにいます」", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "窓の外を、小さな流れ星がよぎった。"}
+    ],
+    "choices": [
+      {"label": "黙って聞く"}
+    ]
+  },
+  {
+    "id": "drifter_t_past",
+    "text": [
+      {"t": "{companion}が、昔の話をした。"},
+      {"who": "{companion}", "t": "「弟がいたんです。小さな輸送船の事故で、それきり」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「だから医務助手になりました。今度こそ、助けたくて」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「昔、相棒がいた。十年組んで、最後は俺を売った」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「情報屋に、俺の居場所をな。安い値段だったよ」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「わたし、施設で育ったんです。親の顔は知りません」", "when": {"pick": "persona", "is": "secret"}},
+      {"who": "{companion}", "t": "「言われたとおりにすれば、褒めてもらえた。それだけです」", "when": {"pick": "persona", "is": "secret"}}
+    ],
+    "choices": [
+      {"label": "話してくれて、ありがとう", "effects": [{"counter": "drifter_trust", "add": 1}]},
+      {"label": "黙って隣にいる", "effects": [{"counter": "drifter_trust", "add": 1}]}
+    ]
+  },
+  {
+    "id": "drifter_t_purse",
+    "text": [
+      {"t": "{companion}が、懐から小さな袋を取り出した。"},
+      {"who": "{companion}", "t": "「わたしの、ささやかな貯金です。燃料代に」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「へそくりだ。返さなくていい。……いや、いつか返せ」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「荷主からもらった前金です。……使ってください」", "when": {"pick": "persona", "is": "secret"}}
+    ],
+    "choices": [
+      {"label": "ありがたく受け取る（お金+25）", "effects": [{"stat": "money", "add": 25}]},
+      {"label": "受け取れない、と返す", "effects": [{"counter": "drifter_trust", "add": 1}]}
+    ]
+  },
+  {
+    "id": "drifter_t_after",
+    "text": [
+      {"t": "真実を知ってから、初めて二人きりになった。"},
+      {"t": "{companion}は、温かい飲み物を二つ持ってきた。"},
+      {"t": "英雄の複製。七番目の、空っぽの器。", "when": {"pick": "identity", "is": "clone"}},
+      {"t": "死んだ男の記憶を詰めこまれた機械。", "when": {"pick": "identity", "is": "android"}},
+      {"t": "百年前から来た人間。知っている人は、もう誰もいない。", "when": {"pick": "identity", "is": "cryo"}},
+      {"who": "{companion}", "t": "「何者でも、あなたはあなたです。……月並みですけど」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「で？ 正体がわかって、何か変わったか」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「俺の知ってるお前は、俺を助けた奴だ。それだけだ」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「わたしも、やっと自分になれた気がします」", "when": {"all": [{"pick": "persona", "is": "secret"}, {"flag": "drifter_forgave"}]}},
+      {"who": "{companion}", "t": "「……わたしには、何か言う資格はありませんね」", "when": {"all": [{"pick": "persona", "is": "secret"}, {"flag": "drifter_forgave", "is": false}]}}
+    ],
+    "choices": [
+      {"label": "それでも、そばにいてくれるか", "effects": [{"counter": "drifter_trust", "add": 1}], "next": "drifter_t_after2"},
+      {"label": "少し、ひとりにしてほしい"}
+    ]
+  },
+  {
+    "id": "drifter_t_after2",
+    "text": [
+      {"who": "{companion}", "t": "「もちろんです。最初から、そのつもりでした」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「お前が嫌だと言っても、な」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「……はい。今度こそ、自分の意思で」", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "二人の飲み物から、白い湯気が立ちのぼっていた。"}
+    ],
+    "choices": [
+      {"label": "ありがとう、と言う"}
+    ]
+  },
+  {
+    "id": "drifter_t_kin",
+    "text": [
+      {"t": "{kin}は、船の隅でこちらの横顔をじっと見ていた。"},
+      {"who": "{kin}", "t": "「父も若いころ、そんな顔で黙りこんでたわ」", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "{kin}", "t": "「その癖、父さんと同じ。でも、笑い方は違う」", "when": {"pick": "identity", "is": "android"}},
+      {"who": "{kin}", "t": "「娘さんの字、あなたの字にそっくりなんですよ」", "when": {"pick": "identity", "is": "cryo"}},
+      {"who": "{kin}", "t": "「……あなたに会えて、よかった」"}
+    ],
+    "choices": [
+      {"label": "黙ってうなずく"}
+    ]
+  },
+  {
+    "id": "drifter_t_name",
+    "text": [
+      {"who": "{companion}", "t": "「{name}って名前、自分で選んだんですか」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「なあ、{name}って名前は、誰がつけたんだ」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「{name}という名前は……どこから来たんでしょう」", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "日誌によれば、名づけたのは船長だった。", "when": {"all": [{"pick": "identity", "is": "clone"}, {"flag": "drifter_took_log"}]}},
+      {"t": "名もない複製に、誰かが名前をくれたのだろう。", "when": {"all": [{"pick": "identity", "is": "clone"}, {"flag": "drifter_took_log", "is": false}]}},
+      {"t": "どの記憶にもない名前。初めて自分で作った言葉。", "when": {"pick": "identity", "is": "android"}},
+      {"t": "百年前に、親がつけてくれた名前だ。", "when": {"pick": "identity", "is": "cryo"}}
+    ],
+    "choices": [
+      {"label": "この名前で生きていく", "effects": [{"flag": "drifter_keep_name"}, {"counter": "drifter_trust", "add": 1}], "next": "drifter_t_name2"},
+      {"label": "いつか、自分で名前を選ぶ", "effects": [{"flag": "drifter_new_name"}], "next": "drifter_t_name3"}
+    ]
+  },
+  {
+    "id": "drifter_t_name2",
+    "text": [
+      {"who": "{companion}", "t": "「いい名前です。本当に」", "when": {"not": {"pick": "persona", "is": "cynic"}}},
+      {"who": "{companion}", "t": "「なら、俺もずっとそう呼ぶ」", "when": {"pick": "persona", "is": "cynic"}},
+      {"t": "{name}。口の中で、もう一度その名前を転がしてみた。"}
+    ],
+    "choices": [
+      {"label": "笑ってみせる"}
+    ]
+  },
+  {
+    "id": "drifter_t_name3",
+    "text": [
+      {"t": "{companion}は、楽しみだと笑った。"},
+      {"t": "決まったら最初に教える。そう約束させられた。"}
+    ],
+    "choices": [
+      {"label": "指切りをする"}
+    ]
+  }
+]

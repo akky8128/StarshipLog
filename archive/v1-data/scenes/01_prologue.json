@@ -1,0 +1,146 @@
+[
+  {
+    "id": "prologue",
+    "text": [
+      { "when": { "history": "gate" }, "t": "123年前、星々を結ぶ『門』が一斉に止まった。\n星々は孤立し、燃料は金より高くなった。\n門を開き直そうとする再接続派と、孤立を守る自立派が、いまも争っている。" },
+      { "when": { "history": "war" }, "t": "星々を結ぶ『門』は、いまも動いている。\nだが地球連邦と辺境同盟の内戦は、20年目に入った。\n航路には検問があり、身元の知れない者は撃たれる。" },
+      { "t": "\n……\n\nあなたは、カプセルの中で目を覚ました。" },
+      { "when": { "identity": "clone" }, "t": "カプセルを満たす液体はぬるく、甘い匂いがした。\n手足が、まるで新品のように軽い。" },
+      { "when": { "identity": "android" }, "t": "カプセルの表示に『診断完了・異常なし』とある。\nなぜか、寒さも息苦しさも感じない。" },
+      { "when": { "identity": "cryo" }, "t": "カプセルの内側には、厚い霜が張っていた。\n体の節々が、長い眠りを訴えている。" },
+      { "t": "\n自分の名前は思い出せる。{name}だ。\nだが、それ以外は何も思い出せない。" }
+    ],
+    "choices": [{ "label": "カプセルを出る", "effects": [{ "flag": "woke" }] }]
+  },
+  {
+    "id": "ship_pod",
+    "text": [
+      { "t": "あなたが眠っていたカプセルだ。" },
+      { "when": { "identity": "clone" }, "t": "側面に小さく『No.7』と刻まれている。" },
+      { "when": { "identity": "android" }, "t": "『整備台』と書かれた札の上から、『医療用』の札が貼り直されている。" },
+      { "when": { "identity": "cryo" }, "t": "製造年の刻印は、ずいぶん古い型のものだ。" }
+    ],
+    "choices": [{ "label": "離れる" }]
+  },
+  {
+    "id": "ship_medbay",
+    "text": [
+      { "t": "治療装置がまだ動いている。" },
+      { "when": { "flag": "medbay_used" }, "t": "もう一度使うには、電力が足りないようだ。" }
+    ],
+    "choices": [
+      { "label": "治療を受ける", "when": { "not": { "flag": "medbay_used" } }, "effects": [{ "stat": "hp", "add": 100 }, { "flag": "medbay_used" }], "next": "ship_medbay_done" },
+      { "label": "離れる" }
+    ]
+  },
+  {
+    "id": "ship_medbay_done",
+    "text": [
+      { "t": "装置の光があなたを包んだ。" },
+      { "when": { "identity": "android" }, "t": "画面に『対象外：整備モードに切り替えます』と表示された。\n……体の調子は、なぜか良くなった。" },
+      { "when": { "not": { "identity": "android" } }, "t": "体が軽くなった。" }
+    ],
+    "choices": [{ "label": "離れる" }]
+  },
+  {
+    "id": "ship_locker",
+    "text": [
+      { "when": { "not": { "flag": "locker_opened" } }, "t": "ロッカーの中に、道具が残っていた。" },
+      { "when": { "flag": "locker_opened" }, "t": "空っぽだ。" }
+    ],
+    "choices": [
+      { "label": "医療パックと酸素ボンベを受け取る", "when": { "not": { "flag": "locker_opened" } }, "effects": [{ "give": "medpack" }, { "give": "oxygen_tank" }, { "flag": "locker_opened" }] },
+      { "label": "離れる" }
+    ]
+  },
+  {
+    "id": "ship_companion",
+    "text": [
+      { "when": { "all": [{ "not": { "flag": "met_companion" } }, { "persona": "doctor" }] }, "t": "見知らぬ人物が、心配そうにこちらを見ていた。\n「よかった、目が覚めたんですね。{companion}といいます。この船の船医でした」\n「船が漂流しているんです。ブリッジの端末を見てもらえますか」" },
+      { "when": { "all": [{ "not": { "flag": "met_companion" } }, { "persona": "smuggler" }] }, "t": "見知らぬ人物が、壁にもたれていた。\n「やっと起きたか。{companion}だ。荷を運ぶはずが、このありさまさ」\n「警報がうるさくてかなわん。ブリッジの端末を見てきてくれ」" },
+      { "when": { "all": [{ "not": { "flag": "met_companion" } }, { "persona": "agent" }] }, "t": "見知らぬ人物が、あなたを観察するように見つめていた。\n「……目が覚めましたか。{companion}です。調査の仕事で乗り合わせました」\n「ブリッジの端末を確かめてください。あなたなら、何かわかるかもしれない」" },
+      { "when": { "all": [{ "flag": "met_companion" }, { "persona": "doctor" }] }, "t": "{companion}「無理はしないでくださいね。ブリッジは右上です」" },
+      { "when": { "all": [{ "flag": "met_companion" }, { "persona": "smuggler" }] }, "t": "{companion}「ブリッジは右上だ。急げよ」" },
+      { "when": { "all": [{ "flag": "met_companion" }, { "persona": "agent" }] }, "t": "{companion}「端末はブリッジにあります。右上の部屋です」" }
+    ],
+    "choices": [{ "label": "わかった", "effects": [{ "flag": "met_companion" }] }]
+  },
+  {
+    "id": "ship_terminal",
+    "text": [
+      { "when": { "not": { "flag": "met_companion" } }, "t": "警報が鳴り続けている。\nまずは船の中を調べよう。誰かいるかもしれない。" },
+      { "when": { "all": [{ "flag": "met_companion" }, { "crisis": "falling" }] }, "t": "画面に赤い文字が点滅している。\n『警告：惑星{planet:first}の重力圏に捕獲。落下中』\n船体がきしみ、警報がいっそう大きくなった。" },
+      { "when": { "all": [{ "flag": "met_companion" }, { "crisis": "pirates" }] }, "t": "レーダーに船影が映った。\n{v:pirates}だ。こちらへまっすぐ向かってくる。\n逃げこめそうなのは、惑星{planet:first}の雲の中だけだ。" },
+      { "when": { "all": [{ "flag": "met_companion" }, { "crisis": "signal" }] }, "t": "暗号化された信号を受信している。\n発信源は惑星{planet:first}。\n解読すれば、安全に降りられる場所がわかりそうだ。" }
+    ],
+    "choices": [
+      {
+        "label": "システムを立て直す",
+        "when": { "all": [{ "flag": "met_companion" }, { "crisis": "falling" }] },
+        "minigame": { "kind": "repair", "difficulty": 1, "title": "落下する船を立て直せ", "labels": ["生命維持", "推進", "船体"], "win": "crisis_fall_win", "lose": "crisis_fall_lose" }
+      },
+      {
+        "label": "操縦席に座る",
+        "when": { "all": [{ "flag": "met_companion" }, { "crisis": "pirates" }] },
+        "minigame": { "kind": "pilot", "difficulty": 1, "title": "略奪船の砲火をかわせ", "win": "crisis_pirate_win", "lose": "crisis_pirate_lose" }
+      },
+      {
+        "label": "信号を解読する",
+        "when": { "all": [{ "flag": "met_companion" }, { "crisis": "signal" }] },
+        "minigame": { "kind": "cipher", "difficulty": 1, "title": "暗号信号を解読せよ", "win": "crisis_signal_win", "lose": "crisis_signal_lose" }
+      },
+      { "label": "離れる" }
+    ]
+  },
+  {
+    "id": "crisis_fall_win",
+    "text": [{ "t": "生命維持と推進を守りきった。\n船はなんとか姿勢を立て直し、{planet:first}に降りた。" }, { "t": "\n（「船」にぶつかると、休息や航行ができる。船や町の外を歩くと、酸素が減っていく）" }],
+    "choices": [{ "label": "外へ出る", "effects": [{ "landFirst": true }, { "flag": "landed" }] }]
+  },
+  {
+    "id": "crisis_fall_lose",
+    "text": [{ "t": "船体が悲鳴を上げた。\n激しい衝撃。あなたは床に叩きつけられた。\n……船は{planet:first}の地表に落ちていた。" }, { "t": "\n（「船」にぶつかると、休息や航行ができる。船や町の外を歩くと、酸素が減っていく）" }],
+    "choices": [{ "label": "外へ出る", "effects": [{ "stat": "hp", "add": -30 }, { "landFirst": true }, { "flag": "landed" }] }]
+  },
+  {
+    "id": "crisis_pirate_win",
+    "text": [{ "t": "砲火をかいくぐり、雲の中へ逃げこんだ。\n船は{planet:first}に降りた。" }, { "t": "\n（「船」にぶつかると、休息や航行ができる。船や町の外を歩くと、酸素が減っていく）" }],
+    "choices": [{ "label": "外へ出る", "effects": [{ "landFirst": true }, { "flag": "landed" }] }]
+  },
+  {
+    "id": "crisis_pirate_lose",
+    "text": [{ "t": "被弾した。乗りこんできた連中が、金目の物を奪っていく。\n……気がつくと、船は{planet:first}に降ろされていた。" }, { "t": "\n（「船」にぶつかると、休息や航行ができる。船や町の外を歩くと、酸素が減っていく）" }],
+    "choices": [{ "label": "外へ出る", "effects": [{ "stat": "hp", "add": -20 }, { "stat": "money", "add": -30 }, { "landFirst": true }, { "flag": "landed" }] }]
+  },
+  {
+    "id": "crisis_signal_win",
+    "text": [{ "t": "信号は、着陸地点の座標だった。\nそこには、誰かが残した補給物資があった。\n40クレジットと酸素ボンベを手に入れた。" }, { "t": "\n（「船」にぶつかると、休息や航行ができる。船や町の外を歩くと、酸素が減っていく）" }],
+    "choices": [{ "label": "外へ出る", "effects": [{ "stat": "money", "add": 40 }, { "give": "oxygen_tank" }, { "landFirst": true }, { "flag": "landed" }] }]
+  },
+  {
+    "id": "crisis_signal_lose",
+    "text": [{ "t": "解読は間に合わなかった。\n船は乱気流にもまれながら、{planet:first}に降りた。" }, { "t": "\n（「船」にぶつかると、休息や航行ができる。船や町の外を歩くと、酸素が減っていく）" }],
+    "choices": [{ "label": "外へ出る", "effects": [{ "stat": "hp", "add": -15 }, { "landFirst": true }, { "flag": "landed" }] }]
+  },
+  {
+    "id": "ship_menu",
+    "text": [
+      { "t": "{ship}だ。" },
+      { "when": { "flag": "clue_done", "is": false }, "t": "まずは手がかりを探そう。町の人に話を聞くのもいい。" },
+      { "when": { "flag": "clue_done" }, "t": "手がかりは、{planet:truth}の{site:truth}を示している。" }
+    ],
+    "choices": [
+      { "label": "休む（酸素を満たす）", "effects": [{ "stat": "oxygen", "add": 999 }, { "stat": "hp", "add": 15 }], "next": "ship_rest" },
+      { "label": "航行する", "effects": [{ "openTravel": true }] },
+      { "label": "{companion}と話す", "when": { "not": { "flag": "talk1_done" } }, "next": "talk1" },
+      { "label": "{companion}と話す（見つけたもの）", "when": { "all": [{ "flag": "clue_done" }, { "not": { "flag": "talk2_done" } }] }, "next": "talk2" },
+      { "label": "{companion}と話す（異星の存在）", "when": { "all": [{ "flag": "contact_done" }, { "not": { "flag": "talk3_done" } }] }, "next": "talk3" },
+      { "label": "やめる" }
+    ]
+  },
+  {
+    "id": "ship_rest",
+    "text": [{ "t": "しばらく休んだ。\n酸素を補給し、体も少し楽になった。" }],
+    "choices": [{ "label": "外へ出る" }]
+  }
+]

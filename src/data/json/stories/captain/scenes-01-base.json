@@ -1,0 +1,275 @@
+[
+  {
+    "id": "captain_open",
+    "text": [
+      {"t": "警報が、当直明けの静けさを裂いた。"},
+      {"t": "赤い灯が回り、通路の床が低く震える。"},
+      {"who": "管制の声", "t": "「救難信号を受信。発信源は星域の奥」"},
+      {"t": "{name}は、小さな救助船{ship}の船長だ。"},
+      {"t": "乗組員は四人。船は古く、予算はいつも足りない。"},
+      {"t": "司令室の扉が開き、白髪の女が顔を出した。"},
+      {"who": "司令ハルヴァ", "t": "「起きてたかい、{name}。悪い知らせだ」"},
+      {"who": "司令ハルヴァ", "t": "「植民地で疫病だ。{v:power}が星ごと封鎖した」", "when": {"pick": "disaster", "is": "colony"}},
+      {"who": "司令ハルヴァ", "t": "「客船が遭難した。乗客は三百人を超える」", "when": {"pick": "disaster", "is": "liner"}},
+      {"who": "司令ハルヴァ", "t": "「採掘基地で落盤だ。坑道に鉱夫が閉じこめられた」", "when": {"pick": "disaster", "is": "mine"}},
+      {"who": "司令ハルヴァ", "t": "「出せる船は、あんたのところだけだ」"}
+    ],
+    "choices": [
+      {"label": "すぐに出ると答える", "next": "captain_open2"},
+      {"label": "状況をくわしく聞く", "next": "captain_open_more"}
+    ]
+  },
+  {
+    "id": "captain_open_more",
+    "text": [
+      {"who": "司令ハルヴァ", "t": "「入植して二年の小さな植民地さ。四百人ほどいる」", "when": {"pick": "disaster", "is": "colony"}},
+      {"who": "司令ハルヴァ", "t": "「{v:power}は助けを出さない。封鎖しただけだ」", "when": {"pick": "disaster", "is": "colony"}},
+      {"who": "司令ハルヴァ", "t": "「豪華客船オルフェウス号。一等から三等まで満席だった」", "when": {"pick": "disaster", "is": "liner"}},
+      {"who": "司令ハルヴァ", "t": "「救命艇は、乗客の半分の数しかなかったそうだ」", "when": {"pick": "disaster", "is": "liner"}},
+      {"who": "司令ハルヴァ", "t": "「採掘公社の基地だ。鉱夫は六十人ほど」", "when": {"pick": "disaster", "is": "mine"}},
+      {"who": "司令ハルヴァ", "t": "「公社は自前の救助を出さない。金がかかるからね」", "when": {"pick": "disaster", "is": "mine"}},
+      {"who": "司令ハルヴァ", "t": "「ひどい話さ。でも、それがあたしらの仕事だ」"}
+    ],
+    "choices": [
+      {"label": "うなずく", "next": "captain_open2"}
+    ]
+  },
+  {
+    "id": "captain_open2",
+    "text": [
+      {"who": "司令ハルヴァ", "t": "「予算は少ない。積み荷は、よく考えて選びな」"},
+      {"who": "司令ハルヴァ", "t": "「信号が弱くて、ここじゃ発信源が割り出せない」"},
+      {"who": "司令ハルヴァ", "t": "「出航したら、駅の中継所で位置を確かめな」"},
+      {"who": "司令ハルヴァ", "t": "「補給庫で荷を積んで、桟橋で乗組員と合流する」"},
+      {"who": "司令ハルヴァ", "t": "「両方すんだら、{ship}を出していい」"},
+      {"t": "ハルヴァは、あなたの肩を一度だけ強くたたいた。"}
+    ],
+    "choices": [
+      {"label": "準備にかかる"}
+    ]
+  },
+  {
+    "id": "captain_base_chief",
+    "text": [
+      {"who": "司令ハルヴァ", "t": "「あたしも昔は船に乗ってた。三十年前の話さ」", "when": {"seen": "captain_base_chief", "is": false}},
+      {"who": "司令ハルヴァ", "t": "「船長の仕事はね、帰ってくることだよ」", "when": {"seen": "captain_base_chief", "is": false}},
+      {"who": "司令ハルヴァ", "t": "「生きて、全員で。それができりゃ上出来だ」", "when": {"seen": "captain_base_chief", "is": false}},
+      {"who": "司令ハルヴァ", "t": "「まだいたのかい。……行きな。待ってる人がいる」", "when": {"seen": "captain_base_chief"}}
+    ],
+    "choices": [
+      {"label": "手当の前払いを頼む", "when": {"flag": "captain_advance", "is": false}, "effects": [{"flag": "captain_advance"}, {"stat": "money", "add": 25}], "next": "captain_base_chief2"},
+      {"label": "離れる"}
+    ]
+  },
+  {
+    "id": "captain_base_chief2",
+    "text": [
+      {"who": "司令ハルヴァ", "t": "「しかたないね。あたしの財布からだ」"},
+      {"who": "司令ハルヴァ", "t": "「生きて帰って、返しな。それが条件だよ」"}
+    ],
+    "choices": [
+      {"label": "礼を言う"}
+    ]
+  },
+  {
+    "id": "captain_base_radio",
+    "text": [
+      {"t": "通信室で、通信士のペトラがヘッドホンを押さえている。"},
+      {"who": "通信士ペトラ", "t": "「植民地の通信、一時間ごとに弱くなってます」", "when": {"pick": "disaster", "is": "colony"}},
+      {"who": "通信士ペトラ", "t": "「客船の乗客名簿が届きました。三百十二人」", "when": {"pick": "disaster", "is": "liner"}},
+      {"who": "通信士ペトラ", "t": "「公社が、事故の報道を止めようとしてるみたいです」", "when": {"pick": "disaster", "is": "mine"}},
+      {"who": "通信士ペトラ", "t": "「船長。……みんな、帰ってきてくださいね」"}
+    ],
+    "choices": [
+      {"label": "離れる"}
+    ]
+  },
+  {
+    "id": "captain_base_wall",
+    "text": [
+      {"t": "壁一面に、帰らなかった救助隊員たちの名が刻まれている。"},
+      {"t": "いちばん下に、短い言葉がある。"},
+      {"t": "『救えなかった数ではなく、救った数を数えよ』"},
+      {"t": "その横に、誰かが小さく彫り足していた。"},
+      {"t": "『救えなかった名も、忘れるな』"}
+    ],
+    "choices": [
+      {"label": "黙祷する"}
+    ]
+  },
+  {
+    "id": "captain_base_family",
+    "text": [
+      {"t": "待合の長椅子で、若い男が膝の上の手を握りしめていた。"},
+      {"who": "若い男", "t": "「妹が植民地にいるんです。看護師で……」", "when": {"pick": "disaster", "is": "colony"}},
+      {"who": "若い男", "t": "「両親が、あの客船に。三等の切符で……」", "when": {"pick": "disaster", "is": "liner"}},
+      {"who": "若い男", "t": "「父が、あの坑道にいるんです」", "when": {"pick": "disaster", "is": "mine"}}
+    ],
+    "choices": [
+      {"label": "「必ず連れて帰る」と約束する", "when": {"flag": "captain_promise", "is": false}, "effects": [{"flag": "captain_promise"}], "next": "captain_base_family2"},
+      {"label": "「できるだけのことをする」と答える"}
+    ]
+  },
+  {
+    "id": "captain_base_family2",
+    "text": [
+      {"t": "約束の重さが、胸の底に沈んでいく。"}
+    ],
+    "choices": [
+      {"label": "離れる"}
+    ]
+  },
+  {
+    "id": "captain_depot",
+    "text": [
+      {"t": "補給庫には棚が三つ。どれも半分ほど空だ。"},
+      {"who": "補給係ゴードン", "t": "「救助局の予算は、もう使い切っちまった」"},
+      {"who": "補給係ゴードン", "t": "「あとは、あんたの財布しだいだ」"},
+      {"who": "補給係ゴードン", "t": "「医薬品、救命用の酸素、燃料。全部は無理だな」"},
+      {"who": "補給係ゴードン", "t": "「疫病なら、薬がなけりゃ話にならん」", "when": {"pick": "disaster", "is": "colony"}},
+      {"who": "補給係ゴードン", "t": "「救命艇ってのは、空気が先に尽きるもんだ」", "when": {"pick": "disaster", "is": "liner"}},
+      {"who": "補給係ゴードン", "t": "「坑道の奥は、空気が薄いはずだ」", "when": {"pick": "disaster", "is": "mine"}}
+    ],
+    "choices": [
+      {"label": "医薬品を積む（お金25）", "when": {"item": "captain_meds", "has": false}, "require": {"stat": "money", "gte": 25}, "effects": [{"stat": "money", "add": -25}, {"give": "captain_meds", "n": 2}], "next": "captain_depot_more"},
+      {"label": "救命用の酸素を積む（お金25）", "when": {"item": "captain_air", "has": false}, "require": {"stat": "money", "gte": 25}, "effects": [{"stat": "money", "add": -25}, {"give": "captain_air", "n": 2}], "next": "captain_depot_more"},
+      {"label": "燃料を満タンにする（お金25）", "when": {"flag": "captain_fueled", "is": false}, "require": {"stat": "money", "gte": 25}, "effects": [{"stat": "money", "add": -25}, {"stat": "fuel", "add": 40}, {"flag": "captain_fueled"}], "next": "captain_depot_more"},
+      {"label": "何も積まずに出る", "effects": [{"flag": "captain_loaded"}], "next": "captain_depot_done"}
+    ]
+  },
+  {
+    "id": "captain_depot_more",
+    "text": [
+      {"t": "ゴードンが、伝票に太い印をつけた。"},
+      {"who": "補給係ゴードン", "t": "「ほかには？」"}
+    ],
+    "choices": [
+      {"label": "医薬品を積む（お金25）", "when": {"item": "captain_meds", "has": false}, "require": {"stat": "money", "gte": 25}, "effects": [{"stat": "money", "add": -25}, {"give": "captain_meds", "n": 2}], "next": "captain_depot_more"},
+      {"label": "救命用の酸素を積む（お金25）", "when": {"item": "captain_air", "has": false}, "require": {"stat": "money", "gte": 25}, "effects": [{"stat": "money", "add": -25}, {"give": "captain_air", "n": 2}], "next": "captain_depot_more"},
+      {"label": "燃料を満タンにする（お金25）", "when": {"flag": "captain_fueled", "is": false}, "require": {"stat": "money", "gte": 25}, "effects": [{"stat": "money", "add": -25}, {"stat": "fuel", "add": 40}, {"flag": "captain_fueled"}], "next": "captain_depot_more"},
+      {"label": "積みこみを終える", "effects": [{"flag": "captain_loaded"}], "next": "captain_depot_done"}
+    ]
+  },
+  {
+    "id": "captain_depot_done",
+    "text": [
+      {"t": "荷台が、{ship}のほうへ運ばれていく。"},
+      {"who": "補給係ゴードン", "t": "「薬なしか。……向こうで祈っとくよ」", "when": {"item": "captain_meds", "has": false}},
+      {"who": "補給係ゴードン", "t": "「酸素なしか。足りるといいがな」", "when": {"all": [{"item": "captain_meds"}, {"item": "captain_air", "has": false}]}},
+      {"who": "補給係ゴードン", "t": "「薬も酸素も積んだか。財布は空っぽだろう」", "when": {"all": [{"item": "captain_meds"}, {"item": "captain_air"}]}},
+      {"who": "補給係ゴードン", "t": "「帳簿は閉じた。あとは、あんたの腕だ」"}
+    ],
+    "choices": [
+      {"label": "礼を言う"}
+    ]
+  },
+  {
+    "id": "captain_dock",
+    "text": [
+      {"t": "桟橋に、{ship}の丸い船体が浮かんでいる。"},
+      {"t": "外板には、継ぎはぎの跡が九つ。全部、覚えている。"},
+      {"who": "{companion}", "t": "「船長！ 点検は全部すませました。三回ずつ」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「また貧乏くじですか。ま、うちの船らしいや」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「……船長。出航の準備は、できています」", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "副長の{companion}は、三年前からあなたの隣にいる。"},
+      {"who": "船医マルタ", "t": "「薬の箱を数えてたところさ。足りるかねえ」"},
+      {"t": "マルタは六十を過ぎた船医だ。戦場帰りだという噂がある。"},
+      {"who": "機関士トビ", "t": "「エンジン、ご機嫌です！ たぶん！」"},
+      {"t": "トビは十九歳。この船でいちばん若い。"},
+      {"who": "{companion}", "t": "「船長、ひとつだけ。向こうで何があっても……」"},
+      {"who": "{companion}", "t": "「全員は救えないかもしれない。それだけは覚悟を」"}
+    ],
+    "choices": [
+      {"label": "「全員を救うつもりで行く」", "effects": [{"meet": "captain_companion"}, {"meet": "captain_doc"}, {"meet": "captain_tobi"}, {"flag": "captain_crewed"}, {"counter": "captain_trust", "add": 1}, {"log": "全員を救うと誓って出航した"}], "next": "captain_dock_all"},
+      {"label": "「救える数を見極める」", "effects": [{"meet": "captain_companion"}, {"meet": "captain_doc"}, {"meet": "captain_tobi"}, {"flag": "captain_crewed"}, {"flag": "captain_realist"}, {"log": "救える数を見極めると決めた"}], "next": "captain_dock_some"}
+    ]
+  },
+  {
+    "id": "captain_dock_all",
+    "text": [
+      {"who": "機関士トビ", "t": "「そうこなくっちゃ！」"},
+      {"who": "船医マルタ", "t": "「若いねえ。……嫌いじゃないよ」"},
+      {"who": "{companion}", "t": "「……はい。私も、そのつもりです」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「言うと思った。だから、この船にいるんですけどね」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「全員……。そう、ですね」", "when": {"pick": "persona", "is": "secret"}}
+    ],
+    "choices": [
+      {"label": "乗りこむ"}
+    ]
+  },
+  {
+    "id": "captain_dock_some",
+    "text": [
+      {"who": "船医マルタ", "t": "「それでいい。札を配るのは、あたしの仕事だ」"},
+      {"t": "トビは何か言いかけて、黙って下を向いた。"},
+      {"who": "{companion}", "t": "「……はい。船長が決めたことなら」"}
+    ],
+    "choices": [
+      {"label": "乗りこむ"}
+    ]
+  },
+  {
+    "id": "captain_ship",
+    "text": [
+      {"t": "{ship}の操縦席。古い計器が、規則正しく瞬いている。"},
+      {"t": "外で、担架に乗せられた人々が待っている。", "when": {"flag": "captain_loading"}},
+      {"t": "出航前の点検灯が、緑に揃っている。", "when": {"chapter": "c1"}},
+      {"t": "救難信号の波形が、画面の端で脈打っている。", "when": {"any": [{"chapter": "c2"}, {"chapter": "c2s"}]}},
+      {"t": "船室の空き寝台に、白いシーツが並んでいる。", "when": {"any": [{"chapter": "c3c"}, {"chapter": "c3l"}, {"chapter": "c3m"}]}},
+      {"t": "航法卓の上に、事故の記録が広げてある。", "when": {"all": [{"any": [{"chapter": "c4a"}, {"chapter": "c4v"}]}, {"flag": "captain_loading", "is": false}]}},
+      {"t": "窓の外の闇に、何かの気配がある。", "when": {"all": [{"chapter": "c4b"}, {"flag": "captain_loading", "is": false}]}},
+      {"t": "帰り道の星図に、赤い封鎖線が引かれている。", "when": {"all": [{"chapter": "c5"}, {"flag": "captain_loading", "is": false}]}},
+      {"t": "基地までの距離が、ついに一桁になった。", "when": {"chapter": "c6"}},
+      {"t": "後ろの船室で、{counter:captain_saved}人の{folk}が眠っている。", "when": {"all": [{"counter": "captain_saved", "gte": 1}, {"flag": "captain_surrendered", "is": false}, {"flag": "captain_loading", "is": false}]}},
+      {"t": "船室は、からっぽだ。誰も、そこを見ようとしない。", "when": {"flag": "captain_surrendered"}},
+      {"t": "後ろで、トビとマルタが軽口をたたき合っている。", "when": {"counter": "captain_trust", "gte": 3}},
+      {"t": "乗組員たちの口数が、目に見えて減っている。", "when": {"counter": "captain_trust", "lte": 1}},
+      {"t": "機関室から、トビの鼻歌が聞こえる。", "when": {"counter": "captain_trust", "gte": 2, "lte": 2}}
+    ],
+    "choices": [
+      {"label": "出航する", "when": {"all": [{"chapter": "c1"}, {"docked": true}]}, "effects": [{"chapter": "c2"}, {"launch": true}]},
+      {"label": "生存者を船室へ運びこむ", "when": {"flag": "captain_loading"}, "effects": [{"flag": "captain_loading", "value": false}], "next": "captain_ship_loaded"},
+      {"label": "宇宙へ飛び立つ", "when": {"all": [{"docked": true}, {"not": {"chapter": "c1"}}, {"flag": "captain_loading", "is": false}]}, "effects": [{"launch": true}]},
+      {"label": "{companion}と話す", "when": {"all": [{"met": "captain_companion"}, {"flag": "captain_loading", "is": false}]}, "effects": [{"event": "ship", "else": "captain_talk_none"}]},
+      {"label": "酸素を作る（燃料-8、酸素+20）", "when": {"flag": "captain_loading", "is": false}, "require": {"stat": "fuel", "gte": 18}, "effects": [{"stat": "fuel", "add": -8}, {"stat": "oxygen", "add": 20}]},
+      {"label": "医務室で休む（燃料-6、HP+15）", "when": {"flag": "captain_loading", "is": false}, "require": {"stat": "fuel", "gte": 16}, "effects": [{"stat": "fuel", "add": -6}, {"stat": "hp", "add": 15}], "next": "captain_ship_rest"},
+      {"label": "閉じる", "when": {"flag": "captain_loading", "is": false}}
+    ]
+  },
+  {
+    "id": "captain_ship_loaded",
+    "text": [
+      {"t": "担架が一台ずつ、{ship}の船室へ運びこまれていく。", "when": {"not": {"chapter": "c5"}}},
+      {"t": "マルタが、ひとりずつ首に色つきの札をかけていく。", "when": {"not": {"chapter": "c5"}}},
+      {"t": "{a:name}の開いた道を通って、残りの人々が乗りこんできた。", "when": {"chapter": "c5"}},
+      {"who": "機関士トビ", "t": "「寝台、足りません！ 床に毛布を敷きます！」", "when": {"counter": "captain_saved", "gte": 9}},
+      {"t": "空いた寝台が、いくつも白いまま残った。", "when": {"counter": "captain_saved", "lte": 4}},
+      {"t": "{ship}の船室の生存者は、これで{counter:captain_saved}人になった。", "when": {"counter": "captain_saved", "gte": 1}},
+      {"t": "船室は、まだ、からっぽのままだ。", "when": {"counter": "captain_saved", "lte": 0}},
+      {"who": "{companion}", "t": "「全員の名前、控えました。……行きましょう」"}
+    ],
+    "choices": [
+      {"label": "操縦席に戻る", "next": "captain_ship"}
+    ]
+  },
+  {
+    "id": "captain_ship_rest",
+    "text": [
+      {"t": "医務室の寝台で、マルタが傷を縫い直してくれた。"},
+      {"who": "船医マルタ", "t": "「船長が倒れたら、誰が札を配るんだい」"}
+    ],
+    "choices": [
+      {"label": "起き上がる"}
+    ]
+  },
+  {
+    "id": "captain_talk_none",
+    "text": [
+      {"t": "{companion}は、計器から目を離さない。"},
+      {"who": "{companion}", "t": "「今は、前だけ見ていましょう」"}
+    ],
+    "choices": [
+      {"label": "うなずく"}
+    ]
+  }
+]

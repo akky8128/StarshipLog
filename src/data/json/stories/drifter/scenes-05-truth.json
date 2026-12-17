@@ -1,0 +1,282 @@
+[
+  {
+    "id": "drifter_go",
+    "text": [
+      {"who": "オルガ", "t": "「あんたの{cradle}は、{lab}にある」", "when": {"flag": "drifter_trusted_broker"}},
+      {"who": "オルガ", "t": "「これで貸し借りなしだ。達者でな」", "when": {"flag": "drifter_trusted_broker"}},
+      {"t": "示された場所は、{lab}だった。", "when": {"flag": "drifter_trusted_broker", "is": false}},
+      {"t": "{site:drifter_b_truth_clone}の地下に、何かが眠っている。", "when": {"pick": "identity", "is": "clone"}},
+      {"t": "{site:drifter_b_truth_android}の奥に、隠された工房がある。", "when": {"pick": "identity", "is": "android"}},
+      {"t": "{site:drifter_b_truth_cryo}の奥に、古い冷凍庫があるはずだ。", "when": {"pick": "identity", "is": "cryo"}},
+      {"t": "そこに行けば、自分が何者なのかわかる。"},
+      {"t": "{companion}が、船のほうを振り返った。"}
+    ],
+    "choices": [
+      {"label": "自分の{cradle}がある{lab}へ向かう", "effects": [{"chapter": "c4"}]}
+    ]
+  },
+  {
+    "id": "drifter_truth_clone",
+    "text": [
+      {"t": "{site:drifter_b_truth_clone}の地下に、白い扉が隠されていた。"},
+      {"t": "認証装置に手をかざすと、扉は音もなく開いた。"},
+      {"t": "中は、薄明かりの灯る静かな培養室だった。"},
+      {"t": "液体の満ちた槽が六つ。どの槽にも札がかかっていた。"},
+      {"t": "『No.1　廃棄』『No.2　廃棄』……『No.6　廃棄』"},
+      {"t": "七つ目の台座だけが、空のまま残されていた。"},
+      {"t": "壁の端末が、ひとりでに記録を再生し始めた。"}
+    ],
+    "choices": [
+      {"label": "記録を聞く", "next": "drifter_truth_clone2"}
+    ]
+  },
+  {
+    "id": "drifter_truth_clone2",
+    "text": [
+      {"who": "記録の声", "t": "「再来計画、最終記録。原体は{v:legend}」"},
+      {"who": "記録の声", "t": "「門の制御核は、彼の遺伝子にしか反応しない」", "when": {"pick": "history", "is": "gate"}},
+      {"who": "記録の声", "t": "「複製さえあれば、止まった門を開き直せる」", "when": {"pick": "history", "is": "gate"}},
+      {"who": "記録の声", "t": "「辺境の民は、今も英雄の帰還を信じている」", "when": {"pick": "history", "is": "war"}},
+      {"who": "記録の声", "t": "「英雄が降伏を呼びかければ、辺境は従うだろう」", "when": {"pick": "history", "is": "war"}}
+    ],
+    "choices": [
+      {"label": "記録の続きを聞く", "next": "drifter_truth_clone2b"}
+    ]
+  },
+  {
+    "id": "drifter_truth_clone2b",
+    "text": [
+      {"who": "記録の声", "t": "「No.7には、原体の記憶を移さない」"},
+      {"who": "記録の声", "t": "「記憶の移植が、六体を壊した。空のほうが扱いやすい」"},
+      {"t": "記録は、そこで途切れた。"},
+      {"t": "記憶がないのは、事故ではなかった。"},
+      {"t": "最初から、何も入れられていなかったのだ。"}
+    ],
+    "choices": [
+      {"label": "記録を写し取る（酸素-15）", "require": {"stat": "oxygen", "gte": 16}, "effects": [{"stat": "oxygen", "add": -15}, {"give": "drifter_data"}, {"learn": "identity"}, {"log": "再来計画の記録を写し取った"}], "next": "drifter_truth_clone3"},
+      {"label": "端末を叩き壊す", "effects": [{"learn": "identity"}], "next": "drifter_truth_clone3"}
+    ]
+  },
+  {
+    "id": "drifter_truth_clone3",
+    "text": [
+      {"t": "背後で、杖をつく音がした。"},
+      {"t": "白髪の老婦人が、入口に立っていた。"},
+      {"who": "老婦人", "t": "「……父さん」"},
+      {"who": "老婦人", "t": "「いいえ。父は四十年前に死んだ。あなたは父じゃない」"},
+      {"who": "老婦人", "t": "「わたしは{kin}。{v:legend}の娘よ」"},
+      {"who": "{kin}", "t": "「ここを燃やしに来たの。父の顔を、もう誰にも使わせない」"},
+      {"t": "{kin}は、こちらの顔をまっすぐに見た。"},
+      {"who": "{kin}", "t": "「あなたは、どうしたい？」"}
+    ],
+    "choices": [
+      {"label": "施設を燃やすのを手伝う", "effects": [{"meet": "drifter_kin"}, {"flag": "drifter_lab_burned"}, {"log": "生まれた施設を焼いた"}], "next": "drifter_truth_clone4"},
+      {"label": "ここは自分の生まれた場所だと止める", "effects": [{"meet": "drifter_kin"}, {"flag": "drifter_lab_kept"}, {"log": "生まれた施設を残した"}], "next": "drifter_truth_clone4"}
+    ]
+  },
+  {
+    "id": "drifter_truth_clone4",
+    "text": [
+      {"t": "火が、六つの槽をなめていく。{kin}は黙って見ていた。", "when": {"flag": "drifter_lab_burned"}},
+      {"t": "{kin}は長いあいだ黙っていたが、やがて火種をしまった。", "when": {"flag": "drifter_lab_kept"}},
+      {"who": "{kin}", "t": "「父はね、英雄なんかじゃなかった。臆病で、優しい人」"},
+      {"who": "{kin}", "t": "「英雄と呼ばれたのも、怖くて逃げ遅れただけだって笑ってた」"},
+      {"who": "{kin}", "t": "「あなたも、英雄にならなくていい」"},
+      {"who": "{kin}", "t": "「でも連中は、あなたを英雄にしたがる。きっと追ってくる」"},
+      {"t": "{kin}は、古い医療箱で傷を手当てしてくれた。"},
+      {"who": "{kin}", "t": "「約束して。父の顔で、誰かを従わせたりしないって」"}
+    ],
+    "choices": [
+      {"label": "約束する", "effects": [{"stat": "hp", "add": 25}, {"flag": "drifter_kin_promise"}, {"log": "{kin}と約束を交わした"}], "next": "drifter_confess"},
+      {"label": "約束はできない、と答える", "effects": [{"stat": "hp", "add": 25}], "next": "drifter_confess"}
+    ]
+  },
+  {
+    "id": "drifter_truth_android",
+    "text": [
+      {"t": "{site:drifter_b_truth_android}の奥に、目立たない扉があった。"},
+      {"t": "扉の向こうは、薄暗い工房だった。"},
+      {"t": "棚に、人の頭ほどの記憶装置が並んでいる。"},
+      {"t": "作業台の端末が、こちらの接近を感知して光った。"},
+      {"who": "端末", "t": "「製品番号七〇四、帰還を確認」"},
+      {"who": "端末", "t": "「記憶提供者：アマギ・ソウ。三年前に死亡」"},
+      {"who": "端末", "t": "「提供の同意：なし」"},
+      {"t": "胸の奥で、何かが冷たく沈んだ。"}
+    ],
+    "choices": [
+      {"label": "記録の続きを読む", "next": "drifter_truth_android2"}
+    ]
+  },
+  {
+    "id": "drifter_truth_android2",
+    "text": [
+      {"t": "アマギ・ソウは、輸送船の操縦士だった。"},
+      {"t": "事故で死にかけた彼の脳から、記憶だけが抜き取られた。"},
+      {"t": "ミクモ記憶工業は、それを機械に移す試験をしていた。"},
+      {"t": "七〇四番は、初めて目を覚ました試作品だった。"}
+    ],
+    "choices": [
+      {"label": "自分の腕を見る", "next": "drifter_truth_android2b"}
+    ]
+  },
+  {
+    "id": "drifter_truth_android2b",
+    "text": [
+      {"t": "腕の裂け目から、白い繊維がのぞいていた。"},
+      {"t": "夢だと思っていた景色は、すべて、死んだ男のものだった。"},
+      {"t": "女の子の笑い声。肩車。『{kin}』という名前。"},
+      {"t": "ただ、{name}という名前だけは、どの記憶にもなかった。"},
+      {"t": "それは目覚めたとき、自分で最初に作った言葉だった。"}
+    ],
+    "choices": [
+      {"label": "体を端末につなぎ、記録を写す（HP-15）", "require": {"stat": "hp", "gte": 16}, "effects": [{"stat": "hp", "add": -15}, {"give": "drifter_data"}, {"learn": "identity"}, {"log": "工房の記録を写し取った", "quote": "『記憶提供者：アマギ・ソウ。提供の同意：なし』"}], "next": "drifter_truth_android3"},
+      {"label": "端末を閉じる", "effects": [{"learn": "identity"}], "next": "drifter_truth_android3"}
+    ]
+  },
+  {
+    "id": "drifter_truth_android3",
+    "text": [
+      {"t": "工房の扉が開き、若い女が飛びこんできた。"},
+      {"who": "若い女", "t": "「ここに、父さんの記憶が……」"},
+      {"t": "女は、こちらを見て凍りついた。"},
+      {"who": "若い女", "t": "「……その立ち方。父さんと、同じ」"},
+      {"who": "若い女", "t": "「わたし、{kin}。アマギ・ソウの娘です」"},
+      {"who": "{kin}", "t": "「父の記憶が盗まれたって知って、ずっと探してた」"},
+      {"who": "{kin}", "t": "「あなたの中に……父さんが、いるの？」"}
+    ],
+    "choices": [
+      {"label": "肩車を覚えている、と答える", "effects": [{"meet": "drifter_kin"}, {"flag": "drifter_kin_close"}, {"log": "{kin}に父の記憶を語った"}], "next": "drifter_truth_android4"},
+      {"label": "それは自分の記憶じゃない、と答える", "effects": [{"meet": "drifter_kin"}, {"flag": "drifter_kin_far"}, {"log": "{kin}に、父ではないと告げた"}], "next": "drifter_truth_android4"}
+    ]
+  },
+  {
+    "id": "drifter_truth_android4",
+    "text": [
+      {"t": "{kin}の目から、涙がこぼれた。", "when": {"flag": "drifter_kin_close"}},
+      {"who": "{kin}", "t": "「それ、六歳の誕生日。父さんしか知らないはずなのに」", "when": {"flag": "drifter_kin_close"}},
+      {"t": "{kin}は、唇をかんでうなずいた。", "when": {"flag": "drifter_kin_far"}},
+      {"who": "{kin}", "t": "「……そうだよね。父さんは、もういない」", "when": {"flag": "drifter_kin_far"}},
+      {"who": "{kin}", "t": "「会社の掃除屋が、あなたを探してる。ここも危ない」"},
+      {"t": "{kin}は工具箱を開け、腕の裂け目をふさいでくれた。"},
+      {"who": "{kin}", "t": "「お願い。いつか、父の記憶を返して」"},
+      {"who": "{kin}", "t": "「それがあなたを消すことになるなら……無理には言わない」"}
+    ],
+    "choices": [
+      {"label": "いつか返すと約束する", "effects": [{"stat": "hp", "add": 25}, {"flag": "drifter_kin_promise"}, {"log": "{kin}と約束を交わした", "quote": "「お願い。いつか、父の記憶を返して」"}], "next": "drifter_confess"},
+      {"label": "答えられない", "effects": [{"stat": "hp", "add": 25}], "next": "drifter_confess"}
+    ]
+  },
+  {
+    "id": "drifter_truth_cryo",
+    "text": [
+      {"t": "{site:drifter_b_truth_cryo}の床下に、古い扉が埋もれていた。"},
+      {"t": "霜をこすり落とすと、百年前の紋章が現れた。"},
+      {"t": "『門管理局』。門が止まる前にあった役所だ。", "when": {"pick": "history", "is": "gate"}},
+      {"t": "『開拓協定委員会』。連邦ができる前の、古い組織だ。", "when": {"pick": "history", "is": "war"}},
+      {"t": "扉の奥の部屋は、骨まで凍るほど冷えきっていた。"},
+      {"t": "空っぽの冷凍棺がひとつ。札には『{name}』とある。"},
+      {"t": "記録機の映像に映っていたのは、古い制服の自分自身だった。"}
+    ],
+    "choices": [
+      {"label": "映像を再生する", "next": "drifter_truth_cryo2"}
+    ]
+  },
+  {
+    "id": "drifter_truth_cryo2",
+    "text": [
+      {"who": "映像の自分", "t": "「これを見ている私へ。私は、{name}だ」"},
+      {"who": "映像の自分", "t": "「門を止めたのは、私だ。{v:legend}ではない」", "when": {"pick": "history", "is": "gate"}},
+      {"who": "映像の自分", "t": "「止めなければ、百年で星々は冷えきっていた」", "when": {"pick": "history", "is": "gate"}},
+      {"who": "映像の自分", "t": "「私は、開拓協定の証人だ。その原本を預かった」", "when": {"pick": "history", "is": "war"}},
+      {"who": "映像の自分", "t": "「連邦はいつか、それを無かったことにするだろう」", "when": {"pick": "history", "is": "war"}}
+    ],
+    "choices": [
+      {"label": "映像の続きを見る", "next": "drifter_truth_cryo2b"}
+    ]
+  },
+  {
+    "id": "drifter_truth_cryo2b",
+    "text": [
+      {"who": "映像の自分", "t": "「だから私は眠る。真実を、必要な時代へ運ぶために」"},
+      {"who": "映像の自分", "t": "「目覚めた私が、何を選ぶかはわからない」"},
+      {"who": "映像の自分", "t": "「それでいい。選ぶのは、そのときの私だ」"}
+    ],
+    "choices": [
+      {"label": "記録を写し取る（酸素-15）", "require": {"stat": "oxygen", "gte": 16}, "effects": [{"stat": "oxygen", "add": -15}, {"give": "drifter_data"}, {"learn": "identity"}, {"log": "百年前の記録を写し取った"}], "next": "drifter_truth_cryo3"},
+      {"label": "映像を止める", "effects": [{"learn": "identity"}], "next": "drifter_truth_cryo3"}
+    ]
+  },
+  {
+    "id": "drifter_truth_cryo3",
+    "text": [
+      {"t": "残骸の通路に、明かりが揺れた。"},
+      {"t": "古い外套の若者が、手灯を掲げて立っていた。"},
+      {"who": "若者", "t": "「本当に……いた。ぼくは{kin}、あなたの四代あとの子孫です」"},
+      {"who": "{kin}", "t": "「家に伝わる手紙に、ここのことが書いてありました」"},
+      {"who": "{kin}", "t": "「書いたのは、あなたの娘さんです」"},
+      {"who": "{kin}", "t": "「娘さんは、生涯あなたの帰りを待っていたそうです」"},
+      {"t": "{kin}は、色あせた手紙を差し出した。"},
+      {"t": "『おかえりなさい。わたしは、ちゃんと生きたよ』"}
+    ],
+    "choices": [
+      {"label": "手紙を受け取る", "effects": [{"meet": "drifter_kin"}, {"flag": "drifter_kin_close"}, {"log": "娘の手紙を受け取った"}], "next": "drifter_truth_cryo4"},
+      {"label": "娘のことは覚えていない、と言う", "effects": [{"meet": "drifter_kin"}, {"flag": "drifter_kin_far"}, {"log": "娘の記憶がないと告げた"}], "next": "drifter_truth_cryo4"}
+    ]
+  },
+  {
+    "id": "drifter_truth_cryo4",
+    "text": [
+      {"t": "手紙の文字が、にじんで見えた。", "when": {"flag": "drifter_kin_close"}},
+      {"t": "{kin}は、少し寂しそうに笑った。", "when": {"flag": "drifter_kin_far"}},
+      {"who": "{kin}", "t": "「覚えていなくても、あなたは帰ってきた。それで十分です」", "when": {"flag": "drifter_kin_far"}},
+      {"who": "{kin}", "t": "「記録局が、あなたを探しています。また眠らせる気だ」"},
+      {"t": "{kin}は、持ってきた薬で凍傷を手当てしてくれた。"},
+      {"who": "{kin}", "t": "「ぼくは、あなたが運んできた真実を守りたい」"},
+      {"who": "{kin}", "t": "「約束してください。ひとりで抱えこまないって」"}
+    ],
+    "choices": [
+      {"label": "約束する", "effects": [{"stat": "hp", "add": 25}, {"flag": "drifter_kin_promise"}, {"log": "{kin}と約束を交わした"}], "next": "drifter_confess"},
+      {"label": "約束はできない、と答える", "effects": [{"stat": "hp", "add": 25}], "next": "drifter_confess"}
+    ]
+  },
+  {
+    "id": "drifter_confess",
+    "text": [
+      {"t": "外に出ると、{companion}が待っていた。"},
+      {"who": "{companion}", "t": "「……話さなきゃいけないことがあります」", "when": {"pick": "persona", "is": "secret"}},
+      {"who": "{companion}", "t": "「わたしは整備士じゃない。あなたを届けるための見張りでした」", "when": {"pick": "persona", "is": "secret"}},
+      {"who": "{companion}", "t": "「船長はそれに気づいて、わたしを閉じこめたんです」", "when": {"pick": "persona", "is": "secret"}},
+      {"who": "{companion}", "t": "「隔壁を開けてもらったとき……本当は、怖かった」", "when": {"pick": "persona", "is": "secret"}},
+      {"who": "{companion}", "t": "「あなたを売るはずの人間を、あなたは助けたんですから」", "when": {"pick": "persona", "is": "secret"}},
+      {"who": "{companion}", "t": "「……全部、聞いてもいいですか」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「あなたが何者でも、わたしの命の恩人です」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「顔を見りゃわかる。ろくでもない話だったな」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「話したきゃ話せ。話したくなきゃ、酒でも飲もう」", "when": {"pick": "persona", "is": "cynic"}}
+    ],
+    "choices": [
+      {"label": "{companion}を許す", "when": {"pick": "persona", "is": "secret"}, "effects": [{"flag": "drifter_secret_told"}, {"flag": "drifter_forgave"}, {"counter": "drifter_trust", "add": 2}, {"log": "{companion}の秘密を許した"}], "next": "drifter_confess_end"},
+      {"label": "{companion}を責める", "when": {"pick": "persona", "is": "secret"}, "effects": [{"flag": "drifter_secret_told"}, {"counter": "drifter_trust", "add": -2, "min": 0}, {"leave": "drifter_companion"}, {"log": "{companion}の嘘を許さなかった", "quote": "「わたしは整備士じゃない。あなたを届けるための見張りでした」"}], "next": "drifter_confess_end"},
+      {"label": "すべてを打ち明ける", "when": {"not": {"pick": "persona", "is": "secret"}}, "effects": [{"counter": "drifter_trust", "add": 1}, {"log": "{companion}に正体を打ち明けた"}], "next": "drifter_confess_end"},
+      {"label": "今は話せない、と言う", "when": {"not": {"pick": "persona", "is": "secret"}}, "effects": [{"log": "{companion}に正体を伏せた"}], "next": "drifter_confess_end"}
+    ]
+  },
+  {
+    "id": "drifter_confess_end",
+    "text": [
+      {"who": "{companion}", "t": "「……ありがとう。今度は、わたしがあなたを守ります」", "when": {"flag": "drifter_forgave"}},
+      {"t": "{companion}は荷物をまとめ、{here}で船を降りた。", "when": {"left": "drifter_companion"}},
+      {"t": "最後まで、こちらを振り返らなかった。", "when": {"left": "drifter_companion"}},
+      {"t": "{companion}は黙ってうなずき、隣に並んだ。", "when": {"not": {"pick": "persona", "is": "secret"}}},
+      {"t": "そのとき、通信機が鳴った。暗号化された呼び出しだ。"},
+      {"who": "{hunter}", "t": "「No.7。合流地点の座標を送ります。来なさい」", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "{hunter}", "t": "「よう、七〇四。決着をつけようぜ。座標を送る」", "when": {"pick": "identity", "is": "android"}},
+      {"who": "{hunter}", "t": "「{name}。最後に話をしよう。座標を送るよ」", "when": {"pick": "identity", "is": "cryo"}},
+      {"t": "逃げ続けることもできる。だが、追っ手は終わらない。"},
+      {"who": "{kin}", "t": "「わたしも行かせてください。最後まで、見届けたいんです」"},
+      {"t": "{kin}が、自分の船から燃料を少し分けてくれた。"}
+    ],
+    "choices": [
+      {"label": "合流地点へ向かう", "effects": [{"stat": "fuel", "add": 15}, {"chapter": "c5"}]}
+    ]
+  }
+]

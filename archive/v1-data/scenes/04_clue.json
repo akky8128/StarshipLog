@@ -1,0 +1,39 @@
+[
+  {
+    "id": "clue_clone",
+    "text": [
+      { "t": "{site:clue}の奥に、隠された部屋があった。\n扉の認証装置が、あなたの手に反応して開いた。\n\n中には、液体の満ちた培養槽が並んでいた。\n番号は1から12。7番の槽だけが、空だ。" },
+      { "when": { "history": "gate" }, "t": "\n壁の端末に、記録が残っている。\n『再接続計画・遺伝鍵の複製　責任者：{v:original}』" },
+      { "when": { "history": "war" }, "t": "\n壁の端末に、記録が残っている。\n『英雄複製計画　原体：{v:original}』" },
+      { "t": "\n槽のそばに、認識票が落ちていた。『No.7』" }
+    ],
+    "choices": [{ "label": "認識票を拾う", "effects": [{ "give": "tag_no7" }, { "flag": "clue_done" }], "next": "clue_after" }]
+  },
+  {
+    "id": "clue_android",
+    "text": [
+      { "t": "{site:clue}の奥に、整備用の部屋があった。\n天井のアームが動き出し、あなたに光を当てた。\n『整備対象を確認。潜入体M-7、記憶定着率98%』" },
+      { "when": { "history": "gate" }, "t": "\n端末には、自立派の紋章が刻まれていた。" },
+      { "when": { "history": "war" }, "t": "\n端末には、辺境同盟の紋章が刻まれていた。" },
+      { "t": "\n『潜入体』……？　画面には、あなたの顔が映っている。\nアームが、小さなチップを差し出した。" }
+    ],
+    "choices": [{ "label": "チップを受け取る", "effects": [{ "give": "memory_chip" }, { "flag": "clue_done" }], "next": "clue_after" }]
+  },
+  {
+    "id": "clue_cryo",
+    "text": [
+      { "t": "{site:clue}の奥に、古い冷凍睡眠室があった。\nカプセルはすべて空で、ほこりをかぶっている。\n壁の名簿に、あなたの名前があった。『{name}』" },
+      { "when": { "history": "gate" }, "t": "\n日付は、門が止まる直前。いまから{v:years}年も前だ。\n名簿のそばに、古い社員証が落ちていた。『門管理局　技術主任』" },
+      { "when": { "history": "war" }, "t": "\n日付は、連邦が建国された年。いまから{v:years}年前だ。\n名簿のそばに、古い社員証が落ちていた。『連邦建国委員会　書記』" }
+    ],
+    "choices": [{ "label": "社員証を拾う", "effects": [{ "give": "old_badge" }, { "flag": "clue_done" }], "next": "clue_after" }]
+  },
+  {
+    "id": "clue_after",
+    "text": [
+      { "t": "記録の最後に、ある場所が記されていた。\n{planet:truth}の{site:truth}。\nそこへ行けば、すべてがわかるかもしれない。" },
+      { "when": { "route": "deep" }, "t": "……この星の、すぐ近くだ。" }
+    ],
+    "choices": [{ "label": "立ち去る" }]
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "id": "ship",
+  "name": "漂流船",
+  "theme": "ship",
+  "safeAll": true,
+  "rows": [
+    "############",
+    "#====#=====#",
+    "#====+=====#",
+    "#====#=====#",
+    "##+######+##",
+    "#====#=====#",
+    "#====+=====#",
+    "############"
+  ],
+  "start": { "x": 2, "y": 2 },
+  "objects": [
+    { "id": "pod", "x": 1, "y": 1, "glyph": "眠", "kind": "thing", "scene": "ship_pod" },
+    { "id": "medbay", "x": 1, "y": 5, "glyph": "医", "kind": "thing", "scene": "ship_medbay" },
+    { "id": "companion", "x": 7, "y": 5, "glyph": "人", "kind": "npc", "scene": "ship_companion" },
+    { "id": "locker", "x": 10, "y": 6, "glyph": "箱", "kind": "thing", "scene": "ship_locker" },
+    { "id": "terminal", "x": 10, "y": 1, "glyph": "端", "kind": "thing", "scene": "ship_terminal" }
+  ]
+}

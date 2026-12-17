@@ -1,0 +1,109 @@
+import type { GameData } from '../data/schema'
+import { finishRunRecord, syncRecords, type Records } from '../engine/records'
+import { clearRun, loadRecords, saveRecords, saveRun, type LoadResult } from '../engine/save'
+import type { Action, RunState } from '../engine/state'
+import type { SafeStore } from './storage'
+
+export type Screen = 'title' | 'name' | 'game' | 'records'
+
+export interface UiState {
+  readonly screen: Screen
+  readonly run: RunState | null
+  readonly records: Records
+  readonly nameDraft: string
+  readonly inventoryOpen: boolean
+  readonly confirm: 'newGame' | 'clearRecords' | null
+  readonly notice: string | null
+  /** 場面・結末の文章を何ページ目までめくったか */
+  readonly page: number
+  /** 今のページを出し終えたか */
+  readonly typed: boolean
+  /** 結末の前の回想を、何枚目まで見たか */
+  readonly recall: number
+  /** 結末の文章を読み終え、旅の記録を見ているか */
+  readonly endingSummary: boolean
+}
+
+export interface UiActions {
+  goto(screen: Screen): void
+  askConfirm(kind: UiState['confirm']): void
+  setNameDraft(name: string): void
+  rollName(): void
+  startRun(): void
+  continueRun(): void
+  dispatch(action: Action): void
+  advance(): void
+  showSummary(): void
+  toggleInventory(open: boolean): void
+  backToTitle(): void
+  clearRecords(): void
+  /** 宇宙の操縦ボタン（画面のボタン用） */
+  hold(key: string, down: boolean): void
+}
+
+export interface UiContext {
+  readonly state: UiState
+  readonly data: GameData
+  readonly actions: UiActions
+  readonly hasSave: boolean
+}
+
+export const SAVE_FAILED = 'このブラウザに保存できなくなりました。ページを閉じると、この周の続きは消えます。'
+export const PLAY_FAILED = 'うまく進められませんでした。別の操作を試すか、タイトルに戻ってください。'
+export const FRESH_PAGER = { page: 0, typed: false, recall: 0, endingSummary: false } as const
+
+export function newSeed(): number {
+  const buf = new Uint32Array(1)
+  crypto.getRandomValues(buf)
+  return buf[0] as number
+}
+
+function today(): string {
+  return new Date().toISOString().slice(0, 10)
+}
+
+/** 起動した時の画面の状態 */
+export function initialState(loaded: LoadResult['status'], store: SafeStore): UiState {
+  return {
+    screen: 'title',
+    run: null,
+    records: loadRecords(store),
+    nameDraft: '',
+    inventoryOpen: false,
+    confirm: null,
+    ...FRESH_PAGER,
+    notice:
+      loaded === 'broken'
+        ? '前回のセーブデータは今の版では読み込めませんでした。（控えを残してあります）'
+        : store.unavailable()
+          ? 'このブラウザでは保存ができません。ページを閉じると記録は消えます。'
+          : null,
+  }
+}
+
+/** 周を保存し、周をまたぐ記録を更新する。結末を迎えたら記録に残して、その周のセーブを消す。 */
+function persist(store: SafeStore, run: RunState, records: Records): Records {
+  if (run.mode.kind !== 'ending') {
+    saveRun(store, run)
+    const synced = syncRecords(records, run)
+    if (synced !== records) saveRecords(store, synced)
+    return synced
+  }
+  const finished = finishRunRecord(records, run, run.mode.ending, today())
+  saveRecords(store, finished)
+  clearRun(store)
+  return finished
+}
+
+/** 新しい周の状態を確定した時の、画面の状態の変化（保存もする） */
+export function commitPatch(state: UiState, prev: RunState, run: RunState, store: SafeStore): Partial<UiState> {
+  const records = persist(store, run, state.records)
+  const newText = (run.mode.kind === 'scene' || run.mode.kind === 'ending') && run.mode !== prev.mode
+  return {
+    run,
+    records,
+    notice: store.unavailable() ? SAVE_FAILED : state.notice,
+    inventoryOpen: run.mode.kind === 'explore' || run.mode.kind === 'space' ? state.inventoryOpen : false,
+    ...(newText ? FRESH_PAGER : {}),
+  }
+}

@@ -1,0 +1,116 @@
+[
+  {
+    "id": "harmonia_npc1",
+    "text": [
+      { "when": { "history": "gate" }, "t": "坑夫「門が止まってから、この星は鉱石を売る相手を失った」\n「いまじゃ燃料ひと缶が、ひと月分の稼ぎさ」" },
+      { "when": { "history": "war" }, "t": "坑夫「連邦も同盟も、ここの鉱石を欲しがる」\n「おかげで町は、ふたつの軍のどちらかにいつも見張られてる」" }
+    ],
+    "choices": [{ "label": "話を終える" }]
+  },
+  {
+    "id": "harmonia_npc2",
+    "text": [
+      { "when": { "flag": "contact_done", "is": false }, "t": "測量士「{planet:contact}の{site:contact}で、妙な光が見えたって話だ」\n「誰も近寄らないがね」" },
+      { "when": { "flag": "contact_done" }, "t": "測量士「あんた、あそこへ行ったのか？　……顔つきが変わったな」" }
+    ],
+    "choices": [{ "label": "話を終える" }]
+  },
+  {
+    "id": "harmonia_npc3",
+    "text": [
+      { "when": { "identity": "clone" }, "t": "老人「おや……あんた、どこかで見た顔だね」\n「昔、ポスターで見たような。いや、気のせいか」" },
+      { "when": { "identity": "android" }, "t": "犬が、あなたに向かって激しく吠えた。\n飼い主「すまないね。こいつ、機械にしか吠えないはずなんだが……」" },
+      { "when": { "identity": "cryo" }, "t": "少年「その服のつくり、博物館で見たのと同じだ！」\n「そんな古いの、どこで手に入れたの？」" }
+    ],
+    "choices": [{ "label": "話を終える" }]
+  },
+  {
+    "id": "harmonia_job",
+    "text": [
+      { "when": { "flag": "job_harmonia", "is": false }, "t": "掲示板「人手求む：鉱石運び。日当40クレジット」" },
+      { "when": { "flag": "job_harmonia" }, "t": "今日の仕事は、もうない。" }
+    ],
+    "choices": [
+      { "label": "手伝う（HP-10）", "when": { "not": { "flag": "job_harmonia" } }, "effects": [{ "stat": "money", "add": 40 }, { "stat": "hp", "add": -10 }, { "flag": "job_harmonia" }], "next": "job_done" },
+      { "label": "やめる" }
+    ]
+  },
+  {
+    "id": "nivl_npc1",
+    "text": [
+      { "when": { "history": "gate" }, "t": "研究者「門が止まった日、この基地は見捨てられました」\n「帰りの船を待つうちに、私たちはここに住み着いたんです」" },
+      { "when": { "history": "war" }, "t": "研究者「この基地は戦争の前、門の研究をしていました」\n「いまは両軍の負傷者を、こっそり治療しています」" }
+    ],
+    "choices": [{ "label": "話を終える" }]
+  },
+  {
+    "id": "nivl_npc2",
+    "text": [
+      { "when": { "flag": "clue_done", "is": false }, "t": "老技師「{planet:clue}の{site:clue}には、何か隠されているらしい」\n「昔、そこで妙な実験をしていたって噂だ」" },
+      { "when": { "flag": "clue_done" }, "t": "老技師「{planet:truth}の{site:truth}には、昔の記録が眠っているらしい」\n「鍵がなけりゃ、開かんだろうがね」" }
+    ],
+    "choices": [{ "label": "話を終える" }]
+  },
+  {
+    "id": "nivl_npc3",
+    "text": [
+      { "when": { "identity": "clone" }, "t": "医師が、簡易スキャナーを見て首をかしげた。\n「あなたの細胞……若すぎます。生まれて数年しか経っていないみたいだ」" },
+      { "when": { "identity": "android" }, "t": "医師が、あなたの手首に触れた。\n「脈が……測れない？　機械の故障かな」" },
+      { "when": { "identity": "cryo" }, "t": "医師「冷凍睡眠の後遺症ですね。それも、ずいぶん昔の方式の」\n「いまは、もう使われていない型です」" }
+    ],
+    "choices": [{ "label": "話を終える" }]
+  },
+  {
+    "id": "nivl_job",
+    "text": [
+      { "when": { "flag": "job_nivl", "is": false }, "t": "掲示板「氷の切り出しを手伝ってくれる人、40クレジット」" },
+      { "when": { "flag": "job_nivl" }, "t": "今日の仕事は、もうない。" }
+    ],
+    "choices": [
+      { "label": "手伝う（HP-10）", "when": { "not": { "flag": "job_nivl" } }, "effects": [{ "stat": "money", "add": 40 }, { "stat": "hp", "add": -10 }, { "flag": "job_nivl" }], "next": "job_done" },
+      { "label": "やめる" }
+    ]
+  },
+  {
+    "id": "zephyra_npc1",
+    "text": [
+      { "when": { "history": "gate" }, "t": "商人「門がなくても、風は吹く」\n「ここは雲を渡る船の中継地だよ。燃料は高いがね」" },
+      { "when": { "history": "war" }, "t": "商人「ここは中立都市さ」\n「連邦も同盟も、商売のときだけは銃を下ろす」" }
+    ],
+    "choices": [{ "label": "話を終える" }]
+  },
+  {
+    "id": "zephyra_npc2",
+    "text": [
+      { "when": { "flag": "clue_done", "is": false }, "t": "占い師「あなたの過去は、{planet:clue}の{site:clue}にある……と、星が言っています」" },
+      { "when": { "all": [{ "flag": "clue_done" }, { "flag": "contact_done", "is": false }] }, "t": "占い師「{planet:contact}の{site:contact}で、人ならぬものがあなたを待っています」" },
+      { "when": { "all": [{ "flag": "clue_done" }, { "flag": "contact_done" }] }, "t": "占い師「もう、星に聞くことはありません。答えはあなたの中にあります」" }
+    ],
+    "choices": [{ "label": "話を終える" }]
+  },
+  {
+    "id": "zephyra_npc3",
+    "text": [
+      { "when": { "identity": "clone" }, "t": "兵士「{v:original}……？」\n「いや、そんなはずはない。あの方は、もっとずっと年上だ」" },
+      { "when": { "identity": "android" }, "t": "整備士「あんたの歩き方、うちの作業ロボットにそっくりだな」\n「ハハ、冗談だよ」" },
+      { "when": { "identity": "cryo" }, "t": "歴史家「その発音……百年以上前の標準語ですね」\n「どこで習ったんです？」" }
+    ],
+    "choices": [{ "label": "話を終える" }]
+  },
+  {
+    "id": "zephyra_job",
+    "text": [
+      { "when": { "flag": "job_zephyra", "is": false }, "t": "掲示板「浮遊板の清掃作業員募集。40クレジット」" },
+      { "when": { "flag": "job_zephyra" }, "t": "今日の仕事は、もうない。" }
+    ],
+    "choices": [
+      { "label": "手伝う（HP-10）", "when": { "not": { "flag": "job_zephyra" } }, "effects": [{ "stat": "money", "add": 40 }, { "stat": "hp", "add": -10 }, { "flag": "job_zephyra" }], "next": "job_done" },
+      { "label": "やめる" }
+    ]
+  },
+  {
+    "id": "job_done",
+    "text": [{ "t": "汗だくで働いた。\n体はくたくただが、40クレジット手に入れた。" }],
+    "choices": [{ "label": "話を終える" }]
+  }
+]

@@ -1,0 +1,267 @@
+[
+  {
+    "id": "smuggler_fixer",
+    "text": [
+      { "t": "{site:smuggler_b_fixer}の奥に、仲買人オズの店がある。" },
+      { "t": "義手の指で、オズは算盤をはじいていた。古い、本物の算盤だ。" },
+      { "who": "オズ", "t": "「{name}か。お前さんの顔、どこの画面にも映ってるぞ」" },
+      { "who": "オズ", "t": "「金がない。燃料もない。おまけに追われてる。……違うか？」" },
+      { "who": "{companion}", "t": "「お見通しですね……」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "{companion}", "t": "「その通りだよ、爺さん。話が早くて助かる」", "when": { "pick": "persona", "is": "cynic" } },
+      { "who": "{companion}", "t": "「……オズ、仕事はある？」", "when": { "pick": "persona", "is": "secret" } },
+      { "who": "オズ", "t": "「仕事ならある。{place:smuggler_b_wreck}に、沈んだ船があってな」" },
+      { "who": "オズ", "t": "「そいつの航法装置を引き揚げてくれりゃ、前金で20、後で45だ」" },
+      { "who": "オズ", "t": "「あそこなら{v:law}の目も届かん。身を潜めるにもいい」" }
+    ],
+    "choices": [
+      { "label": "引き揚げ仕事を請ける（お金+20）", "effects": [{ "stat": "money", "add": 20 }, { "flag": "smuggler_job" }, { "flag": "smuggler_fixer_done" }, { "meet": "smuggler_fixer" }, { "log": "オズの引き揚げ仕事を請けた" }], "next": "smuggler_fixer_job" },
+      { "label": "燃料を前借りする（燃料+25）", "effects": [{ "stat": "fuel", "add": 25 }, { "flag": "smuggler_loan" }, { "flag": "smuggler_fixer_done" }, { "meet": "smuggler_fixer" }, { "log": "オズから燃料を前借りした" }], "next": "smuggler_fixer_loan" },
+      { "label": "{companion}の伝手を頼る", "effects": [{ "flag": "smuggler_fixer_done" }, { "meet": "smuggler_fixer" }, { "log": "{companion}の伝手でオズに会った" }], "next": "smuggler_fixer_contact" }
+    ]
+  },
+  {
+    "id": "smuggler_fixer_job",
+    "text": [
+      { "t": "オズは、手書きの星図を一枚よこした。" },
+      { "who": "オズ", "t": "「難破船の中は真空だ。酸素は、たっぷり持っていけ」" },
+      { "who": "オズ", "t": "「それと……お前さんの積み荷。音がしても、驚くなよ」" },
+      { "t": "問い返す前に、オズはもう算盤に目を戻していた。" }
+    ],
+    "choices": [
+      { "label": "店を出る" }
+    ]
+  },
+  {
+    "id": "smuggler_fixer_loan",
+    "text": [
+      { "t": "オズは、すり切れた帳面に何かを書きつけた。" },
+      { "who": "オズ", "t": "「燃料は貸してやる。利子は、ロウほど阿漕じゃない」" },
+      { "who": "オズ", "t": "「だが、借りは借りだ。いつか返してもらう」" },
+      { "t": "{ship}のタンクに、燃料が流れこむ音がした。" },
+      { "who": "オズ", "t": "「{place:smuggler_b_wreck}で、しばらく頭を冷やすといい」" }
+    ],
+    "choices": [
+      { "label": "店を出る" }
+    ]
+  },
+  {
+    "id": "smuggler_fixer_contact",
+    "text": [
+      { "who": "{companion}", "t": "「オズさん。わたしの父を、覚えていますか。鉱山の……」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "オズ", "t": "「……ああ、落盤で死んだあの男か。お前さん、娘だったのか」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "{companion}", "t": "「爺さん。戦場で俺を拾ってくれた借り、まだ返してないよな」", "when": { "pick": "persona", "is": "cynic" } },
+      { "who": "オズ", "t": "「拾った覚えはあるが、貸した覚えはないぞ」", "when": { "pick": "persona", "is": "cynic" } },
+      { "who": "{companion}", "t": "「……ロウの名前を出せば、話は早いよね」", "when": { "pick": "persona", "is": "secret" } },
+      { "who": "オズ", "t": "「ロウの？ ……お前さん、あの女の何なんだ」", "when": { "pick": "persona", "is": "secret" } },
+      { "t": "{companion}は、答えなかった。", "when": { "pick": "persona", "is": "secret" } },
+      { "who": "オズ", "t": "「まあいい。古いよしみだ。少しだけ持っていけ」" },
+      { "t": "オズは棚から古い再呼吸器を取り、カウンターに放った。" },
+      { "who": "オズ", "t": "「難破船を歩くなら、こいつがいる。餞別だ。持っていけ」" }
+    ],
+    "choices": [
+      { "label": "{companion}に礼を言う", "effects": [{ "give": "rebreather" }, { "counter": "smuggler_trust", "add": 1 }] },
+      { "label": "黙って受け取る", "effects": [{ "give": "rebreather" }] }
+    ]
+  },
+  {
+    "id": "smuggler_wreck",
+    "text": [
+      { "t": "{place:smuggler_b_wreck}。光の届かない、死んだ船の腹の中。" },
+      { "t": "{site:smuggler_b_wreck}は、白い霜に覆われていた。" },
+      { "t": "ヘルメットの灯りの中を、凍った工具がゆっくり漂っていく。" },
+      { "t": "探していた航法装置は、壁に半分めりこんでいた。", "when": { "flag": "smuggler_job" } },
+      { "t": "死んだ船の燃料槽には、まだ燃料が残っているようだ。" },
+      { "t": "そのとき、腕の通信機が鳴った。{ship}の貨物室の警報だ。" },
+      { "who": "{companion}", "t": "「{name}、箱が……積み荷の箱が、変なんです！」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "{companion}", "t": "「おい、戻ってこい。荷が騒いでやがる」", "when": { "pick": "persona", "is": "cynic" } },
+      { "who": "{companion}", "t": "「戻って！ 箱の警報が……早く！」", "when": { "pick": "persona", "is": "secret" } }
+    ],
+    "choices": [
+      { "label": "装置を引き抜く（HP-10、お金+45）", "when": { "flag": "smuggler_job" }, "require": { "stat": "hp", "gte": 11 }, "effects": [{ "stat": "hp", "add": -10 }, { "stat": "money", "add": 45 }], "next": "smuggler_wreck_salvage" },
+      { "label": "燃料槽から燃料を移す（酸素-15、燃料+25）", "require": { "stat": "oxygen", "gte": 16 }, "effects": [{ "stat": "oxygen", "add": -15 }, { "stat": "fuel", "add": 25 }], "next": "smuggler_wreck_siphon" },
+      { "label": "急いで船に戻る", "next": "smuggler_alarm" }
+    ]
+  },
+  {
+    "id": "smuggler_wreck_salvage",
+    "text": [
+      { "t": "力まかせに引くと、凍った金属が裂け、指先に痛みが走った。" },
+      { "t": "装置の信号をオズに送ると、すぐに送金の知らせが届いた。" },
+      { "t": "腕の通信機では、貨物室の警報が鳴り続けている。" }
+    ],
+    "choices": [
+      { "label": "装置を抱えて船へ走る", "next": "smuggler_alarm" }
+    ]
+  },
+  {
+    "id": "smuggler_wreck_siphon",
+    "text": [
+      { "t": "凍った弁を、工具で叩いてこじ開けた。" },
+      { "t": "ホースが脈打ち、燃料が{ship}へ流れていく。そのあいだにも、酸素の数字が減っていく。" },
+      { "t": "腕の通信機では、貨物室の警報が鳴り続けている。" }
+    ],
+    "choices": [
+      { "label": "ホースを外して船へ走る", "next": "smuggler_alarm" }
+    ]
+  },
+  {
+    "id": "smuggler_alarm",
+    "text": [
+      { "t": "{ship}の貨物室。銀色の箱の表示が、赤く点滅している。" },
+      { "t": "『生命維持　異常』。箱の内側から、かすかな音がする。", "when": { "pick": "cargo", "is": "child" } },
+      { "t": "……とん、とん。弱い指で、内側から叩くような音だ。", "when": { "pick": "cargo", "is": "child" } },
+      { "t": "『温度　上昇中』。箱の表面が、触れられないほど熱い。", "when": { "pick": "cargo", "is": "seed" } },
+      { "t": "継ぎ目から、脈打つような光が漏れている。", "when": { "pick": "cargo", "is": "seed" } },
+      { "t": "『自壊処理まで　あと十分』。箱が、低い音でうなっている。", "when": { "pick": "cargo", "is": "archive" } },
+      { "t": "このままでは、中の何かが消えてしまう。", "when": { "pick": "cargo", "is": "archive" } },
+      { "who": "{companion}", "t": "「開けちゃだめって、言われてますけど……」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "{companion}", "t": "「開けたら借金は倍、だったか。……さあ、どうする」", "when": { "pick": "persona", "is": "cynic" } },
+      { "who": "{companion}", "t": "「……開けないで。お願いだから」", "when": { "pick": "persona", "is": "secret" } },
+      { "t": "封印のロウの紋が、赤い光に照らされている。" }
+    ],
+    "choices": [
+      { "label": "封を切る", "effects": [{ "flag": "smuggler_opened" }, { "learn": "cargo" }, { "meet": "smuggler_cargo" }, { "take": "smuggler_crate" }, { "give": "smuggler_open_crate" }, { "log": "積み荷の封を切った" }], "next": "smuggler_reveal_{cargo}" },
+      { "label": "封を切らずに処置する（酸素-20）", "require": { "stat": "oxygen", "gte": 21 }, "effects": [{ "stat": "oxygen", "add": -20 }, { "log": "積み荷の封を守った" }], "next": "smuggler_sealed" }
+    ]
+  },
+  {
+    "id": "smuggler_sealed",
+    "text": [
+      { "t": "自分の酸素を、箱の吸気口に送りこんだ。", "when": { "pick": "cargo", "is": "child" } },
+      { "t": "叩く音が、ゆっくりと弱まり、寝息のような音に変わった。", "when": { "pick": "cargo", "is": "child" } },
+      { "t": "酸素を冷却材がわりに、箱の継ぎ目へ吹きつけた。", "when": { "pick": "cargo", "is": "seed" } },
+      { "t": "うなるような熱が、少しずつ引いていく。", "when": { "pick": "cargo", "is": "seed" } },
+      { "t": "船の空気を回して、箱の冷却口に流しこんだ。", "when": { "pick": "cargo", "is": "archive" } },
+      { "t": "自壊の表示が、ふっと消えた。", "when": { "pick": "cargo", "is": "archive" } },
+      { "who": "{companion}", "t": "「……よかった。でも、中身、気にならないんですか？」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "{companion}", "t": "「知らぬが仏、か。お前らしいよ」", "when": { "pick": "persona", "is": "cynic" } },
+      { "who": "{companion}", "t": "「……ありがとう。開けないでいてくれて」", "when": { "pick": "persona", "is": "secret" } },
+      { "t": "封印のロウの紋は、傷ひとつないままだ。" }
+    ],
+    "choices": [
+      { "label": "「仕事は仕事だ」と言う", "effects": [{ "chapter": "c3" }] },
+      { "label": "「本当は、怖いんだ」と言う", "effects": [{ "counter": "smuggler_trust", "add": 1 }, { "chapter": "c3" }] }
+    ]
+  },
+  {
+    "id": "smuggler_reveal_child",
+    "text": [
+      { "t": "封印が裂け、白い冷気があふれ出した。" },
+      { "t": "箱の中にいたのは、十歳ほどの少女だった。" },
+      { "t": "細い腕に、何本もの管。胸が、かすかに上下している。" },
+      { "who": "{companion}", "t": "「子ども……！ こんな箱に、子どもを……」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "{companion}", "t": "「……冗談だろ。荷物じゃなくて、人間じゃねえか」", "when": { "pick": "persona", "is": "cynic" } },
+      { "who": "{companion}", "t": "「……やっぱり。そういうことだったんだ」", "when": { "pick": "persona", "is": "secret" } },
+      { "t": "少女が、ゆっくりと目を開けた。" },
+      { "who": "少女", "t": "「……ここ、どこ？ ……お母さんは？」" },
+      { "t": "首に名札がかかっている。『ミリ』とだけ書いてある。" },
+      { "t": "名札の裏には、小さな刻印。『鍵　第七系統』。" }
+    ],
+    "choices": [
+      { "label": "毛布でくるんでやる", "effects": [{ "counter": "smuggler_care", "add": 1 }], "next": "smuggler_reveal_child2" },
+      { "label": "どこから来たのか問う", "next": "smuggler_reveal_child2" }
+    ]
+  },
+  {
+    "id": "smuggler_reveal_child2",
+    "text": [
+      { "who": "ミリ", "t": "「わかんない。白い服の人たちが、ずっとわたしの血を調べてた」" },
+      { "who": "ミリ", "t": "「わたしの血は、とても大事なんだって。だから隠すんだって」" },
+      { "t": "ネズミの言葉がよみがえる。{v:power}は、よっぽどこの荷が欲しいらしい。" },
+      { "t": "この子の血に、何かがある。{v:conflict}——その争いを、覆す何かが。" },
+      { "who": "ミリ", "t": "「……おなか、すいた」" }
+    ],
+    "choices": [
+      { "label": "非常食を分けてやる", "effects": [{ "chapter": "c3" }] },
+      { "label": "{companion}に世話を頼む", "effects": [{ "counter": "smuggler_trust", "add": 1 }, { "chapter": "c3" }] }
+    ]
+  },
+  {
+    "id": "smuggler_reveal_seed",
+    "text": [
+      { "t": "封印が裂けると、熱い蒸気が噴き出した。" },
+      { "t": "冷却材の中に、ひと抱えほどの卵が沈んでいた。" },
+      { "t": "殻は透きとおった結晶で、中で無数の光が瞬いている。", "when": { "pick": "alien", "is": "swarm" } },
+      { "t": "殻は金属のように硬く、表面に細かな回路が走っている。", "when": { "pick": "alien", "is": "warden" } },
+      { "t": "殻は薄い膜のようで、中で霧のようなものが渦を巻いている。", "when": { "pick": "alien", "is": "nomad" } },
+      { "who": "{companion}", "t": "「これ……生きてるんですか？」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "{companion}", "t": "「卵、か。何が生まれるのか、聞きたくもねえな」", "when": { "pick": "persona", "is": "cynic" } },
+      { "who": "{companion}", "t": "「……{a:name}の、卵だ」", "when": { "pick": "persona", "is": "secret" } },
+      { "t": "箱の内側に、ラベルが残っていた。『{a:name}　生体核　取扱厳重』。" },
+      { "t": "その下に、手書きの走り書き。" },
+      { "t": "『ひとつの星を生かす。あるいは、殺す』" }
+    ],
+    "choices": [
+      { "label": "素手で殻に触れる", "effects": [{ "counter": "smuggler_care", "add": 1 }], "next": "smuggler_reveal_seed2" },
+      { "label": "冷却材を足して様子を見る", "next": "smuggler_reveal_seed2" }
+    ]
+  },
+  {
+    "id": "smuggler_reveal_seed2",
+    "text": [
+      { "t": "卵の光が、ゆっくりと落ち着いていく。" },
+      { "t": "触れた指先に、ささやきのような振動が伝わってきた。", "when": { "pick": "alien", "is": "swarm" } },
+      { "t": "殻の回路が、こちらを読み取るように明滅した。", "when": { "pick": "alien", "is": "warden" } },
+      { "t": "膜の向こうで、霧が手のひらの形に寄ってきた。", "when": { "pick": "alien", "is": "nomad" } },
+      { "t": "死んだ星に植えれば、森が生まれる。生きた星に植えれば、すべてを食らう。" },
+      { "t": "そんな噂を、酒場で聞いたことがある。{a:name}の卵の噂だ。" },
+      { "t": "{v:power}がこれを手にすれば、{v:conflict}の決着は一夜でつく。" }
+    ],
+    "choices": [
+      { "label": "箱をそっと閉じる", "effects": [{ "chapter": "c3" }] },
+      { "label": "{companion}と顔を見合わせる", "effects": [{ "counter": "smuggler_trust", "add": 1 }, { "chapter": "c3" }] }
+    ]
+  },
+  {
+    "id": "smuggler_reveal_archive",
+    "text": [
+      { "t": "封印が裂けると、青い光が貨物室を満たした。" },
+      { "t": "箱の中には、拳ほどのデータ核がひとつ。" },
+      { "t": "核の表面に、文字が浮かぶ。『{v:legend}　最後の記録』。" },
+      { "who": "{companion}", "t": "「{v:legend}……教科書にも載ってる、あの？」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "{companion}", "t": "「{v:legend}だと？ 酒場の与太話の主役じゃねえか」", "when": { "pick": "persona", "is": "cynic" } },
+      { "who": "{companion}", "t": "「……本物、なんだ」", "when": { "pick": "persona", "is": "secret" } },
+      { "t": "自壊の表示が消え、かわりに映像が流れはじめた。" },
+      { "t": "映っていたのは、白髪の技師。百二十年以上も前の記録だ。", "when": { "pick": "history", "is": "gate" } },
+      { "t": "映っていたのは、軍服の若い女。二十年前の記録だ。", "when": { "pick": "history", "is": "war" } },
+      { "who": "記録の声", "t": "「これを見ている誰か。どうか、最後まで聞いてほしい」" }
+    ],
+    "choices": [
+      { "label": "記録を最後まで見る", "effects": [{ "counter": "smuggler_care", "add": 1 }], "next": "smuggler_reveal_archive2" },
+      { "label": "再生を止める", "next": "smuggler_reveal_archive_stop" }
+    ]
+  },
+  {
+    "id": "smuggler_reveal_archive2",
+    "text": [
+      { "who": "記録の声", "t": "「門を止めたのは、私だ。だが、私の意志ではない」", "when": { "pick": "history", "is": "gate" } },
+      { "who": "記録の声", "t": "「命じたのは、今の{v:power}の祖となる者たちだ」", "when": { "pick": "history", "is": "gate" } },
+      { "who": "記録の声", "t": "「辺境で広がる疫病から、中央の星々だけを守るために」", "when": { "pick": "history", "is": "gate" } },
+      { "who": "記録の声", "t": "「彼らは辺境を見捨て、その罪を私ひとりに着せた」", "when": { "pick": "history", "is": "gate" } },
+      { "who": "記録の声", "t": "「和平会議を吹き飛ばしたのは、私ではない」", "when": { "pick": "history", "is": "war" } },
+      { "who": "記録の声", "t": "「{v:power}が、自分たちの手でやったのだ」", "when": { "pick": "history", "is": "war" } },
+      { "who": "記録の声", "t": "「戦争を始める口実が、欲しかったのだ」", "when": { "pick": "history", "is": "war" } },
+      { "who": "記録の声", "t": "「だが、我々の側にも罪はある。それも、ここに残しておく」" },
+      { "t": "映像は、そこで途切れた。" },
+      { "t": "これが公になれば、{v:power}の大義は根こそぎ崩れる。" },
+      { "t": "だから{v:power}は、何をしてでも、これを消したいのだ。" }
+    ],
+    "choices": [
+      { "label": "データ核を、そっと箱に戻す", "effects": [{ "chapter": "c3" }] },
+      { "label": "{companion}の考えを聞く", "effects": [{ "counter": "smuggler_trust", "add": 1 }, { "chapter": "c3" }] }
+    ]
+  },
+  {
+    "id": "smuggler_reveal_archive_stop",
+    "text": [
+      { "t": "映像を止めた。青い光が、ゆっくりと薄れていく。" },
+      { "who": "{companion}", "t": "「……見なくて、いいんですか？」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "{companion}", "t": "「知らなきゃ、責任もない。賢いやり方だ」", "when": { "pick": "persona", "is": "cynic" } },
+      { "who": "{companion}", "t": "「……そのほうがいい。知ったら、戻れなくなる」", "when": { "pick": "persona", "is": "secret" } },
+      { "t": "知りすぎれば、ただの運び屋ではいられなくなる。" }
+    ],
+    "choices": [
+      { "label": "箱を閉じる", "effects": [{ "chapter": "c3" }] }
+    ]
+  }
+]

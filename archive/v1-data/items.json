@@ -1,0 +1,14 @@
+[
+  { "id": "oxygen_tank", "name": "酸素ボンベ", "kind": "consumable", "desc": "酸素を50回復する。", "price": 20, "use": [{ "stat": "oxygen", "add": 50 }] },
+  { "id": "medpack", "name": "医療パック", "kind": "consumable", "desc": "HPを40回復する。", "price": 25, "use": [{ "stat": "hp", "add": 40 }] },
+  { "id": "suit", "name": "防護服", "kind": "equipment", "desc": "危険地帯を歩いても傷を負わない。", "price": 70, "perks": { "hazardImmune": true } },
+  { "id": "decoder", "name": "解読機", "kind": "equipment", "desc": "解読の試行回数が2回増える。", "price": 60, "perks": { "cipherAttempts": 2 } },
+  { "id": "stabilizer", "name": "姿勢制御装置", "kind": "equipment", "desc": "操縦で、1回多く被弾に耐えられる。", "price": 70, "perks": { "pilotShields": 1 } },
+  { "id": "repair_kit", "name": "修理キット", "kind": "equipment", "desc": "修理で、毎回使える部品が1つ増える。", "price": 60, "perks": { "repairParts": 1 } },
+  { "id": "tag_no7", "name": "No.7の認識票", "kind": "key", "desc": "培養槽のそばに落ちていた認識票。" },
+  { "id": "memory_chip", "name": "記憶チップ", "kind": "key", "desc": "整備アームが差し出した小さなチップ。" },
+  { "id": "old_badge", "name": "古い社員証", "kind": "key", "desc": "冷凍睡眠室に残されていた、あなたの名前入りの社員証。" },
+  { "id": "resonance_crystal", "name": "共鳴結晶", "kind": "key", "desc": "結晶の群れから分けられた、温かい結晶。持っていると機械の扱いが冴える。", "perks": { "repairParts": 1 } },
+  { "id": "warden_key", "name": "守り手の鍵", "kind": "key", "desc": "守り手が吐き出した小さな鍵。古い記号の解読を助けてくれる。", "perks": { "cipherAttempts": 1 } },
+  { "id": "wind_feather", "name": "風の羽根", "kind": "key", "desc": "渡りが落とした羽根。風の流れが読めるようになる。", "perks": { "pilotShields": 1 } }
+]

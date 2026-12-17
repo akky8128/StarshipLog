@@ -1,0 +1,173 @@
+[
+  {
+    "id": "truth_clone",
+    "text": [
+      { "when": { "history": "gate" }, "t": "{site:truth}の最深部に、古い医療室があった。\nベッドの上で、年老いた人物が待っていた。\n\n「来たか、七番目。わしが{v:original}だ」\n「門を開くには、わしの遺伝子が鍵になる。だが、この体はもう持たん」\n「おまえたちは、門を開くために作られたのだ」" },
+      { "when": { "history": "war" }, "t": "{site:truth}の最深部に、古い司令室があった。\n画面に、年老いた軍人の映像が映し出された。\n\n「これを見ている七番目へ。私は{v:original}だ」\n「連邦は、私の顔をした兵を何人も戦場に送った。英雄は死なない、と民に見せるために」\n「おまえも、その一人になるはずだった」" },
+      { "t": "\n――あなたは、{v:original}のクローンだった。" }
+    ],
+    "choices": [
+      {
+        "label": "残された記録を開く",
+        "effects": [{ "reveal": true }],
+        "minigame": { "kind": "cipher", "difficulty": 2, "title": "{v:original}の記録を解読せよ", "win": "truth_clone_open", "lose": "truth_clone_locked" }
+      }
+    ]
+  },
+  {
+    "id": "truth_clone_open",
+    "text": [
+      { "t": "記録が開いた。" },
+      { "when": { "history": "gate" }, "t": "門の起動手順と、残る11体のクローンの居場所が記されていた。" },
+      { "when": { "history": "war" }, "t": "複製計画の、すべての記録だ。\n民がこれを知れば、戦争の流れが変わるかもしれない。" }
+    ],
+    "choices": [{ "label": "記録を持ち出す", "effects": [{ "flag": "truth_archive" }], "next": "truth_pre" }]
+  },
+  {
+    "id": "truth_clone_locked",
+    "text": [{ "t": "記録は閉ざされたままだ。\nだが、自分が何者なのかは、もうわかった。" }],
+    "choices": [{ "label": "顔を上げる", "next": "truth_pre" }]
+  },
+  {
+    "id": "truth_android",
+    "text": [
+      { "t": "{site:truth}の奥で、端末があなたを迎えた。\n『潜入体M-7。最終任務を伝達する。{v:mission}』" },
+      { "when": { "history": "gate" }, "t": "『汝の記憶は、事故で死んだ技術者ミナトのものを複製したもの』" },
+      { "when": { "history": "war" }, "t": "『汝の記憶は、戦死した連邦士官ミナトのものを複製したもの』" },
+      { "t": "\n――あなたは、{v:maker}が作ったアンドロイドだった。\n\n命令が、頭の中に流れこんでくる。" }
+    ],
+    "choices": [
+      {
+        "label": "命令の奔流に耐える",
+        "effects": [{ "reveal": true }],
+        "minigame": { "kind": "repair", "difficulty": 2, "title": "命令から自分を守れ", "labels": ["記憶", "自我", "回路"], "win": "truth_android_hold", "lose": "truth_android_lost" }
+      }
+    ]
+  },
+  {
+    "id": "truth_android_hold",
+    "text": [{ "t": "命令の奔流に耐えきった。\nミナトの記憶も、旅の記憶も、まだここにある。" }],
+    "choices": [{ "label": "目を開ける", "effects": [{ "flag": "truth_archive" }], "next": "truth_pre" }]
+  },
+  {
+    "id": "truth_android_lost",
+    "text": [{ "t": "記憶の一部が、消えていく。\nミナトの顔が思い出せない。\n旅の記憶だけが、かろうじて残った。" }],
+    "choices": [{ "label": "目を開ける", "next": "truth_pre" }]
+  },
+  {
+    "id": "truth_cryo",
+    "text": [
+      { "when": { "history": "gate" }, "t": "{site:truth}の奥に、門の制御室があった。\n記録装置に、若いころのあなたの声が残っていた。\n\n『門を止めたのは、事故じゃない。門の向こうから、何かが来ようとしていた。だから私が止めた』\n『このことを知る者は、私だけになる。だから私は眠る。真実を伝えられる日まで』" },
+      { "when": { "history": "war" }, "t": "{site:truth}の奥に、古い記録庫があった。\n記録装置に、若いころのあなたの声が残っていた。\n\n『連邦建国の「辺境の反乱」は、でっち上げだ。連邦は、自らの手で植民地を焼いた』\n『証拠を持って眠る。真実を伝えられる日まで』" },
+      { "t": "\n――あなたは、{v:years}年眠り続けた、過去の人間だった。\n\nそのとき、施設全体が大きく揺れた。天井が崩れはじめる！" }
+    ],
+    "choices": [
+      {
+        "label": "記録装置を抱えて走る",
+        "effects": [{ "reveal": true }],
+        "minigame": { "kind": "pilot", "difficulty": 2, "title": "崩れる施設から脱出せよ", "win": "truth_cryo_safe", "lose": "truth_cryo_lost" }
+      }
+    ]
+  },
+  {
+    "id": "truth_cryo_safe",
+    "text": [{ "t": "瓦礫をかわし、外へ飛び出した。\n腕の中の記録装置は、無事だ。" }],
+    "choices": [{ "label": "息を整える", "effects": [{ "flag": "truth_archive" }], "next": "truth_pre" }]
+  },
+  {
+    "id": "truth_cryo_lost",
+    "text": [{ "t": "瓦礫に打たれ、記録装置は砕け散った。（HP-20）\nいまや、あなたの記憶だけが証拠だ。" }],
+    "choices": [{ "label": "立ち上がる", "effects": [{ "stat": "hp", "add": -20 }], "next": "truth_pre" }]
+  },
+  {
+    "id": "truth_pre",
+    "text": [
+      { "when": { "persona": "doctor" }, "t": "{companion}が駆け寄ってきた。\n「どんな答えでも、あなたはあなたです」" },
+      { "when": { "persona": "smuggler" }, "t": "{companion}が頭をかいた。\n「で、どうする。どこへでも運んでやるぜ」" },
+      { "when": { "persona": "agent" }, "t": "背後で、かちりと音がした。\n振り向くと、{companion}が銃を構えていた。" }
+    ],
+    "choices": [
+      { "label": "「……どういうつもりだ」", "when": { "persona": "agent" }, "next": "agent_reveal" },
+      { "label": "決断する", "when": { "not": { "persona": "agent" } }, "next": "final_{identity}" }
+    ]
+  },
+  {
+    "id": "agent_reveal",
+    "text": [
+      { "t": "{companion}「私は{v:agentOrg}の者です。あなたを見張るのが任務でした」" },
+      { "when": { "counter": "trust", "gte": 2 }, "t": "{companion}は、ゆっくりと銃を下ろした。\n「……でも、あなたと旅をして、わからなくなりました」\n「報告は、しません」" },
+      { "when": { "counter": "trust", "lte": 1 }, "t": "{companion}「抵抗しないでください。迎えの船を呼びます」\n{companion}は、通信機に手を伸ばした。" }
+    ],
+    "choices": [
+      { "label": "「ありがとう」", "when": { "counter": "trust", "gte": 2 }, "effects": [{ "flag": "agent_ally" }], "next": "final_{identity}" },
+      {
+        "label": "通信を妨害する",
+        "when": { "not": { "counter": "trust", "gte": 2 } },
+        "minigame": { "kind": "cipher", "difficulty": 2, "title": "{companion}の通信を妨害せよ", "win": "agent_foiled", "lose": "agent_captured" }
+      }
+    ]
+  },
+  {
+    "id": "agent_foiled",
+    "text": [{ "t": "通信は届かなかった。\n{companion}は銃を落とし、うなだれた。\n「……好きにしてください」" }],
+    "choices": [{ "label": "決断する", "effects": [{ "flag": "agent_foiled" }], "next": "final_{identity}" }]
+  },
+  {
+    "id": "agent_captured",
+    "text": [{ "t": "通信がつながってしまった。\n遠くから、船の駆動音が近づいてくる。" }],
+    "choices": [{ "label": "……", "effects": [{ "ending": "captured" }] }]
+  },
+  {
+    "id": "final_clone",
+    "text": [{ "t": "あなたは、決めなければならない。\n{v:original}の写しとして生きるのか。\nそれとも、ほかの何かとして生きるのか。" }],
+    "choices": [
+      { "label": "自分の名前で生きる", "effects": [{ "ending": "clone_self" }] },
+      { "label": "{v:original}の使命を継ぐ", "when": { "flag": "truth_archive" }, "effects": [{ "ending": "clone_inherit" }] },
+      { "label": "結晶の群れのもとへ還る", "when": { "all": [{ "alien": "swarm" }, { "flag": "alien_friend" }] }, "effects": [{ "ending": "clone_many" }] }
+    ]
+  },
+  {
+    "id": "final_android",
+    "text": [{ "t": "命令は、まだ頭の中で鳴り響いている。\n従うことも、拒むこともできる。" }],
+    "choices": [
+      { "label": "命令を拒み、人として生きる", "effects": [{ "ending": "android_human" }] },
+      { "label": "命令に従う", "effects": [{ "ending": "android_mission" }] },
+      { "label": "守り手のもとへ行く", "when": { "all": [{ "alien": "warden" }, { "flag": "alien_friend" }] }, "effects": [{ "ending": "android_kin" }] }
+    ]
+  },
+  {
+    "id": "final_cryo",
+    "text": [{ "t": "時代は変わった。\nだが、あなたが抱える真実は変わらない。" }],
+    "choices": [
+      { "label": "真実を伝える", "when": { "flag": "truth_archive" }, "effects": [{ "ending": "cryo_testify" }] },
+      { "label": "過去を胸にしまい、新しい時代を生きる", "effects": [{ "ending": "cryo_newlife" }] },
+      { "label": "渡りと共に旅立つ", "when": { "all": [{ "alien": "nomad" }, { "flag": "alien_friend" }] }, "effects": [{ "ending": "cryo_wander" }] }
+    ]
+  },
+  {
+    "id": "chase_intercept",
+    "text": [
+      { "when": { "history": "gate" }, "t": "{here}を目前にして、黒い船が航路をふさいだ。\n自立派の掃除屋、{v:pursuer}だ。\n『門に関わる者は、誰であれ消す』" },
+      { "when": { "history": "war" }, "t": "{here}を目前にして、灰色の艦が航路をふさいだ。\n連邦の追跡艦、{v:pursuer}だ。\n『身元不明の船に告ぐ。ただちに停船せよ』" }
+    ],
+    "choices": [
+      { "label": "振り切る", "minigame": { "kind": "pilot", "difficulty": 2, "title": "{v:pursuer}を振り切れ", "win": "chase_escape", "lose": "chase_hit" } },
+      { "label": "燃料を捨てて身軽になる（燃料-20）", "when": { "stat": "fuel", "gte": 20 }, "effects": [{ "stat": "fuel", "add": -20 }], "next": "chase_escape_fuel" }
+    ]
+  },
+  {
+    "id": "chase_escape",
+    "text": [{ "t": "追っ手を振り切った。\n船は{here}に降りた。" }],
+    "choices": [{ "label": "外へ出る", "effects": [{ "flag": "chase_done" }] }]
+  },
+  {
+    "id": "chase_hit",
+    "text": [{ "t": "被弾した。（HP-25）\nそれでも、なんとか{here}にたどり着いた。" }],
+    "choices": [{ "label": "外へ出る", "effects": [{ "stat": "hp", "add": -25 }, { "flag": "chase_done" }] }]
+  },
+  {
+    "id": "chase_escape_fuel",
+    "text": [{ "t": "燃料を放出し、身軽になった船は追っ手を引き離した。\n船は{here}に降りた。" }],
+    "choices": [{ "label": "外へ出る", "effects": [{ "flag": "chase_done" }] }]
+  }
+]

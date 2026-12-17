@@ -1,0 +1,203 @@
+[
+  {
+    "id": "drifter_s_capsule",
+    "text": [
+      {"t": "信号の主は、宇宙を漂うひとつのカプセルだった。"},
+      {"t": "札には『No.6』。中の体は、自分と同じ顔をしていた。", "when": {"pick": "identity", "is": "clone"}},
+      {"t": "中には、壊れた機械の体。胸の刻印は『七〇三』だった。", "when": {"pick": "identity", "is": "android"}},
+      {"t": "中には、霜に覆われた百年前の人。まだ息がある。", "when": {"pick": "identity", "is": "cryo"}}
+    ],
+    "choices": [
+      {"label": "解凍装置を動かす（燃料-8）", "when": {"pick": "identity", "is": "cryo"}, "require": {"stat": "fuel", "gte": 9}, "effects": [{"stat": "fuel", "add": -8}], "next": "drifter_s_capsule_wake"},
+      {"label": "使える部品を外す（お金+20）", "when": {"not": {"pick": "identity", "is": "cryo"}}, "effects": [{"stat": "money", "add": 20}]},
+      {"label": "静かに見送る"}
+    ]
+  },
+  {
+    "id": "drifter_s_capsule_wake",
+    "text": [
+      {"t": "霜が溶け、その人はゆっくりと目を開けた。"},
+      {"who": "眠り人", "t": "「……今は、何年ですか」"},
+      {"t": "答えを聞いて、その人は長いあいだ泣いていた。"},
+      {"t": "近くの駅へ救助を頼む信号を出し、船に戻った。"}
+    ],
+    "choices": [
+      {"label": "信号を離れる"}
+    ]
+  },
+  {
+    "id": "drifter_s_voice",
+    "text": [
+      {"t": "雑音の向こうから、古い録音が聞こえてきた。"},
+      {"who": "録音の声", "t": "「私は英雄ではない。ただ、逃げ遅れただけだ」", "when": {"pick": "identity", "is": "clone"}},
+      {"t": "声の主は、{v:legend}。自分と、まったく同じ声だった。", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "録音の声", "t": "「{kin}、父さんだ。次の休みには帰るからな」", "when": {"pick": "identity", "is": "android"}},
+      {"t": "知らないはずの声。だが、喉の奥が同じ形に動いた。", "when": {"pick": "identity", "is": "android"}},
+      {"who": "録音の声", "t": "「こちら{name}。未来の誰かへ。どうか、怖がらないで」", "when": {"pick": "identity", "is": "cryo"}},
+      {"t": "百年前の、自分自身の声だった。", "when": {"pick": "identity", "is": "cryo"}}
+    ],
+    "choices": [
+      {"label": "最後まで聞く"},
+      {"label": "信号を切る"}
+    ]
+  },
+  {
+    "id": "drifter_s_patrol",
+    "text": [
+      {"t": "信号に近づくと、{v:law}が姿を現した。"},
+      {"who": "検問官", "t": "「止まれ。身分証を見せろ」"},
+      {"t": "身分証など、持っているはずもない。"}
+    ],
+    "choices": [
+      {"label": "通行料を払う（お金20）", "require": {"stat": "money", "gte": 20}, "effects": [{"stat": "money", "add": -20}]},
+      {"label": "全速で逃げる（燃料-8）", "require": {"stat": "fuel", "gte": 9}, "effects": [{"stat": "fuel", "add": -8}, {"chance": 0.6, "then": [], "else": [{"stat": "fuel", "add": -8}, {"goto": "drifter_s_patrol_chase"}]}]},
+      {"label": "{companion}に任せる", "when": {"not": {"left": "drifter_companion"}}, "effects": [{"if": {"counter": "drifter_trust", "gte": 3}, "then": [{"goto": "drifter_s_patrol2"}], "else": [{"stat": "money", "add": -15}, {"goto": "drifter_s_patrol_fee"}]}]},
+      {"label": "おとなしく臨検を受ける", "effects": [{"stat": "money", "add": -15}], "next": "drifter_s_patrol_search"}
+    ]
+  },
+  {
+    "id": "drifter_s_patrol2",
+    "text": [
+      {"t": "{companion}が、医療船だと必死に説明した。", "when": {"pick": "persona", "is": "kind"}},
+      {"t": "{companion}が、偽の書類をすらすらと差し出した。", "when": {"pick": "persona", "is": "cynic"}},
+      {"t": "{companion}が、聞き慣れない符丁を口にした。", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "検問官の顔色が変わった。", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "長い沈黙のあと、検問官は黙って道をあけた。"}
+    ],
+    "choices": [
+      {"label": "先へ進む"}
+    ]
+  },
+  {
+    "id": "drifter_s_patrol_fee",
+    "text": [
+      {"t": "{companion}の説明に、検問官は鼻で笑った。"},
+      {"who": "検問官", "t": "「話がうますぎる。……罰金で勘弁してやる」"},
+      {"t": "{companion}は、申し訳なさそうに肩をすくめた。"}
+    ],
+    "choices": [
+      {"label": "先へ進む"}
+    ]
+  },
+  {
+    "id": "drifter_s_patrol_chase",
+    "text": [
+      {"t": "検問艦は、思ったよりしつこかった。"},
+      {"t": "小惑星の陰を三つ回りこんで、ようやく振り切った。"},
+      {"t": "燃料計の針が、目に見えて下がっている。"}
+    ],
+    "choices": [
+      {"label": "息をつく"}
+    ]
+  },
+  {
+    "id": "drifter_s_patrol_search",
+    "text": [
+      {"t": "兵士たちが船じゅうをひっくり返した。"},
+      {"t": "何も見つからなかったが、罰金だけはしっかり取られた。"}
+    ],
+    "choices": [
+      {"label": "先へ進む"}
+    ]
+  },
+  {
+    "id": "drifter_l_face",
+    "text": [
+      {"t": "通りすがりの老兵が、こちらを見て足を止めた。", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "老兵", "t": "「……まさか。あなたは、死んだはずじゃ」", "when": {"pick": "identity", "is": "clone"}},
+      {"t": "老兵は震える手で、古い敬礼をした。", "when": {"pick": "identity", "is": "clone"}},
+      {"t": "近くの犬が、こちらに向かって激しく吠えた。", "when": {"pick": "identity", "is": "android"}},
+      {"who": "飼い主", "t": "「すまないね。こいつ、機械にしか吠えないんだが」", "when": {"pick": "identity", "is": "android"}},
+      {"t": "子どもが、こちらの服を指さした。", "when": {"pick": "identity", "is": "cryo"}},
+      {"who": "子ども", "t": "「その服、博物館で見たのとおんなじ！」", "when": {"pick": "identity", "is": "cryo"}}
+    ],
+    "choices": [
+      {"label": "足早に立ち去る"}
+    ]
+  },
+  {
+    "id": "drifter_l_buyer",
+    "text": [
+      {"t": "見知らぬ男が、声をかけてきた。"},
+      {"who": "古物商", "t": "「その日誌、漂流船のだろう。物好きが高く買うんだ」"},
+      {"who": "古物商", "t": "「四十クレジットでどうだい」"}
+    ],
+    "choices": [
+      {"label": "売る（お金+40）", "effects": [{"take": "drifter_log"}, {"stat": "money", "add": 40}, {"log": "航海日誌を売り払った"}]},
+      {"label": "値をつり上げる", "effects": [{"chance": 0.4, "then": [{"take": "drifter_log"}, {"stat": "money", "add": 60}, {"log": "航海日誌を高値で売り払った"}, {"goto": "drifter_l_buyer_deal"}], "else": [{"goto": "drifter_l_buyer_walk"}]}]},
+      {"label": "売らない"}
+    ]
+  },
+  {
+    "id": "drifter_l_buyer_deal",
+    "text": [
+      {"who": "古物商", "t": "「……ちっ、六十だ。それ以上は出せないよ」"},
+      {"t": "男は日誌をひったくるように受け取り、人ごみに消えた。"}
+    ],
+    "choices": [
+      {"label": "札を数える"}
+    ]
+  },
+  {
+    "id": "drifter_l_buyer_walk",
+    "text": [
+      {"who": "古物商", "t": "「欲張りは嫌いでね。じゃあな」"},
+      {"t": "男は肩をすくめ、それきり戻ってこなかった。"}
+    ],
+    "choices": [
+      {"label": "日誌をしまう"}
+    ]
+  },
+  {
+    "id": "drifter_adrift",
+    "text": [
+      {"t": "燃料計の針が、ゼロで止まった。"},
+      {"t": "{ship}は惰性で、ゆっくりと回り続けている。"},
+      {"who": "{companion}", "t": "「大丈夫。まだ、手はあります」", "when": {"all": [{"pick": "persona", "is": "kind"}, {"not": {"left": "drifter_companion"}}]}},
+      {"who": "{companion}", "t": "「慌てるな。漂流は初めてじゃない」", "when": {"all": [{"pick": "persona", "is": "cynic"}, {"not": {"left": "drifter_companion"}}]}},
+      {"who": "{companion}", "t": "「……救難の周波数なら、いくつか知っています」", "when": {"all": [{"pick": "persona", "is": "secret"}, {"not": {"left": "drifter_companion"}}]}},
+      {"t": "ひとりきりの操縦席で、計器だけが静かに瞬いている。", "when": {"left": "drifter_companion"}}
+    ],
+    "choices": [
+      {"label": "航海士に救難を頼む", "when": {"all": [{"flag": "drifter_saved_nav"}, {"seen": "drifter_adrift_nav", "is": false}]}, "effects": [{"stat": "fuel", "add": 20}], "next": "drifter_adrift_nav"},
+      {"label": "オルガに曳航を頼む（お金25）", "when": {"met": "drifter_broker"}, "require": {"stat": "money", "gte": 25}, "effects": [{"stat": "money", "add": -25}, {"stat": "fuel", "add": 20}], "next": "drifter_adrift_tow"},
+      {"label": "{companion}と配管から燃料を集める", "when": {"not": {"left": "drifter_companion"}}, "effects": [{"if": {"counter": "drifter_trust", "gte": 3}, "then": [{"stat": "hp", "add": -5}, {"stat": "fuel", "add": 12}], "else": [{"stat": "hp", "add": -15}, {"stat": "fuel", "add": 8}]}], "next": "drifter_adrift_scrape"},
+      {"label": "ひとりで配管から燃料を集める（HP-15）", "when": {"left": "drifter_companion"}, "effects": [{"stat": "hp", "add": -15}, {"stat": "fuel", "add": 8}], "next": "drifter_adrift_scrape"},
+      {"label": "目を閉じて、待つ", "effects": [{"ending": "death_adrift"}]}
+    ]
+  },
+  {
+    "id": "drifter_adrift_nav",
+    "text": [
+      {"t": "半日後、見覚えのある救命艇が近づいてきた。"},
+      {"who": "航海士", "t": "「言ったろう。この周波数なら、どこでも拾うって」"},
+      {"who": "航海士", "t": "「船長の分まで、借りは返す」"},
+      {"t": "救命艇の予備燃料が、{ship}のタンクに注ぎこまれた。"}
+    ],
+    "choices": [
+      {"label": "礼を言う"}
+    ]
+  },
+  {
+    "id": "drifter_adrift_tow",
+    "text": [
+      {"who": "オルガ", "t": "「まったく、世話の焼ける客だよ」"},
+      {"t": "オルガの手配した曳航船が、燃料を少しだけ分けてくれた。"},
+      {"who": "オルガ", "t": "「料金は、きっちりいただくからね」"}
+    ],
+    "choices": [
+      {"label": "支払いを済ませる"}
+    ]
+  },
+  {
+    "id": "drifter_adrift_scrape",
+    "text": [
+      {"t": "焼けるような配管に手を入れ、残りかすをかき集めた。"},
+      {"t": "{companion}が、手際よく配管の継ぎ目を外していく。", "when": {"all": [{"counter": "drifter_trust", "gte": 3}, {"not": {"left": "drifter_companion"}}]}},
+      {"t": "火傷の痛みと引きかえに、少しだけ燃料が戻った。"}
+    ],
+    "choices": [
+      {"label": "先を急ぐ"}
+    ]
+  }
+]

@@ -1,0 +1,391 @@
+[
+  {
+    "id": "smuggler_sig_wanted",
+    "text": [
+      { "t": "信号の正体は、手配書を流し続ける古い中継器だった。" },
+      { "t": "画面に{name}の顔。賞金の額は、昨日より上がっている。" },
+      { "who": "{companion}", "t": "「また、上がってますね……」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "{companion}", "t": "「おめでとう。出世したな」", "when": { "pick": "persona", "is": "cynic" } },
+      { "who": "{companion}", "t": "「……ロウも、これを見てるのかな」", "when": { "pick": "persona", "is": "secret" } }
+    ],
+    "choices": [
+      { "label": "中継器から燃料を抜く（燃料+15）", "effects": [{ "stat": "fuel", "add": 15 }] },
+      { "label": "中継器を撃ち壊す", "next": "smuggler_sig_wanted2" }
+    ]
+  },
+  {
+    "id": "smuggler_sig_wanted2",
+    "text": [
+      { "t": "画面が砕け、{name}の顔が星屑になって散った。" },
+      { "t": "少しだけ、胸がすっとした。" }
+    ],
+    "choices": [
+      { "label": "先を急ぐ" }
+    ]
+  },
+  {
+    "id": "smuggler_sig_patrol",
+    "text": [
+      { "t": "信号の主は、{v:law}の小型艇だった。" },
+      { "who": "巡視の兵士", "t": "「止まれ。積み荷を検める」" },
+      { "t": "貨物室の箱が見つかれば、すべてが終わる。", "when": { "any": [{ "item": "smuggler_crate" }, { "item": "smuggler_open_crate" }] } },
+      { "t": "積み荷はもうない。だが、手配書の顔を見られれば同じことだ。", "when": { "all": [{ "item": "smuggler_crate", "has": false }, { "item": "smuggler_open_crate", "has": false }] } }
+    ],
+    "choices": [
+      { "label": "賄賂を渡す（お金30）", "require": { "stat": "money", "gte": 30 }, "effects": [{ "stat": "money", "add": -30 }], "next": "smuggler_sig_patrol_bribe" },
+      { "label": "全速で振り切る（燃料-12）", "require": { "stat": "fuel", "gte": 13 }, "effects": [{ "stat": "fuel", "add": -12 }, { "chance": 0.65, "then": [{ "goto": "smuggler_sig_patrol_flee" }], "else": [{ "stat": "hp", "add": -15 }, { "goto": "smuggler_sig_patrol_shot" }] }] },
+      { "label": "機関を止めて息を殺す", "effects": [{ "chance": 0.5, "then": [{ "goto": "smuggler_sig_patrol_drift" }], "else": [{ "flag": "smuggler_tracked" }, { "goto": "smuggler_sig_patrol_found" }] }] }
+    ]
+  },
+  {
+    "id": "smuggler_sig_patrol_bribe",
+    "text": [
+      { "who": "巡視の兵士", "t": "「……異常なし。行け」" },
+      { "t": "兵士は、受け取った袋を素早く懐にしまった。" }
+    ],
+    "choices": [
+      { "label": "先を急ぐ" }
+    ]
+  },
+  {
+    "id": "smuggler_sig_patrol_flee",
+    "text": [
+      { "t": "推進器が悲鳴を上げる。" },
+      { "t": "小型艇の灯りが、みるみる小さくなっていった。" }
+    ],
+    "choices": [
+      { "label": "先を急ぐ" }
+    ]
+  },
+  {
+    "id": "smuggler_sig_patrol_shot",
+    "text": [
+      { "t": "推進器が悲鳴を上げる。その背中に、砲火が届いた。" },
+      { "t": "船尾で何かが弾け、操縦席まで焦げた匂いが流れてきた。" },
+      { "t": "それでも、小型艇の灯りは、やがて見えなくなった。" }
+    ],
+    "choices": [
+      { "label": "先を急ぐ" }
+    ]
+  },
+  {
+    "id": "smuggler_sig_patrol_drift",
+    "text": [
+      { "t": "機関を止め、灯りを消した。{ship}は、ただの鉄くずのように漂う。" },
+      { "t": "小型艇の探照灯が、窓の外をゆっくりとなめていく。" },
+      { "t": "誰も、息をしなかった。" },
+      { "t": "やがて灯りは遠ざかり、星の闇だけが残った。" }
+    ],
+    "choices": [
+      { "label": "息を吐く" }
+    ]
+  },
+  {
+    "id": "smuggler_sig_patrol_found",
+    "text": [
+      { "t": "機関を止め、灯りを消した。{ship}は、ただの鉄くずのように漂う。" },
+      { "t": "探照灯が窓の外をなめ……ぴたりと、止まった。" },
+      { "who": "巡視の兵士", "t": "「手配中の船だな。……今は見逃す。追う役目は、別にいる」" },
+      { "t": "小型艇は去っていった。この位置は、賞金稼ぎに流れるだろう。" }
+    ],
+    "choices": [
+      { "label": "息を吐く" }
+    ]
+  },
+  {
+    "id": "smuggler_sig_refugees",
+    "text": [
+      { "t": "信号の主は、ぼろぼろの避難船だった。" },
+      { "who": "避難船の船長", "t": "「争いから逃げてきた。子どもが三人いる。酸素が、もう持たない」" },
+      { "t": "窓の向こうに、身を寄せ合う人影が見えた。" },
+      { "who": "ミリ", "t": "「……あの子たち、苦しそう」", "when": { "all": [{ "flag": "smuggler_opened" }, { "pick": "cargo", "is": "child" }, { "flag": "smuggler_delivered", "is": false }] } }
+    ],
+    "choices": [
+      { "label": "酸素を分ける（酸素-20）", "require": { "stat": "oxygen", "gte": 21 }, "effects": [{ "stat": "oxygen", "add": -20 }, { "counter": "smuggler_care", "add": 1 }, { "log": "避難船に酸素を分けた" }], "next": "smuggler_sig_refugees_give" },
+      { "label": "見なかったことにする", "next": "smuggler_sig_refugees_leave" }
+    ]
+  },
+  {
+    "id": "smuggler_sig_refugees_give",
+    "text": [
+      { "t": "ホースをつなぐと、避難船の窓に、小さな手のひらがいくつも並んだ。" },
+      { "who": "避難船の船長", "t": "「この恩は忘れない」" },
+      { "who": "避難船の船長", "t": "「あんたの積み荷が、争いを終わらせる物ならいいのにな」" }
+    ],
+    "choices": [
+      { "label": "手を振って別れる" }
+    ]
+  },
+  {
+    "id": "smuggler_sig_refugees_leave",
+    "text": [
+      { "t": "避難船の灯りが、背後で小さくなっていく。" },
+      { "t": "誰も、何も言わなかった。" }
+    ],
+    "choices": [
+      { "label": "前を向く" }
+    ]
+  },
+  {
+    "id": "smuggler_sig_alien",
+    "text": [
+      { "t": "信号の先に、無数の結晶が漂っていた。{a:name}だ。", "when": { "pick": "alien", "is": "swarm" } },
+      { "t": "結晶は、ひとつの声には応えない。群れは、群れにだけ語りかける。", "when": { "pick": "alien", "is": "swarm" } },
+      { "t": "信号の先に、古い機械が浮かんでいた。{a:name}だ。", "when": { "pick": "alien", "is": "warden" } },
+      { "t": "観測灯がこちらを照らす。『汝ハ　何者カ』", "when": { "pick": "alien", "is": "warden" } },
+      { "t": "信号の先で、半透明の影が揺らめいていた。{a:name}だ。", "when": { "pick": "alien", "is": "nomad" } },
+      { "t": "音のない歌が、船体を震わせる。手放せ、と言っているようだ。", "when": { "pick": "alien", "is": "nomad" } },
+      { "t": "貨物室の卵が、呼応するように強く光りはじめた。", "when": { "all": [{ "pick": "cargo", "is": "seed" }, { "flag": "smuggler_delivered", "is": false }] } }
+    ],
+    "choices": [
+      { "label": "{companion}と声を合わせる", "when": { "all": [{ "pick": "alien", "is": "swarm" }, { "not": { "left": "smuggler_companion" } }] }, "effects": [{ "discover": "swarm" }, { "stat": "hp", "add": 15 }, { "counter": "smuggler_care", "add": 1 }], "next": "smuggler_sig_alien_good" },
+      { "label": "ひとりで呼びかける", "when": { "pick": "alien", "is": "swarm" }, "effects": [{ "discover": "swarm" }], "next": "smuggler_sig_alien_bad" },
+      { "label": "正直に名乗る", "when": { "pick": "alien", "is": "warden" }, "effects": [{ "discover": "warden" }, { "stat": "hp", "add": 15 }, { "counter": "smuggler_care", "add": 1 }], "next": "smuggler_sig_alien_good" },
+      { "label": "{v:law}の者だと偽る（HP-10）", "when": { "pick": "alien", "is": "warden" }, "require": { "stat": "hp", "gte": 11 }, "effects": [{ "discover": "warden" }, { "stat": "hp", "add": -10 }], "next": "smuggler_sig_alien_bad" },
+      { "label": "金を宇宙へ流す（お金10）", "when": { "pick": "alien", "is": "nomad" }, "require": { "stat": "money", "gte": 10 }, "effects": [{ "discover": "nomad" }, { "stat": "money", "add": -10 }, { "stat": "hp", "add": 15 }, { "counter": "smuggler_care", "add": 1 }], "next": "smuggler_sig_alien_good" },
+      { "label": "何も手放さずに近づく", "when": { "pick": "alien", "is": "nomad" }, "effects": [{ "discover": "nomad" }], "next": "smuggler_sig_alien_bad" },
+      { "label": "そっと離れる" }
+    ]
+  },
+  {
+    "id": "smuggler_sig_alien_good",
+    "text": [
+      { "t": "結晶たちが、ふたつの声に合わせて、和音のように鳴った。", "when": { "pick": "alien", "is": "swarm" } },
+      { "t": "観測灯が、青く穏やかな色に変わった。『記録シタ。行ケ』", "when": { "pick": "alien", "is": "warden" } },
+      { "t": "流した硬貨のまわりを、影がくるりと一周した。歌が、少し明るくなる。", "when": { "pick": "alien", "is": "nomad" } },
+      { "t": "{a:name}は、卵のまわりを一度めぐって、去っていった。", "when": { "all": [{ "pick": "cargo", "is": "seed" }, { "flag": "smuggler_delivered", "is": false }] } },
+      { "t": "まるで、また会おうと言うように。", "when": { "all": [{ "pick": "cargo", "is": "seed" }, { "flag": "smuggler_delivered", "is": false }] } },
+      { "t": "不思議と、体の痛みが和らいでいた。" }
+    ],
+    "choices": [
+      { "label": "見送る" }
+    ]
+  },
+  {
+    "id": "smuggler_sig_alien_bad",
+    "text": [
+      { "t": "結晶が、ざわりと逆立った。ひとりきりの声は、群れには病の印だ。", "when": { "pick": "alien", "is": "swarm" } },
+      { "t": "観測灯が赤く変わった。『偽リヲ　記録シタ』。船体に、熱い光が走る。", "when": { "pick": "alien", "is": "warden" } },
+      { "t": "歌が、ふつりと途切れた。影は、二度と振り返らなかった。", "when": { "pick": "alien", "is": "nomad" } },
+      { "t": "{a:name}は、静かに去っていった。" }
+    ],
+    "choices": [
+      { "label": "見送る" }
+    ]
+  },
+  {
+    "id": "smuggler_land_poster",
+    "text": [
+      { "t": "ドックの壁に、真新しい手配書が貼られていた。{name}の顔だ。" },
+      { "t": "その下で、子どもがじっとこちらを見上げている。" },
+      { "who": "子ども", "t": "「……ねえ。これ、あなた？」" }
+    ],
+    "choices": [
+      { "label": "口止めに小遣いを渡す（お金5）", "require": { "stat": "money", "gte": 5 }, "effects": [{ "stat": "money", "add": -5 }], "next": "smuggler_land_poster_pay" },
+      { "label": "唇に指を当てて立ち去る", "next": "smuggler_land_poster_go" }
+    ]
+  },
+  {
+    "id": "smuggler_land_poster_pay",
+    "text": [
+      { "who": "子ども", "t": "「ないしょね。……がんばって」" },
+      { "t": "子どもは硬貨を握りしめて、ドックの奥へ駆けていった。" }
+    ],
+    "choices": [
+      { "label": "先へ進む" }
+    ]
+  },
+  {
+    "id": "smuggler_land_poster_go",
+    "text": [
+      { "t": "子どもは、こくりとうなずいた。" },
+      { "t": "振り返ると、手配書の顔に、落書きのひげが描き足されていた。" }
+    ],
+    "choices": [
+      { "label": "先へ進む" }
+    ]
+  },
+  {
+    "id": "smuggler_land_collector",
+    "text": [
+      { "t": "着陸した途端、見覚えのある男が近づいてきた。ロウの取り立て屋だ。" },
+      { "who": "取り立て屋", "t": "「よう、{name}。ロウさんが、利子だけでも払えってさ」" },
+      { "who": "取り立て屋", "t": "「10でいい。払わなきゃ、どうなるかわかるよな？」" }
+    ],
+    "choices": [
+      { "label": "利子を払う（お金10）", "require": { "stat": "money", "gte": 10 }, "effects": [{ "stat": "money", "add": -10 }], "next": "smuggler_land_collector_paid" },
+      { "label": "走って逃げる", "next": "smuggler_land_collector_run" }
+    ]
+  },
+  {
+    "id": "smuggler_land_collector_paid",
+    "text": [
+      { "who": "取り立て屋", "t": "「毎度。ロウさんには、よろしく伝えとくよ」" },
+      { "t": "男は口笛を吹きながら、人混みに消えた。" }
+    ],
+    "choices": [
+      { "label": "先へ進む" }
+    ]
+  },
+  {
+    "id": "smuggler_land_collector_run",
+    "text": [
+      { "t": "積まれた木箱を蹴り倒して、路地へ飛びこむ。" },
+      { "t": "背中で罵声が聞こえたが、男は追ってこなかった。" },
+      { "t": "利子は、どうせ借金に足されるだけだ。" }
+    ],
+    "choices": [
+      { "label": "息を整える" }
+    ]
+  },
+  {
+    "id": "smuggler_land_rumor",
+    "text": [
+      { "t": "港の食堂で、地元の者たちが噂話をしていた。" },
+      { "who": "食堂の客", "t": "「聞いたか。{v:power}が、何かとんでもない荷を探してるらしい」" },
+      { "who": "食堂の客", "t": "「それが見つかったら、長い争いに決着がつくってよ」" },
+      { "who": "食堂の別の客", "t": "「どっちが勝っても、俺たちの暮らしは変わらねえよ」" },
+      { "who": "食堂の客", "t": "「そうかね。俺は、変わってほしいけどな」" },
+      { "t": "スープの湯気の向こうで、誰も{name}の顔を見ていなかった。" }
+    ],
+    "choices": [
+      { "label": "スープを頼む（お金5、HP+10）", "require": { "stat": "money", "gte": 5 }, "effects": [{ "stat": "money", "add": -5 }, { "stat": "hp", "add": 10 }] },
+      { "label": "黙って店を出る" }
+    ]
+  },
+  {
+    "id": "smuggler_land_mili",
+    "text": [
+      { "t": "ミリが、ハッチから身を乗り出して空を見上げた。" },
+      { "who": "ミリ", "t": "「……空って、こんな色なんだ」" },
+      { "who": "ミリ", "t": "「白い部屋には、窓がなかったの」" },
+      { "t": "風が、ミリの髪をくしゃくしゃにした。ミリは、声を上げて笑った。" },
+      { "who": "{companion}", "t": "「……初めて笑いましたね、あの子」", "when": { "all": [{ "pick": "persona", "is": "kind" }, { "not": { "left": "smuggler_companion" } }] } },
+      { "who": "{companion}", "t": "「笑うと、年相応だな」", "when": { "all": [{ "pick": "persona", "is": "cynic" }, { "not": { "left": "smuggler_companion" } }] } },
+      { "who": "{companion}", "t": "「……よかった」", "when": { "all": [{ "pick": "persona", "is": "secret" }, { "not": { "left": "smuggler_companion" } }] } }
+    ],
+    "choices": [
+      { "label": "しばらく空を見せてやる", "effects": [{ "counter": "smuggler_care", "add": 1 }] },
+      { "label": "早く船に戻らせる" }
+    ]
+  },
+  {
+    "id": "smuggler_land_fuelman",
+    "text": [
+      { "t": "桟橋の隅で、ドラム缶に腰かけた老人が手招きしている。" },
+      { "who": "量り売り", "t": "「タンクを満たす金はねえって顔だな」" },
+      { "who": "量り売り", "t": "「半分でよけりゃ、20で分けてやる。混ぜ物なしだ」" }
+    ],
+    "choices": [
+      { "label": "燃料を半分だけ買う（お金20、燃料+10）", "require": { "stat": "money", "gte": 20 }, "effects": [{ "stat": "money", "add": -20 }, { "stat": "fuel", "add": 10 }] },
+      { "label": "首を横にふる" }
+    ]
+  },
+  {
+    "id": "smuggler_land_return",
+    "text": [
+      { "t": "降り立った先に、見覚えのある背中があった。" },
+      { "t": "小さな鞄ひとつ。{companion}だ。" },
+      { "who": "{companion}", "t": "「……定期便が、{v:law}の検問で止められて。ずっと、この船を探してた」", "when": { "pick": "persona", "is": "secret" } },
+      { "who": "{companion}", "t": "「定期便が、{v:law}の検問で止められてしまって……」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "{companion}", "t": "「定期便が{v:law}の検問で止まりやがってな。で、お前を探してた」", "when": { "pick": "persona", "is": "cynic" } },
+      { "who": "{companion}", "t": "「ロウに逆らって、{v:rebels}に荷を運ぶって……噂で聞いた」" },
+      { "who": "{companion}", "t": "「今度は、誰にも頼まれてない。……自分で、乗りたいの」", "when": { "pick": "persona", "is": "secret" } },
+      { "who": "{companion}", "t": "「それなら……もう一度、乗せてもらえませんか」", "when": { "pick": "persona", "is": "kind" } },
+      { "who": "{companion}", "t": "「その賭け、俺にも一枚かませろ」", "when": { "pick": "persona", "is": "cynic" } }
+    ],
+    "choices": [
+      { "label": "写真を返して「乗れよ」と言う", "when": { "flag": "smuggler_kept_photo" }, "effects": [{ "rejoin": "smuggler_companion" }, { "flag": "smuggler_rejoined" }, { "counter": "smuggler_trust", "add": 3, "min": 2 }, { "log": "{companion}を、もう一度船に乗せた" }], "next": "smuggler_land_return2" },
+      { "label": "「乗れよ」と言う", "when": { "flag": "smuggler_kept_photo", "is": false }, "effects": [{ "rejoin": "smuggler_companion" }, { "flag": "smuggler_rejoined" }, { "counter": "smuggler_trust", "add": 2, "min": 1 }, { "log": "{companion}を、もう一度船に乗せた" }], "next": "smuggler_land_return2" },
+      { "label": "黙って背を向ける", "next": "smuggler_land_return_no" }
+    ]
+  },
+  {
+    "id": "smuggler_land_return2",
+    "text": [
+      { "t": "{companion}は写真を受け取ると、しばらく黙って見つめていた。", "when": { "flag": "smuggler_kept_photo" } },
+      { "t": "{companion}は、副操縦席に鞄を放りこんだ。" },
+      { "who": "{companion}", "t": "「……ただいま」" },
+      { "t": "計器の灯りが、ふたり分の顔を照らしていた。" }
+    ],
+    "choices": [
+      { "label": "船へ戻る" }
+    ]
+  },
+  {
+    "id": "smuggler_land_return_no",
+    "text": [
+      { "t": "{companion}は、小さくうなずいた。" },
+      { "who": "{companion}", "t": "「……そうだよね。元気で」" },
+      { "t": "ふり返ったときには、背中はもう人混みに消えていた。" }
+    ],
+    "choices": [
+      { "label": "先へ進む" }
+    ]
+  },
+  {
+    "id": "smuggler_adrift",
+    "text": [
+      { "t": "燃料計の針が、ゼロで止まった。" },
+      { "t": "{ship}は惰性で、ゆっくりと回り続けている。" },
+      { "who": "{companion}", "t": "「燃料、空です……。誰か、呼べる人はいませんか」", "when": { "all": [{ "pick": "persona", "is": "kind" }, { "not": { "left": "smuggler_companion" } }] } },
+      { "who": "{companion}", "t": "「ガス欠の賞金首か。笑い話にもならねえ」", "when": { "all": [{ "pick": "persona", "is": "cynic" }, { "not": { "left": "smuggler_companion" } }] } },
+      { "who": "{companion}", "t": "「……救難信号を出せば、追っ手にも聞こえるよ」", "when": { "all": [{ "pick": "persona", "is": "secret" }, { "not": { "left": "smuggler_companion" } }] } },
+      { "t": "副操縦席は空のまま。救難信号を出せば、追っ手にも聞こえる。", "when": { "left": "smuggler_companion" } },
+      { "t": "誰に助けを求めるか。それとも、自分の手でどうにかするか。" }
+    ],
+    "choices": [
+      { "label": "オズに曳航を頼む（お金20）", "when": { "met": "smuggler_fixer" }, "require": { "stat": "money", "gte": 20 }, "effects": [{ "stat": "money", "add": -20 }, { "stat": "fuel", "add": 25 }], "next": "smuggler_adrift_oz" },
+      { "label": "ロウの手下を呼ぶ", "when": { "flag": "smuggler_defied", "is": false }, "effects": [{ "stat": "fuel", "add": 25 }, { "flag": "smuggler_tracked" }], "next": "smuggler_adrift_low" },
+      { "label": "ジンに救難信号を送る", "when": { "all": [{ "met": "smuggler_rebel" }, { "flag": "smuggler_defied" }] }, "effects": [{ "stat": "fuel", "add": 25 }], "next": "smuggler_adrift_jin" },
+      { "label": "配管から燃料をかき集める（HP-10）", "effects": [{ "stat": "hp", "add": -10 }, { "stat": "fuel", "add": 12 }, { "chance": 0.5, "then": [{ "stat": "fuel", "add": 8 }], "else": [] }], "next": "smuggler_adrift_scrape" },
+      { "label": "目を閉じて、待つ", "effects": [{ "ending": "death_adrift" }] }
+    ]
+  },
+  {
+    "id": "smuggler_adrift_oz",
+    "text": [
+      { "t": "オズの古い曳航船が、星の闇から現れた。" },
+      { "who": "オズ", "t": "「帳面に、もう一行書き足しておくぞ」", "when": { "flag": "smuggler_loan" } },
+      { "who": "オズ", "t": "「燃料代は確かにもらった。……死ぬなよ」", "when": { "flag": "smuggler_loan", "is": false } },
+      { "t": "タンクに、燃料が注ぎこまれる音がした。" }
+    ],
+    "choices": [
+      { "label": "礼を言う" }
+    ]
+  },
+  {
+    "id": "smuggler_adrift_low",
+    "text": [
+      { "t": "ロウの紋を描いた小型艇が、ほどなく横づけしてきた。" },
+      { "who": "取り立て屋", "t": "「ロウさんからの差し入れだ。利子は、あとで請求するとさ」" },
+      { "who": "取り立て屋", "t": "「あんたの居場所は、ロウさんが知ってる。……忘れるなよ」" },
+      { "t": "小型艇が去った後も、誰かに見られている気がした。" }
+    ],
+    "choices": [
+      { "label": "通信を切る" }
+    ]
+  },
+  {
+    "id": "smuggler_adrift_jin",
+    "text": [
+      { "t": "{v:rebels}の古い輸送艇が、救難信号に応えてくれた。" },
+      { "who": "テツ", "t": "「ジンさんの言いつけだ。燃料、少しだけど」", "when": { "flag": "smuggler_scouted" } },
+      { "who": "{v:rebels}の兵士", "t": "「ジンの命令だ。荷を、無事に届けてくれ」", "when": { "flag": "smuggler_scouted", "is": false } },
+      { "t": "自分たちの分を削って、分けてくれたのだとわかった。" }
+    ],
+    "choices": [
+      { "label": "礼を言う" }
+    ]
+  },
+  {
+    "id": "smuggler_adrift_scrape",
+    "text": [
+      { "t": "焼けるような配管に手を突っ込み、残りかすを集めた。" },
+      { "t": "火傷の痛みと引きかえに、いくらか燃料が戻った。" }
+    ],
+    "choices": [
+      { "label": "先を急ぐ" }
+    ]
+  }
+]

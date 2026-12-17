@@ -1,0 +1,105 @@
+{
+  "start": { "hp": 100, "oxygen": 100, "fuel": 60, "money": 50, "maxFuel": 100 },
+  "oxygenOutDamage": 5,
+  "startArea": "ship",
+  "startScene": "prologue",
+  "shipScene": "ship_menu",
+  "identities": [
+    { "id": "clone", "name": "クローン", "desc": "ある人物の遺伝子から作られた複製。反射神経が妙に良い。", "perks": { "pilotShields": 1 } },
+    { "id": "android", "name": "アンドロイド", "desc": "人の記憶を植えつけられた機械。酸素をあまり使わず、機械に強い。", "perks": { "oxygenEvery": 2, "repairParts": 1 } },
+    { "id": "cryo", "name": "冷凍睡眠者", "desc": "長い眠りから覚めた過去の人間。古い記号が読める。", "perks": { "cipherHint": true } }
+  ],
+  "histories": [
+    {
+      "id": "gate",
+      "name": "門の崩壊",
+      "travelCost": 20,
+      "fuelPrice": 40,
+      "vars": {
+        "original": "セリク博士",
+        "maker": "自立派",
+        "factionA": "再接続派",
+        "factionB": "自立派",
+        "pursuer": "灰狼",
+        "years": "123",
+        "agentOrg": "再接続派",
+        "mission": "門の中枢を破壊せよ",
+        "pirates": "燃料を奪う略奪船"
+      }
+    },
+    {
+      "id": "war",
+      "name": "連邦内戦",
+      "travelCost": 15,
+      "fuelPrice": 25,
+      "vars": {
+        "original": "ヴァレンス提督",
+        "maker": "辺境同盟",
+        "factionA": "地球連邦",
+        "factionB": "辺境同盟",
+        "pursuer": "ネメシス",
+        "years": "62",
+        "agentOrg": "連邦情報部",
+        "mission": "連邦の議長を暗殺せよ",
+        "pirates": "戦争に乗じた私掠船"
+      }
+    }
+  ],
+  "aliens": [
+    { "id": "swarm", "name": "結晶の群れ", "ecology": "結晶の中に宿る群体の知性。無数の個が、ひとつの意識を分け合っている。", "taboo": "ひとりきりで話しかけること。群れにとって、孤立した個は病んだ存在だ。" },
+    { "id": "warden", "name": "守り手", "ecology": "滅びた文明が遺した自動機械。主を失った今も、遺跡を守り続けている。", "taboo": "偽り。守り手はすべてを記録し、嘘をついた者を排除する。" },
+    { "id": "nomad", "name": "渡り", "ecology": "大気の中を漂う半透明の生き物。音のない歌で語り、星から星へ渡っていく。", "taboo": "物を持ち続けること。渡りにとって、所有は不自由の印だ。" }
+  ],
+  "personas": [
+    { "id": "doctor", "name": "誠実な船医" },
+    { "id": "smuggler", "name": "皮肉屋の密輸屋" },
+    { "id": "agent", "name": "何かを隠す調査員" }
+  ],
+  "routes": [
+    {
+      "id": "pilgrim",
+      "name": "星々を巡る旅",
+      "placements": [
+        { "role": "clue", "planet": 0, "slot": "any" },
+        { "role": "contact", "planet": 1, "slot": "any" },
+        { "role": "truth", "planet": 2, "slot": "any" }
+      ]
+    },
+    {
+      "id": "deep",
+      "name": "ひとつの星の深奥",
+      "placements": [
+        { "role": "clue", "planet": 0, "slot": "any" },
+        { "role": "contact", "planet": 0, "slot": "any" },
+        { "role": "truth", "planet": 0, "slot": "any" }
+      ]
+    },
+    {
+      "id": "chase",
+      "name": "追われる旅",
+      "placements": [
+        { "role": "clue", "planet": 0, "slot": "any" },
+        { "role": "contact", "planet": 0, "slot": "any" },
+        { "role": "truth", "planet": 1, "slot": "any" }
+      ]
+    }
+  ],
+  "crises": [
+    { "id": "falling", "name": "落下" },
+    { "id": "pirates", "name": "襲撃" },
+    { "id": "signal", "name": "暗号信号" }
+  ],
+  "planets": ["harmonia", "nivl", "zephyra"],
+  "companionNames": ["リオ", "カナエ", "ユーリ", "サバ", "ノア", "イツキ"],
+  "shipNames": ["ミラ号", "カリーナ号", "セドナ号"],
+  "playerNames": ["アキラ", "ミオ", "ソラ", "レン", "ハル", "ユキ", "カイ", "ナギ", "ルカ", "トキ", "エル", "シオン"],
+  "roleScenes": { "clue": "clue_{identity}", "contact": "contact_{alien}", "truth": "truth_{identity}" },
+  "travelEvents": [
+    {
+      "when": { "all": [{ "route": "chase" }, { "flag": "clue_done" }, { "not": { "flag": "chase_done" } }] },
+      "scene": "chase_intercept"
+    }
+  ],
+  "deathEndings": { "oxygen": "death_oxygen", "wounds": "death_wounds" },
+  "fuelProduct": { "name": "燃料（+20）", "amount": 20, "desc": "船の燃料。航行に使う。" }
+}

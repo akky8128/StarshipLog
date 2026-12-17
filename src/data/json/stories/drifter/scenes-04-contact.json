@@ -1,0 +1,179 @@
+[
+  {
+    "id": "drifter_contact_swarm",
+    "text": [
+      {"t": "{site:drifter_b_contact}の一面が、淡く光る結晶でおおわれていた。"},
+      {"t": "近づくと、結晶がいっせいに震えた。"},
+      {"t": "頭の奥で、無数の声がささやく。"},
+      {"who": "{a:name}", "t": "「……ひとつ……ふたつ……ちがう、ひとつ……」"},
+      {"t": "{companion}が、小声で言った。"},
+      {"who": "{companion}", "t": "「ひとりで話しかけちゃだめって、聞いたことがあります」", "when": {"not": {"pick": "persona", "is": "cynic"}}},
+      {"who": "{companion}", "t": "「群れは、ひとりきりの奴を嫌うって話だ。並んで行こう」", "when": {"pick": "persona", "is": "cynic"}}
+    ],
+    "choices": [
+      {"label": "{companion}と並んで話しかける", "effects": [{"discover": "swarm"}, {"meet": "drifter_alien"}, {"flag": "drifter_alien_ally"}, {"counter": "drifter_trust", "add": 1}, {"log": "{companion}と並んで群れに語りかけた"}], "next": "drifter_contact_swarm_ok"},
+      {"label": "ひとりで結晶に触れる", "effects": [{"discover": "swarm"}, {"meet": "drifter_alien"}, {"flag": "drifter_taboo_broken"}, {"stat": "hp", "add": -15}, {"log": "ひとりで群れに触れた"}], "next": "drifter_contact_swarm_bad"}
+    ]
+  },
+  {
+    "id": "drifter_contact_swarm_ok",
+    "text": [
+      {"t": "二人で声をそろえると、結晶の光がやわらいだ。"},
+      {"who": "{a:name}", "t": "「ふたつで、ひとつ。……よい」"},
+      {"who": "{a:name}", "t": "「お前の中に、古い声の残響がある。だが、お前は声ではない」", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "{a:name}", "t": "「お前は、借りた声で話す。だが、震えはお前のもの」", "when": {"pick": "identity", "is": "android"}},
+      {"who": "{a:name}", "t": "「お前は、遠い時間のにおいがする。百の冬をこえて」", "when": {"pick": "identity", "is": "cryo"}},
+      {"who": "{a:name}", "t": "「お前の生まれた場所を、群れは見た。見せよう」"},
+      {"t": "白い部屋。液体の満ちた槽が、いくつも並んでいる。", "when": {"pick": "identity", "is": "clone"}},
+      {"t": "暗い工房。棚に、人の頭ほどの機械が並んでいる。", "when": {"pick": "identity", "is": "android"}},
+      {"t": "凍った棺の列。古い紋章が、霜に埋もれている。", "when": {"pick": "identity", "is": "cryo"}}
+    ],
+    "choices": [
+      {"label": "景色を目に焼きつける", "next": "drifter_go"}
+    ]
+  },
+  {
+    "id": "drifter_contact_swarm_bad",
+    "text": [
+      {"t": "指先が触れた瞬間、結晶が悲鳴のような音を立てた。"},
+      {"t": "無数の声が、いっせいに頭の中へなだれこむ。"},
+      {"who": "{a:name}", "t": "「ひとり。ひとり。病んだ、ひとり」"},
+      {"t": "鼻から血が流れた。それでも、景色が見えた。"},
+      {"t": "どこかの部屋の景色が、一瞬だけまぶたの裏をよぎった。"},
+      {"t": "結晶の光は消え、群れは二度と応えなかった。"},
+      {"t": "{companion}が、黙って肩を貸してくれた。"}
+    ],
+    "choices": [
+      {"label": "立ち上がる", "next": "drifter_go"}
+    ]
+  },
+  {
+    "id": "drifter_contact_warden",
+    "text": [
+      {"t": "{site:drifter_b_contact}の奥で、古い機械が目を覚ました。"},
+      {"t": "人の背丈の倍はある。全身に、細かな傷が刻まれていた。"},
+      {"t": "{companion}が、息をのんだ。"},
+      {"who": "{a:name}", "t": "「ここは主の眠る場所。名を述べよ」"},
+      {"who": "{a:name}", "t": "「偽りを述べた者は、排除する」"}
+    ],
+    "choices": [
+      {"label": "わからない、と正直に言う", "effects": [{"discover": "warden"}, {"meet": "drifter_alien"}, {"flag": "drifter_alien_ally"}, {"log": "{a:name}に正直に答えた"}], "next": "drifter_contact_warden_ok"},
+      {"label": "{name}と名乗る", "effects": [{"discover": "warden"}, {"meet": "drifter_alien"}, {"flag": "drifter_alien_ally"}, {"log": "{a:name}に{name}と名乗った"}], "next": "drifter_contact_warden_name"},
+      {"label": "主の子孫だと偽る", "effects": [{"discover": "warden"}, {"meet": "drifter_alien"}, {"flag": "drifter_taboo_broken"}, {"stat": "hp", "add": -20}, {"log": "{a:name}に偽りを述べた"}], "next": "drifter_contact_warden_bad"}
+    ]
+  },
+  {
+    "id": "drifter_contact_warden_ok",
+    "text": [
+      {"who": "{a:name}", "t": "「記録する。名を知らぬ者」"},
+      {"who": "{a:name}", "t": "「名を知らぬと言える者は、偽らぬ者だ」"}
+    ],
+    "choices": [
+      {"label": "機械を見上げる", "next": "drifter_contact_warden_record"}
+    ]
+  },
+  {
+    "id": "drifter_contact_warden_name",
+    "text": [
+      {"who": "{a:name}", "t": "「照合する。……その名は、主の記録にない」"},
+      {"who": "{a:name}", "t": "「だが、お前はその名を選んだ。選んだ名は、偽りではない」"}
+    ],
+    "choices": [
+      {"label": "機械を見上げる", "next": "drifter_contact_warden_record"}
+    ]
+  },
+  {
+    "id": "drifter_contact_warden_record",
+    "text": [
+      {"t": "機械の目が、全身をなぞるように光った。"},
+      {"who": "{a:name}", "t": "「照合。六十年前の訪問者と、骨格が一致する」", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "{a:name}", "t": "「だが、別の個体だ。お前は、その者ではない」", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "{a:name}", "t": "「生命反応なし。お前は、機械だ」", "when": {"pick": "identity", "is": "android"}},
+      {"who": "{a:name}", "t": "「だが、お前は自分を偽っていない。記録する」", "when": {"pick": "identity", "is": "android"}},
+      {"who": "{a:name}", "t": "「照合。百二十年前、ここを訪れた者と一致する」", "when": {"pick": "identity", "is": "cryo"}},
+      {"who": "{a:name}", "t": "「おかえり、{name}。お前は約束どおり戻った」", "when": {"pick": "identity", "is": "cryo"}},
+      {"who": "{a:name}", "t": "「お前の生まれた場所の記録を、渡す」"},
+      {"t": "機械の胸から、古い座標の光が投げかけられた。"}
+    ],
+    "choices": [
+      {"label": "座標を受け取る", "next": "drifter_go"}
+    ]
+  },
+  {
+    "id": "drifter_contact_warden_bad",
+    "text": [
+      {"t": "言い終わる前に、機械の腕が振り下ろされた。"},
+      {"t": "床を転がり、壁に叩きつけられた。"},
+      {"who": "{a:name}", "t": "「偽り。排除する」"},
+      {"t": "{companion}に引きずられ、瓦礫の陰へ逃げこんだ。"},
+      {"t": "入口に、機械が落とした光の板が転がっていた。座標だ。"}
+    ],
+    "choices": [
+      {"label": "座標を拾って逃げる", "next": "drifter_go"}
+    ]
+  },
+  {
+    "id": "drifter_contact_nomad",
+    "text": [
+      {"t": "{site:drifter_b_contact}の空に、半透明の影が漂っていた。"},
+      {"t": "音のない歌が、肌をなでるように響いてくる。"},
+      {"t": "影は、こちらへ降りてこようとして、ためらった。"},
+      {"t": "{companion}が、こちらの荷物を見つめた。"},
+      {"who": "{companion}", "t": "「{a:name}は、物を持ってる人を嫌うんです」", "when": {"not": {"pick": "persona", "is": "cynic"}}},
+      {"who": "{companion}", "t": "「持ち物を手放せってことか。……らしいな」", "when": {"pick": "persona", "is": "cynic"}}
+    ],
+    "choices": [
+      {"label": "航海日誌を風に放す", "when": {"item": "drifter_log"}, "effects": [{"take": "drifter_log"}, {"discover": "nomad"}, {"meet": "drifter_alien"}, {"flag": "drifter_alien_ally"}, {"log": "航海日誌を手放した"}], "next": "drifter_contact_nomad_ok"},
+      {"label": "薬の箱を風に放す", "when": {"item": "drifter_meds"}, "effects": [{"take": "drifter_meds"}, {"discover": "nomad"}, {"meet": "drifter_alien"}, {"flag": "drifter_alien_ally"}, {"log": "薬の箱を手放した"}], "next": "drifter_contact_nomad_ok"},
+      {"label": "持ち金を風に放す（お金30）", "require": {"stat": "money", "gte": 30}, "effects": [{"stat": "money", "add": -30}, {"discover": "nomad"}, {"meet": "drifter_alien"}, {"flag": "drifter_alien_ally"}, {"log": "持ち金を手放した"}], "next": "drifter_contact_nomad_ok"},
+      {"label": "何も手放さない", "effects": [{"discover": "nomad"}, {"meet": "drifter_alien"}, {"flag": "drifter_taboo_broken"}, {"log": "何も手放さなかった"}], "next": "drifter_contact_nomad_bad"}
+    ]
+  },
+  {
+    "id": "drifter_contact_nomad_ok",
+    "text": [
+      {"t": "手を離すと、風がそれをさらっていった。"},
+      {"t": "影が降りてきて体を包んだ。中には、澄んだ空気が満ちていた。"},
+      {"who": "{a:name}", "t": "「あなたは、だれかの形を借りている。でも、歌はあなたのもの」", "when": {"pick": "identity", "is": "clone"}},
+      {"who": "{a:name}", "t": "「あなたは、だれかの思い出を運んでいる。重いでしょう」", "when": {"pick": "identity", "is": "android"}},
+      {"who": "{a:name}", "t": "「あなたは、時間を抱えすぎている。百年分も」", "when": {"pick": "identity", "is": "cryo"}},
+      {"who": "{a:name}", "t": "「あなたが生まれた場所を、歌ってあげる」"},
+      {"t": "白い部屋。液体の満ちた槽が、いくつも並んでいる。", "when": {"pick": "identity", "is": "clone"}},
+      {"t": "暗い工房。棚に、人の頭ほどの機械が並んでいる。", "when": {"pick": "identity", "is": "android"}},
+      {"t": "凍った棺の列。古い紋章が、霜に埋もれている。", "when": {"pick": "identity", "is": "cryo"}}
+    ],
+    "choices": [
+      {"label": "歌を覚えておく（HP+15）", "effects": [{"stat": "hp", "add": 15}], "next": "drifter_go"}
+    ]
+  },
+  {
+    "id": "drifter_contact_nomad_bad",
+    "text": [
+      {"t": "影は、しばらくこちらを見下ろしていた。"},
+      {"t": "やがて、歌が遠ざかっていく。"},
+      {"t": "最後に、かすかな旋律だけが残った。"},
+      {"t": "{companion}がその旋律を記録し、星図に重ねた。"},
+      {"t": "旋律の高低が、ひとつの座標を指していた。"}
+    ],
+    "choices": [
+      {"label": "座標を書き写す", "next": "drifter_go"}
+    ]
+  },
+  {
+    "id": "drifter_song",
+    "text": [
+      {"t": "信号から、音にならない歌が流れてくる。"},
+      {"t": "結晶のかけらが、小さな群れになって漂っている。", "when": {"pick": "alien", "is": "swarm"}},
+      {"t": "古い観測機が、同じ言葉をくり返している。", "when": {"pick": "alien", "is": "warden"}},
+      {"t": "{a:name}の子どもが、ひとりで歌っていた。", "when": {"pick": "alien", "is": "nomad"}},
+      {"t": "聞いているうちに、まぶたの裏に景色が浮かんだ。"},
+      {"t": "小さな手を握る、大きな手。知らない男の笑い声。", "when": {"pick": "identity", "is": "clone"}},
+      {"t": "幼い女の子が、肩車をせがんでいる。", "when": {"pick": "identity", "is": "android"}},
+      {"t": "古い制服の自分が、誰かと誓いを交わしている。", "when": {"pick": "identity", "is": "cryo"}}
+    ],
+    "choices": [
+      {"label": "しばらく聞き入る（HP+15）", "effects": [{"stat": "hp", "add": 15}, {"flag": "drifter_heard_song"}]},
+      {"label": "信号を離れる"}
+    ]
+  }
+]

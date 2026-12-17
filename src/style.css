@@ -1,0 +1,648 @@
+/* 初代ドラクエ風：黒い背景に白い枠の窓 */
+:root {
+  --bg: #000;
+  --fg: #f4f4f4;
+  --dim: #8a8a8a;
+  --accent: #ffd84a;
+  --warn: #ff6b5e;
+  --border: #f4f4f4;
+  --cell: min(26px, calc((100vw - 56px) / 24));
+  --font: 'DotGothic16', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', monospace;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+#app {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 12px;
+  min-height: 100vh;
+}
+
+.window {
+  border: 3px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 10px 14px;
+  margin-bottom: 10px;
+}
+
+h1,
+h2 {
+  font-weight: normal;
+  margin: 0 0 8px;
+}
+
+h2 {
+  font-size: 1.05rem;
+}
+
+p {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+}
+
+.btn {
+  font-family: var(--font);
+  font-size: 1rem;
+  color: var(--fg);
+  background: transparent;
+  border: 2px solid var(--fg);
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.btn:hover:not([disabled]),
+.btn:focus-visible {
+  background: var(--fg);
+  color: var(--bg);
+  outline: none;
+}
+
+.btn[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.btn.choice {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  padding: 6px 8px 6px 28px;
+  position: relative;
+}
+
+.btn.choice:focus-visible::before,
+.btn.choice:hover:not([disabled])::before {
+  content: '▶';
+  position: absolute;
+  left: 6px;
+}
+
+.btn.small {
+  padding: 4px 10px;
+  font-size: 0.95rem;
+}
+
+.btn.tiny {
+  padding: 0 8px;
+  font-size: 0.9rem;
+}
+
+.btn.danger {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.hint {
+  color: var(--dim);
+  font-size: 0.9rem;
+}
+
+.notice {
+  color: var(--accent);
+}
+
+/* タイトル */
+.title-screen {
+  text-align: center;
+  padding-top: 8vh;
+}
+
+.game-title {
+  font-size: 2rem;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  color: var(--dim);
+}
+
+.tagline {
+  margin: 24px 0;
+}
+
+.title-screen .menu {
+  max-width: 340px;
+  margin: 0 auto 16px;
+  text-align: left;
+}
+
+.records-line {
+  color: var(--dim);
+  font-size: 0.9rem;
+}
+
+.stars {
+  height: 40px;
+  background-image: radial-gradient(1px 1px at 10% 30%, #fff, transparent), radial-gradient(1px 1px at 40% 70%, #fff, transparent),
+    radial-gradient(1px 1px at 70% 20%, #fff, transparent), radial-gradient(1px 1px at 90% 60%, #fff, transparent);
+}
+
+/* 名前入力 */
+.name-screen {
+  padding-top: 12vh;
+}
+
+.name-row {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.name-input {
+  flex: 1;
+  font-family: var(--font);
+  font-size: 1.2rem;
+  color: var(--fg);
+  background: #111;
+  border: 2px solid var(--fg);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.name-input:focus {
+  outline: 2px solid var(--accent);
+}
+
+/* ゲーム画面 */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.status-name {
+  color: var(--accent);
+}
+
+.stats {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.stat-label {
+  color: var(--dim);
+  margin-right: 4px;
+}
+
+.stat.warn .stat-value {
+  color: var(--warn);
+}
+
+.status-top {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.status-place {
+  color: var(--dim);
+}
+
+.status-goal {
+  width: 100%;
+  color: var(--accent);
+  font-size: 0.92rem;
+}
+
+.stage {
+  position: relative;
+  --stage-h: max(calc(var(--cell) * 15 + 40px), 380px);
+}
+
+.map {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px;
+  min-height: var(--stage-h);
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.message p {
+  margin: 0;
+  min-height: 1.6em;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(2, 40px);
+  gap: 4px;
+}
+
+.pad {
+  padding: 0;
+  font-size: 0.8rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pad.up {
+  grid-column: 2;
+  grid-row: 1;
+}
+.pad.left {
+  grid-column: 1;
+  grid-row: 2;
+}
+.pad.down {
+  grid-column: 2;
+  grid-row: 2;
+}
+.pad.right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 地図の上に重なる窓：地図の枠の中に収め、長い文章は窓の中でスクロールする */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.overlay .dialog {
+  margin: 0;
+  max-height: 100%;
+  overflow: auto;
+  box-shadow: 0 0 0 4px var(--bg);
+}
+
+.overlay.ending .dialog,
+.overlay.shop .dialog,
+.overlay.inventory .dialog {
+  height: 100%;
+}
+
+/* 物語の文章：めくったページを残し、最後のページを1文字ずつ出す */
+.overlay.scene .dialog,
+.overlay.ending .dialog {
+  display: flex;
+  flex-direction: column;
+}
+
+.overlay.scene .dialog {
+  max-height: 100%;
+}
+
+.pages {
+  position: relative;
+  cursor: pointer;
+  overflow-y: auto;
+  min-height: 7.5em;
+  max-height: 15em;
+  flex: 1 1 auto;
+  padding-bottom: 1.2em;
+  line-height: 1.75;
+}
+
+.overlay.ending .pages {
+  max-height: none;
+}
+
+.page {
+  margin: 0 0 6px;
+  color: var(--dim);
+}
+
+.page.current {
+  color: var(--fg);
+}
+
+.who {
+  color: var(--accent);
+}
+
+.page:not(.current) .who {
+  color: #8a7a3a;
+}
+
+.next-mark {
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  color: var(--accent);
+  animation: blink 0.9s steps(1) infinite;
+}
+
+.read-hint {
+  margin: 4px 0 0;
+  text-align: right;
+}
+
+.btn.choice.locked {
+  text-decoration: line-through;
+}
+
+.role {
+  color: var(--dim);
+  font-size: 0.9rem;
+}
+
+.summary-scroll {
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.summary-section {
+  margin: 10px 0;
+}
+
+.summary-section h3 {
+  font-weight: normal;
+  font-size: 1rem;
+  color: var(--accent);
+  margin: 0 0 4px;
+}
+
+.log-list {
+  margin: 0;
+  padding-left: 1.6em;
+}
+
+.log-list li {
+  padding: 2px 0;
+}
+
+.summary dd.unknown {
+  color: #555;
+}
+
+/* 宇宙：ドット絵をキャンバスに描く */
+.space {
+  padding: 0;
+  overflow: hidden;
+  height: var(--stage-h);
+}
+
+.space-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  background: #05060c;
+}
+
+.choices {
+  margin-top: 6px;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+}
+
+.list li {
+  border-bottom: 1px dashed #444;
+  padding: 6px 0;
+}
+
+.list-main {
+  display: flex;
+  justify-content: space-between;
+}
+
+.list-desc {
+  color: var(--dim);
+  font-size: 0.9rem;
+}
+
+.price {
+  color: var(--accent);
+}
+
+.ending-title {
+  text-align: center;
+  color: var(--accent);
+  font-size: 1.3rem;
+  margin: 8px 0 12px;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  border-top: 1px solid #444;
+  padding-top: 8px;
+}
+
+.summary dt {
+  color: var(--dim);
+}
+
+.summary dd {
+  margin: 0;
+}
+
+/* ミニゲーム */
+/* 記録 */
+.record-section {
+  margin: 14px 0;
+}
+
+.record-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.record-list li {
+  padding: 3px 0;
+}
+
+.record-list.columns {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 16px;
+}
+
+.record-list .unknown {
+  color: #555;
+}
+
+.confirm {
+  margin-top: 12px;
+  border-top: 1px solid #444;
+  padding-top: 8px;
+}
+
+.fatal {
+  color: var(--warn);
+  white-space: pre-wrap;
+  font-family: var(--font);
+}
+
+@media (max-width: 520px) {
+  html,
+  body {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .next-mark {
+    animation: none;
+  }
+}
+
+/* ドット絵の地上の地図 */
+.ground-canvas {
+  display: block;
+  image-rendering: pixelated;
+  max-width: 100%;
+}
+
+/* 場面の上の絵（船内など） */
+.scene-art {
+  display: block;
+  margin: 0 auto 10px;
+  image-rendering: pixelated;
+  flex: 0 0 auto;
+}
+
+/* 結末の前の回想（走馬灯）：1枚ずつ、ゆっくり現れる */
+.recall-heading {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 1rem;
+  color: var(--dim);
+  letter-spacing: 0.2em;
+}
+
+.recall-stage {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.recall-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 34em;
+  text-align: center;
+  animation: recall-in 1.4s ease-out both;
+}
+
+.recall-art,
+.recall-portrait {
+  display: block;
+  image-rendering: pixelated;
+  border: 2px solid #333;
+  animation: recall-art-in 2s ease-out both;
+}
+
+.recall-quote {
+  margin: 4px 0 0;
+  color: var(--dim);
+  line-height: 1.7;
+}
+
+.recall-choice {
+  margin: 0;
+  color: var(--accent);
+}
+
+.recall-text {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+.recall-name {
+  margin: 4px 0 0;
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+.recall-tag {
+  margin: 0;
+  color: #9a8ac8;
+  font-size: 0.85rem;
+}
+
+@keyframes recall-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes recall-art-in {
+  from {
+    opacity: 0;
+    filter: brightness(2.2) saturate(0);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recall-card,
+  .recall-art,
+  .recall-portrait {
+    animation: none;
+  }
+}

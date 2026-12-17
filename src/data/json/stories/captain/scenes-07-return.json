@@ -1,0 +1,206 @@
+[
+  {
+    "id": "captain_blockade",
+    "text": [
+      {"t": "帰り道の宙域に、{v:law}が三隻、横一列に並んでいた。"},
+      {"t": "信号灯が点滅する。停船せよ。"},
+      {"who": "検問官", "t": "「救助船{ship}、停船せよ。臨検を行う」"},
+      {"who": "検問官", "t": "「疫病の星から来た者は、全員こちらで隔離する」", "when": {"pick": "disaster", "is": "colony"}},
+      {"who": "検問官", "t": "「客船の生存者は、事故の証人として預かる」", "when": {"pick": "disaster", "is": "liner"}},
+      {"who": "検問官", "t": "「鉱夫は、公社との契約違反で拘束する」", "when": {"pick": "disaster", "is": "mine"}},
+      {"who": "検問官", "t": "「監督官ヴァイスから、貴船の手配が回っている」", "when": {"flag": "captain_hunted"}},
+      {"who": "検問官", "t": "「そこにいるのは{companion}か。ヴァイス殿の部下の」", "when": {"all": [{"pick": "persona", "is": "secret"}, {"flag": "captain_secret_told", "is": false}]}},
+      {"who": "{companion}", "t": "「……昔の話です。今は、この船の副長です」", "when": {"all": [{"pick": "persona", "is": "secret"}, {"flag": "captain_secret_told", "is": false}]}},
+      {"t": "{ship}の船室で、{counter:captain_saved}人が息を殺している。", "when": {"counter": "captain_saved", "gte": 1}},
+      {"who": "船医マルタ", "t": "「渡したら、あの人たちがどうなるか。わかるだろ」"}
+    ],
+    "choices": [
+      {"label": "「話は通っているはずだ」", "when": {"flag": "captain_safe_pass"}, "next": "captain_blockade_pass"},
+      {"label": "通行料を払う（お金40）", "when": {"flag": "captain_hunted", "is": false}, "require": {"stat": "money", "gte": 40}, "effects": [{"stat": "money", "add": -40}, {"log": "封鎖に通行料を払った", "quote": "送金の確認音が、やけに大きく響いた。"}], "next": "captain_blockade_paid"},
+      {"label": "賄賂を払う（お金70）", "when": {"flag": "captain_hunted"}, "require": {"stat": "money", "gte": 70}, "effects": [{"stat": "money", "add": -70}, {"log": "手配を賄賂でもみ消した", "quote": "送金の確認音が、やけに大きく響いた。"}], "next": "captain_blockade_paid"},
+      {"label": "封鎖を突っ切る（燃料-15）", "require": {"all": [{"stat": "fuel", "gte": 30}, {"stat": "hp", "gte": 30}]}, "effects": [{"stat": "fuel", "add": -15}, {"log": "封鎖を突っ切った", "quote": "信号灯が点滅する。停船せよ。"}, {"if": {"any": [{"counter": "captain_trust", "gte": 3}, {"item": "hull_plate"}]}, "then": [{"chance": 0.75, "then": [{"goto": "captain_blockade_run"}], "else": [{"stat": "hp", "add": -25}, {"counter": "captain_saved", "add": -1, "min": 0}, {"goto": "captain_blockade_hit"}]}], "else": [{"chance": 0.45, "then": [{"goto": "captain_blockade_run"}], "else": [{"stat": "hp", "add": -25}, {"counter": "captain_saved", "add": -1, "min": 0}, {"goto": "captain_blockade_hit"}]}]}, {"counter": "captain_trust", "add": 1}]},
+      {"label": "証拠を全宙域に流すと脅す", "when": {"flag": "captain_evidence"}, "effects": [{"log": "証拠を盾に封鎖を開けさせた", "quote": "送信ボタンに指をかけたまま、検問官を見る。"}], "next": "captain_blockade_threat"},
+      {"label": "{a:name}の導きに従う", "when": {"flag": "captain_bond"}, "effects": [{"log": "{a:name}の導きで封鎖を抜けた", "quote": "その隙に、{ship}は封鎖の外へ滑り出た。"}], "next": "captain_blockade_alien"},
+      {"label": "臨検を受け入れる", "effects": [{"log": "臨検を受け入れた"}], "next": "captain_blockade_inspect"},
+      {"label": "生存者を引き渡す", "when": {"counter": "captain_saved", "gte": 1}, "next": "captain_blockade_confirm"}
+    ]
+  },
+  {
+    "id": "captain_blockade_confirm",
+    "text": [
+      {"who": "船医マルタ", "t": "「船長。本気かい」"},
+      {"who": "機関士トビ", "t": "「待ってください！ あの人たち、やっと助かったのに」"},
+      {"t": "船室の扉の向こうで、話し声がぴたりとやんだ。"}
+    ],
+    "choices": [
+      {"label": "生存者を引き渡す", "effects": [{"flag": "captain_surrendered"}, {"counter": "captain_trust", "add": -2}, {"log": "生存者を{v:law}に引き渡した"}, {"if": {"all": [{"met": "captain_iona"}, {"not": {"left": "captain_iona"}}]}, "then": [{"flag": "captain_iona_given"}, {"leave": "captain_iona"}]}, {"if": {"met": "captain_mina"}, "then": [{"leave": "captain_mina"}]}], "next": "captain_blockade_give"},
+      {"label": "考え直す", "next": "captain_blockade"}
+    ]
+  },
+  {
+    "id": "captain_blockade_pass",
+    "text": [
+      {"who": "検問官", "t": "「……監督官から話は聞いている。通れ」"},
+      {"t": "検問艦が、ゆっくりと道を開けた。"},
+      {"t": "{companion}は、最後まで窓の外を見なかった。"}
+    ],
+    "choices": [
+      {"label": "進む", "effects": [{"chapter": "c6"}]}
+    ]
+  },
+  {
+    "id": "captain_blockade_paid",
+    "text": [
+      {"t": "送金の確認音が、やけに大きく響いた。"},
+      {"who": "検問官", "t": "「……記録の不備だったようだ。行け」"},
+      {"who": "機関士トビ", "t": "「お金で開く扉って、あるんですね」"},
+      {"who": "船医マルタ", "t": "「開かないよりは、ましさ」"}
+    ],
+    "choices": [
+      {"label": "進む", "effects": [{"chapter": "c6"}]}
+    ]
+  },
+  {
+    "id": "captain_blockade_run",
+    "text": [
+      {"who": "機関士トビ", "t": "「しっかりつかまって！ 全開でいきます！」"},
+      {"t": "検問艦のあいだを、すれすれで抜ける。"},
+      {"t": "警告射撃が船体をかすめ、外板が一枚はがれていった。"},
+      {"who": "船医マルタ", "t": "「生きてるかい、みんな！」"},
+      {"t": "船室から、生存者たちの歓声が上がった。"}
+    ],
+    "choices": [
+      {"label": "進む", "effects": [{"chapter": "c6"}]}
+    ]
+  },
+  {
+    "id": "captain_blockade_hit",
+    "text": [
+      {"who": "機関士トビ", "t": "「しっかりつかまって！ 全開でいきます！」"},
+      {"t": "検問艦の主砲が、船尾をかすめた。"},
+      {"t": "機関室で何かが弾け、{name}は壁に叩きつけられた。"},
+      {"who": "機関士トビ", "t": "「抜けました！ 抜けましたけど……船室に、けが人が！」"},
+      {"who": "船医マルタ", "t": "「ひとり、重い。……手を尽くすよ」"},
+      {"t": "やがて、マルタは黙って黒い札をひとつ取り出した。", "when": {"counter": "captain_saved", "gte": 1}}
+    ],
+    "choices": [
+      {"label": "進む", "effects": [{"chapter": "c6"}]}
+    ]
+  },
+  {
+    "id": "captain_blockade_threat",
+    "text": [
+      {"t": "記録を、全宙域の周波数に載せる準備をした。"},
+      {"t": "送信ボタンに指をかけたまま、検問官を見る。"},
+      {"who": "検問官", "t": "「……待て。上に確認する」"},
+      {"t": "十分後、封鎖線にひとつ穴が開いた。"},
+      {"who": "{companion}", "t": "「押せばよかったのに、とは言いませんよ」"}
+    ],
+    "choices": [
+      {"label": "進む", "effects": [{"chapter": "c6"}]}
+    ]
+  },
+  {
+    "id": "captain_blockade_alien",
+    "text": [
+      {"t": "計器の上で結晶のかけらが光り、抜け道を示した。", "when": {"pick": "alien", "is": "swarm"}},
+      {"t": "古い機械の信号が、検問艦の目を一瞬だけふさいだ。", "when": {"pick": "alien", "is": "warden"}},
+      {"t": "渡りの群れが封鎖線を横切り、検問艦の目をくらませた。", "when": {"pick": "alien", "is": "nomad"}},
+      {"t": "その隙に、{ship}は封鎖の外へ滑り出た。"},
+      {"who": "機関士トビ", "t": "「……助けてもらっちゃいましたね」"}
+    ],
+    "choices": [
+      {"label": "進む", "effects": [{"chapter": "c6"}]}
+    ]
+  },
+  {
+    "id": "captain_blockade_inspect",
+    "text": [
+      {"t": "武装した兵が、どかどかと乗りこんできた。"},
+      {"t": "生存者がひとりずつ照合され、何人かが連れ出された。", "when": {"counter": "captain_saved", "gte": 1}},
+      {"t": "胸ポケットの記録も、取り上げられた。", "when": {"all": [{"flag": "captain_evidence"}, {"counter": "captain_trust", "lte": 2}]}},
+      {"t": "記録だけは、トビが機関室の奥に隠し通した。", "when": {"all": [{"flag": "captain_evidence"}, {"counter": "captain_trust", "gte": 3}]}},
+      {"t": "マルタが兵に食ってかかり、銃口を向けられた。"},
+      {"t": "かばって前に出た{name}の肩を、銃床が打ちすえた。"},
+      {"who": "検問官", "t": "「……行け。二度と来るな」"}
+    ],
+    "choices": [
+      {"label": "進む", "effects": [{"stat": "hp", "add": -15}, {"counter": "captain_saved", "add": -2, "min": 0}, {"if": {"counter": "captain_trust", "lte": 2}, "then": [{"flag": "captain_evidence", "value": false}]}, {"chapter": "c6"}]}
+    ]
+  },
+  {
+    "id": "captain_blockade_give",
+    "text": [
+      {"t": "生存者たちが、検問艦へ移されていく。"},
+      {"t": "誰かが、一度だけこちらを振り返った。"},
+      {"t": "ミーナが、閉まる扉の窓に手を押しあてていた。", "when": {"met": "captain_mina"}},
+      {"t": "トビが、壁を一度だけ殴った。"},
+      {"who": "{companion}", "t": "「……これで、よかったんですか」"}
+    ],
+    "choices": [
+      {"label": "進む", "effects": [{"chapter": "c6"}]}
+    ]
+  },
+  {
+    "id": "captain_home",
+    "text": [
+      {"t": "{here}の桟橋に、{ship}がゆっくりと接舷した。"},
+      {"t": "船室は、からっぽだ。", "when": {"flag": "captain_surrendered"}},
+      {"t": "{counter:captain_saved}人の生存者が、次々と桟橋へ降りていく。", "when": {"all": [{"flag": "captain_surrendered", "is": false}, {"counter": "captain_saved", "gte": 8}]}},
+      {"t": "降りていく{counter:captain_saved}人の列は、すぐに途切れた。", "when": {"all": [{"flag": "captain_surrendered", "is": false}, {"counter": "captain_saved", "gte": 1, "lte": 7}]}},
+      {"t": "船室から降りてくる者は、ひとりもいなかった。", "when": {"all": [{"flag": "captain_surrendered", "is": false}, {"counter": "captain_saved", "lte": 0}]}},
+      {"t": "遅れて着いた救援艇から、イオナが降りてきた。", "when": {"all": [{"flag": "captain_surrendered", "is": false}, {"flag": "captain_vise_turned"}, {"flag": "captain_iona_safe", "is": false}, {"not": {"pick": "disaster", "is": "colony"}}]}},
+      {"t": "待合の若い男が、列の中に家族を見つけて駆けだした。", "when": {"all": [{"flag": "captain_promise"}, {"flag": "captain_surrendered", "is": false}, {"counter": "captain_saved", "gte": 6}]}},
+      {"t": "待合の若い男は、列の最後まで目で追い、うつむいた。", "when": {"all": [{"flag": "captain_promise"}, {"any": [{"flag": "captain_surrendered"}, {"counter": "captain_saved", "lte": 5}]}]}},
+      {"who": "司令ハルヴァ", "t": "「よく戻った。……乗組員は、全員いるね」"},
+      {"t": "桟橋の奥に、黒い制服の男が立っていた。"},
+      {"who": "監督官ヴァイス", "t": "「……約束は守った。あとは君しだいだ」", "when": {"flag": "captain_vise_turned"}},
+      {"who": "監督官ヴァイス", "t": "「ご苦労だったね、船長。話をしよう」", "when": {"flag": "captain_vise_turned", "is": false}}
+    ],
+    "choices": [
+      {"label": "話を聞く", "next": "captain_home2"}
+    ]
+  },
+  {
+    "id": "captain_home2",
+    "text": [
+      {"who": "監督官ヴァイス", "t": "「命令に従ってくれて助かった。表彰ものだ」", "when": {"flag": "captain_surrendered"}},
+      {"who": "監督官ヴァイス", "t": "「約束どおり、君は何も見なかった。そうだね」", "when": {"all": [{"flag": "captain_sold"}, {"flag": "captain_surrendered", "is": false}]}},
+      {"who": "監督官ヴァイス", "t": "「口をつぐむなら、救助手当を十倍にしよう」", "when": {"all": [{"flag": "captain_sold", "is": false}, {"flag": "captain_surrendered", "is": false}]}},
+      {"t": "証拠の記録が、胸ポケットで重い。", "when": {"flag": "captain_evidence"}},
+      {"t": "傍受した通信だけでは、証拠には弱い。", "when": {"all": [{"flag": "captain_intercept"}, {"flag": "captain_evidence", "is": false}]}},
+      {"t": "胸の奥で、{a:name}の気配がかすかに揺れた。", "when": {"flag": "captain_bond"}},
+      {"t": "乗組員たちが、あなたの答えを待っている。"}
+    ],
+    "choices": [
+      {"label": "何も答えない", "when": {"flag": "captain_surrendered"}, "effects": [{"ending": "captain_end_seized"}]},
+      {"label": "真相を公表する", "when": {"all": [{"flag": "captain_surrendered", "is": false}, {"flag": "captain_evidence"}]}, "effects": [{"flag": "captain_published"}, {"log": "すべての真相を公表した"}, {"if": {"all": [{"counter": "captain_saved", "gte": 7}, {"counter": "captain_trust", "gte": 3}]}, "then": [{"ending": "captain_end_beacon"}], "else": [{"ending": "captain_end_witness"}]}]},
+      {"label": "{a:name}のことを語る", "when": {"all": [{"flag": "captain_surrendered", "is": false}, {"flag": "captain_bond"}]}, "effects": [{"log": "{a:name}の代弁者になった"}, {"ending": "captain_end_bridge"}]},
+      {"label": "口をつぐみ、報酬を受け取る", "when": {"flag": "captain_surrendered", "is": false}, "next": "captain_home_doubt"}
+    ]
+  },
+  {
+    "id": "captain_home_doubt",
+    "text": [
+      {"who": "船医マルタ", "t": "「船長。見てきたもの、全部なかったことにするのかい」", "when": {"any": [{"flag": "captain_evidence"}, {"flag": "captain_bond"}]}},
+      {"t": "トビが、唇をかんでうつむいた。", "when": {"any": [{"flag": "captain_evidence"}, {"flag": "captain_bond"}]}},
+      {"t": "語れるだけの証拠は、何ひとつ持っていない。", "when": {"not": {"any": [{"flag": "captain_evidence"}, {"flag": "captain_bond"}]}}},
+      {"t": "{companion}が、じっとあなたの横顔を見ている。"}
+    ],
+    "choices": [
+      {"label": "それでも口をつぐむ", "effects": [{"log": "口をつぐみ、報酬を受け取った"}], "next": "captain_home_deal"},
+      {"label": "考え直す", "when": {"any": [{"flag": "captain_evidence"}, {"flag": "captain_bond"}]}, "next": "captain_home2"}
+    ]
+  },
+  {
+    "id": "captain_home_deal",
+    "text": [
+      {"t": "ヴァイスが、満足そうにうなずいた。"},
+      {"who": "監督官ヴァイス", "t": "「賢明だ。君は、いい船長だよ」"},
+      {"t": "背後で、誰かが小さく息をのむ音がした。"}
+    ],
+    "choices": [
+      {"label": "桟橋を歩きだす", "effects": [{"if": {"counter": "captain_trust", "lte": 1}, "then": [{"ending": "captain_end_alone"}], "else": [{"if": {"counter": "captain_saved", "lte": 3}, "then": [{"ending": "captain_end_count"}], "else": [{"ending": "captain_end_quiet"}]}]}]}
+    ]
+  }
+]

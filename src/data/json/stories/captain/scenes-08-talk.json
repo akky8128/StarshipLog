@@ -1,0 +1,307 @@
+[
+  {
+    "id": "captain_talk_eve",
+    "text": [
+      {"t": "出航前の{ship}。{companion}が、窓の外の基地を見ている。"},
+      {"who": "{companion}", "t": "「船長。私、ちゃんと役に立てるでしょうか」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「三年も一緒なのに、毎回こわいんです」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「救助手当、また削られたそうですよ」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「それでも行くんだから、我ながら馬鹿ですね」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「……船長は、命令に背いたことがありますか」", "when": {"pick": "persona", "is": "secret"}},
+      {"who": "{companion}", "t": "「いえ。なんでもありません。忘れてください」", "when": {"pick": "persona", "is": "secret"}}
+    ],
+    "choices": [
+      {"label": "黙って肩をたたく", "effects": [{"counter": "captain_trust", "add": 1}], "next": "captain_talk_eve2"},
+      {"label": "「時間だ」とだけ言う"}
+    ]
+  },
+  {
+    "id": "captain_talk_eve2",
+    "text": [
+      {"t": "{companion}は少し驚いた顔をして、それから笑った。"},
+      {"who": "{companion}", "t": "「……はい。行きましょう」"}
+    ],
+    "choices": [
+      {"label": "操縦席に着く"}
+    ]
+  },
+  {
+    "id": "captain_talk_depart",
+    "text": [
+      {"t": "星の海へ出た{ship}は、小さく軋みながら進む。"},
+      {"t": "{companion}が、救難信号の波形を見つめている。"},
+      {"who": "{companion}", "t": "「信号、まだ届いてます。生きてるってことですよね」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「信号は、出した人が生きてる証拠じゃない」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「……わかってます。だから急ぐんです」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「船長。命令と良心が食い違ったら、どうします」", "when": {"pick": "persona", "is": "secret"}}
+    ],
+    "choices": [
+      {"label": "「おまえはどう思う」と聞く", "effects": [{"counter": "captain_trust", "add": 1}], "next": "captain_talk_depart2"},
+      {"label": "「急ごう」とだけ答える"}
+    ]
+  },
+  {
+    "id": "captain_talk_depart2",
+    "text": [
+      {"who": "{companion}", "t": "「私ですか？ ……全員、助けたいです。当たり前ですけど」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「船長が行くところへ行きます。それだけです」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「私は……昔、命令を選びました。今度は、違うほうを」", "when": {"pick": "persona", "is": "secret"}},
+      {"t": "計器の灯りが、{companion}の横顔を青く照らした。"}
+    ],
+    "choices": [
+      {"label": "うなずく"}
+    ]
+  },
+  {
+    "id": "captain_talk_doc",
+    "text": [
+      {"t": "医務室で、マルタが色つきの札を並べていた。"},
+      {"t": "話しながら、マルタは手際よく傷を消毒していく。"},
+      {"t": "赤、黄、緑、黒。"},
+      {"who": "船医マルタ", "t": "「戦場じゃね、これを怪我人の首にかけて回るんだ」"},
+      {"who": "船医マルタ", "t": "「赤はすぐ治療。黄は待てる。緑は自分で歩ける」"},
+      {"who": "船医マルタ", "t": "「黒は……もう助からない。だから後回し」"},
+      {"who": "船医マルタ", "t": "「黒い札を何枚かけたか、あたしは覚えてる。全部ね」"},
+      {"who": "船医マルタ", "t": "「船長。あんたも、そのうち数えるようになるよ」"}
+    ],
+    "choices": [
+      {"label": "「一緒に数える」と言う", "effects": [{"counter": "captain_trust", "add": 1}, {"stat": "hp", "add": 10}], "next": "captain_talk_doc_a"},
+      {"label": "「数えない」と言う", "next": "captain_talk_doc_b", "effects": [{"stat": "hp", "add": 10}]}
+    ]
+  },
+  {
+    "id": "captain_talk_doc_a",
+    "text": [
+      {"t": "マルタは、しばらく黙っていた。"},
+      {"who": "船医マルタ", "t": "「……そうかい。じゃあ、半分ずつだ」"}
+    ],
+    "choices": [
+      {"label": "医務室を出る"}
+    ]
+  },
+  {
+    "id": "captain_talk_doc_b",
+    "text": [
+      {"who": "船医マルタ", "t": "「そうかい。それも、ひとつのやり方さ」"},
+      {"t": "マルタは黒い札を、引き出しの奥にしまった。"}
+    ],
+    "choices": [
+      {"label": "医務室を出る"}
+    ]
+  },
+  {
+    "id": "captain_talk_secret",
+    "text": [
+      {"t": "夜の当直。{companion}が、操縦席にひとりで座っていた。"},
+      {"who": "{companion}", "t": "「船長。話さなきゃいけないことがあります」"},
+      {"who": "{companion}", "t": "「監督官ヴァイスは……私の、昔の上官です」"},
+      {"who": "{companion}", "t": "「昔、あの人の命令で、救える人たちを見捨てました」"},
+      {"who": "{companion}", "t": "「この船に乗ったのも、あの人の指示でした」"},
+      {"who": "{companion}", "t": "「救助隊を見張って報告しろ、と」"},
+      {"who": "{companion}", "t": "「でも、報告はもう二年以上、送っていません」"},
+      {"who": "{companion}", "t": "「……信じてもらえなくても、かまいません」"}
+    ],
+    "choices": [
+      {"label": "「信じる」と言う", "effects": [{"flag": "captain_secret_told"}, {"counter": "captain_trust", "add": 2}, {"log": "副長の過去を受け入れた"}], "next": "captain_talk_secret_a"},
+      {"label": "「なぜ黙っていた」と問う", "effects": [{"flag": "captain_secret_told"}, {"counter": "captain_trust", "add": -1}, {"log": "副長の隠しごとを問いつめた"}], "next": "captain_talk_secret_b"}
+    ]
+  },
+  {
+    "id": "captain_talk_secret_a",
+    "text": [
+      {"t": "{companion}は、うつむいたまま肩を震わせた。"},
+      {"who": "{companion}", "t": "「……三年、ずっと言えなかった。ありがとうございます」"},
+      {"who": "{companion}", "t": "「今度は、見捨てません。何があっても」"}
+    ],
+    "choices": [
+      {"label": "当直を代わる"}
+    ]
+  },
+  {
+    "id": "captain_talk_secret_b",
+    "text": [
+      {"who": "{companion}", "t": "「こわかったんです。この船を、失うのが」"},
+      {"t": "それきり、{companion}は口を閉ざした。"},
+      {"t": "計器の音だけが、夜の操縦室に響いていた。"}
+    ],
+    "choices": [
+      {"label": "操縦室を出る"}
+    ]
+  },
+  {
+    "id": "captain_talk_count",
+    "text": [
+      {"t": "船室の扉の向こうから、生存者たちの話し声がする。"},
+      {"who": "{companion}", "t": "「{counter:captain_saved}人も乗せたの、初めてですね」", "when": {"counter": "captain_saved", "gte": 8}},
+      {"who": "{companion}", "t": "「乗せられたのは{counter:captain_saved}人。……残した人の顔が浮かぶんです」", "when": {"counter": "captain_saved", "lte": 7}},
+      {"who": "{companion}", "t": "「船長は、夜、眠れてますか」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「数で人を量るなんて、ヴァイスみたいで嫌ですね」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「数で人を量るの……昔の職場を思い出します」", "when": {"pick": "persona", "is": "secret"}}
+    ],
+    "choices": [
+      {"label": "「救った顔を覚えておけ」と言う", "effects": [{"counter": "captain_trust", "add": 1}], "next": "captain_talk_count2"},
+      {"label": "「数えるのは船長の仕事だ」と言う"}
+    ]
+  },
+  {
+    "id": "captain_talk_count2",
+    "text": [
+      {"who": "{companion}", "t": "「……はい。名前も、聞いておきます」"},
+      {"t": "{companion}は船室の扉を開け、生存者たちのほうへ歩いていった。"}
+    ],
+    "choices": [
+      {"label": "見送る"}
+    ]
+  },
+  {
+    "id": "captain_talk_fear",
+    "text": [
+      {"t": "トビが、窓の外の闇をじっと見ている。"},
+      {"who": "機関士トビ", "t": "「船長。おれ、ちっちゃいころ、救助船に拾われたんです」"},
+      {"who": "機関士トビ", "t": "「難破した船で三日、母さんと二人で待ってた」"},
+      {"who": "機関士トビ", "t": "「来てくれた船長は、こわい顔で、でも手が温かくて」"},
+      {"who": "機関士トビ", "t": "「だから、この仕事を選んだんです」"},
+      {"who": "機関士トビ", "t": "「{a:name}も、待ってたのかな。誰かを」", "when": {"flag": "captain_met_alien"}}
+    ],
+    "choices": [
+      {"label": "「そうかもしれない」と答える", "effects": [{"counter": "captain_trust", "add": 1}], "next": "captain_talk_fear2"},
+      {"label": "「油断するな」と釘を刺す"}
+    ]
+  },
+  {
+    "id": "captain_talk_fear2",
+    "text": [
+      {"who": "機関士トビ", "t": "「へへ。船長の手も、温かいですよ。たぶん」"}
+    ],
+    "choices": [
+      {"label": "トビの頭をなでる"}
+    ]
+  },
+  {
+    "id": "captain_talk_tobi",
+    "text": [
+      {"t": "機関室で、トビがエンジンに話しかけていた。"},
+      {"who": "機関士トビ", "t": "「よしよし、もうちょっとだけ頑張って」"},
+      {"who": "機関士トビ", "t": "「あ、船長。この子、もう四十年選手なんです」"},
+      {"who": "機関士トビ", "t": "「部品代、基地の予算じゃ足りなくて。おれの給料から」"},
+      {"who": "機関士トビ", "t": "「あ、内緒ですよ！ 司令に怒られるんで」"}
+    ],
+    "choices": [
+      {"label": "「次の手当で返す」と約束する", "effects": [{"counter": "captain_trust", "add": 1}], "next": "captain_talk_tobi2"},
+      {"label": "「無茶をするな」と叱る"}
+    ]
+  },
+  {
+    "id": "captain_talk_tobi2",
+    "text": [
+      {"who": "機関士トビ", "t": "「ほんとですか！ じゃあ、新しい冷却ポンプを……」"},
+      {"t": "トビは、うれしそうに工具を握り直した。"}
+    ],
+    "choices": [
+      {"label": "機関室を出る"}
+    ]
+  },
+  {
+    "id": "captain_talk_mina",
+    "text": [
+      {"t": "船室の隅で、ミーナが膝を抱えていた。"},
+      {"who": "ミーナ", "t": "「船長さん。お母さん、ずっと寝てなかったの」", "when": {"not": {"left": "captain_iona"}}},
+      {"who": "ミーナ", "t": "「だから、起こさないでね」", "when": {"not": {"left": "captain_iona"}}},
+      {"who": "ミーナ", "t": "「お母さんは、みんなを助けるって残ったの」", "when": {"left": "captain_iona"}},
+      {"who": "ミーナ", "t": "「あとから、来るよね？」", "when": {"left": "captain_iona"}},
+      {"who": "ミーナ", "t": "「ねえ、星の海って、どこまで続いてるの」"}
+    ],
+    "choices": [
+      {"label": "窓の外の星を一緒に数える", "effects": [{"counter": "captain_trust", "add": 1}], "next": "captain_talk_mina2"},
+      {"label": "「もうすぐ着く」と言う"}
+    ]
+  },
+  {
+    "id": "captain_talk_mina2",
+    "text": [
+      {"t": "ひとつ、ふたつ。ミーナの指が、窓の星をなぞっていく。"},
+      {"t": "十を数える前に、小さな寝息が聞こえてきた。"},
+      {"t": "戸口で、トビとマルタがそっと笑っていた。"}
+    ],
+    "choices": [
+      {"label": "毛布をかけてやる"}
+    ]
+  },
+  {
+    "id": "captain_talk_blockade",
+    "text": [
+      {"t": "前方に、{v:law}の識別信号がいくつも灯った。"},
+      {"who": "{companion}", "t": "「封鎖です。帰り道を、塞いでる」"},
+      {"who": "{companion}", "t": "「交渉なら私が……いえ、震えてますけど」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「歓迎の花火、ってわけじゃなさそうですね」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「あの艦隊の符丁……私、知ってます」", "when": {"pick": "persona", "is": "secret"}},
+      {"who": "船医マルタ", "t": "「生存者は渡さないよ。何があってもね」"}
+    ],
+    "choices": [
+      {"label": "「全員で帰る」と言う", "effects": [{"counter": "captain_trust", "add": 1}], "next": "captain_talk_blockade2"},
+      {"label": "「最悪の場合も考えておけ」と言う"}
+    ]
+  },
+  {
+    "id": "captain_talk_blockade2",
+    "text": [
+      {"who": "機関士トビ", "t": "「了解！ エンジン、いつでも全開いけます」"},
+      {"who": "船医マルタ", "t": "「まったく。この船は馬鹿ばっかりだ」"},
+      {"t": "マルタの声は、少しだけ笑っていた。"}
+    ],
+    "choices": [
+      {"label": "前を向く"}
+    ]
+  },
+  {
+    "id": "captain_talk_home",
+    "text": [
+      {"t": "基地の灯が、窓の向こうに小さく見えてきた。"},
+      {"who": "{companion}", "t": "「船長の副長でよかった。本当に」", "when": {"counter": "captain_trust", "gte": 3}},
+      {"who": "{companion}", "t": "「この航海が終わったら……少し、考えさせてください」", "when": {"counter": "captain_trust", "lte": 1}},
+      {"who": "{companion}", "t": "「長い航海でしたね」", "when": {"counter": "captain_trust", "gte": 2, "lte": 2}},
+      {"who": "{companion}", "t": "「帰ったら、何か温かいものを食べましょう」", "when": {"pick": "persona", "is": "kind"}},
+      {"who": "{companion}", "t": "「手当、ちゃんと出ますかね。出ないだろうなあ」", "when": {"pick": "persona", "is": "cynic"}},
+      {"who": "{companion}", "t": "「帰ったら、きちんと辞令を受け直します。救助隊の」", "when": {"pick": "persona", "is": "secret"}}
+    ],
+    "choices": [
+      {"label": "「ありがとう」と言う", "effects": [{"counter": "captain_trust", "add": 1}]},
+      {"label": "黙ってうなずく"}
+    ]
+  },
+  {
+    "id": "captain_talk_doc2",
+    "text": [
+      {"t": "マルタが、眠る生存者たちの毛布を直していた。"},
+      {"who": "船医マルタ", "t": "「助けたあとのほうが長いんだよ。この人たちの人生は」"},
+      {"who": "船医マルタ", "t": "「{counter:captain_saved}人。少なくても、ゼロじゃない。そうだろ」", "when": {"counter": "captain_saved", "gte": 1, "lte": 4}},
+      {"who": "船医マルタ", "t": "「船長。あんたは、ちゃんと助けた。忘れるんじゃないよ」"}
+    ],
+    "choices": [
+      {"label": "礼を言う", "effects": [{"counter": "captain_trust", "add": 1}]}
+    ]
+  },
+  {
+    "id": "captain_talk_cold",
+    "text": [
+      {"t": "操縦室の空気が、冷えきっている。"},
+      {"who": "機関士トビ", "t": "「……船長の決め方、おれ、わかんないです」"},
+      {"who": "船医マルタ", "t": "「トビ。……いや、いい。言いたいことは言いな」"},
+      {"t": "{companion}は黙ったまま、計器だけを見ていた。"}
+    ],
+    "choices": [
+      {"label": "皆に頭を下げる", "effects": [{"counter": "captain_trust", "add": 2}, {"log": "乗組員に頭を下げた"}], "next": "captain_talk_cold2"},
+      {"label": "「決めるのは船長だ」と告げる", "effects": [{"counter": "captain_trust", "add": -1}]}
+    ]
+  },
+  {
+    "id": "captain_talk_cold2",
+    "text": [
+      {"who": "機関士トビ", "t": "「……ずるいですよ、それ」"},
+      {"who": "船医マルタ", "t": "「船長が頭を下げる船は、沈まないって言うよ」"}
+    ],
+    "choices": [
+      {"label": "顔を上げる"}
+    ]
+  }
+]
