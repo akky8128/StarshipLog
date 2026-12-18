@@ -1,0 +1,176 @@
+[
+  {
+    "id": "homecoming_hill",
+    "text": [
+      { "t": "丘への坂道を、熱い風に押されながら登った。", "when": { "seen": "homecoming_hill", "is": false } },
+      { "t": "頂きに、低く長い壁があった。積まれた瓦は、砂をかぶって鈍く光っている。", "when": { "seen": "homecoming_hill", "is": false } },
+      { "t": "それでも、青かった。灰色の世界で、そこだけが青い。", "when": { "seen": "homecoming_hill", "is": false } },
+      { "t": "丘の上に戻ってきた。青い壁は、変わらずそこにある。", "when": { "seen": "homecoming_hill" } },
+      { "t": "壁の前で、ロクが布を手に、瓦を一枚ずつ拭いている。" }
+    ],
+    "choices": [
+      { "label": "ロクに声をかける", "next": "homecoming_hill_rok" },
+      { "label": "いったん船へ戻る" }
+    ]
+  },
+  {
+    "id": "homecoming_hill_rok",
+    "text": [
+      { "t": "「お待ちしていました。この壁には、町を出た家の瓦が、一枚ずつはめてあります」", "who": "ロク" },
+      { "t": "「残った人の名前は、裏に刻んであります。わたしは毎日、それを拭きます」", "who": "ロク" },
+      { "t": "「嵐の日も。誰も来ない年も」", "who": "ロク" },
+      { "t": "ロクの布は、何度も繕った跡で、まだらになっていた。" },
+      { "t": "ロクが布を止めた先に、瓦ひとつぶんの欠けがあった。" }
+    ],
+    "choices": [{ "label": "欠けた場所に近づく", "next": "homecoming_hill_gap" }]
+  },
+  {
+    "id": "homecoming_hill_gap",
+    "text": [
+      { "t": "欠けの縁は、ほかの瓦と同じように、きれいに拭かれていた。" },
+      { "t": "「百五十年前の夜、小さな手がここの瓦を外していきました。必ず返しにくる、と言って」", "who": "ロク" },
+      { "t": "録音の中の、幼い声がよみがえった。", "when": { "met": "homecoming_aoi" } },
+      { "t": "「待っててね、と言われた機械は、待つしかありませんから」", "who": "ロク" },
+      { "t": "包みの中の青いかけらは、欠けの形とぴたりと重なりそうだった。" }
+    ],
+    "choices": [
+      {
+        "label": "かけらを壁に返す",
+        "effects": [{ "take": "homecoming_tile" }, { "flag": "homecoming_returned" }, { "log": "青いかけらを丘の壁に返した" }],
+        "next": "homecoming_hill_return"
+      },
+      {
+        "label": "返さずに、チヨのもとへ持ち帰る",
+        "effects": [{ "flag": "homecoming_kept" }, { "log": "かけらをチヨのもとへ持ち帰ると決めた" }],
+        "next": "homecoming_hill_keep"
+      },
+      { "label": "ロクの考えを尋ねる", "when": { "any": [{ "job": "diplomat" }, { "job": "courier" }] }, "next": "homecoming_hill_ask" },
+      { "label": "壁の裏に刻まれた名を読む", "when": { "job": "historian" }, "next": "homecoming_hill_names" }
+    ]
+  },
+  {
+    "id": "homecoming_hill_ask",
+    "text": [
+      { "t": "どうしてほしいか、{name}はロクに尋ねた。相手の望みを聞くのが、外交官の流儀だ。", "when": { "job": "diplomat" } },
+      { "t": "届け先は、壁か、チヨか。{name}は、荷の受け取り手に尋ねるように聞いた。", "when": { "job": "courier" } },
+      { "t": "「わたしは、待つように言われただけです」", "who": "ロク" },
+      { "t": "「欠けが埋まっても、埋まらなくても、わたしは拭きます。決めるのは、帰ってきた人です」", "who": "ロク" },
+      { "t": "熱い風が、壁の上を吹き抜けていく。青いかけらは、まだ{name}の手の中にある。" }
+    ],
+    "choices": [
+      {
+        "label": "かけらを壁に返す",
+        "effects": [{ "take": "homecoming_tile" }, { "flag": "homecoming_returned" }, { "log": "青いかけらを丘の壁に返した" }],
+        "next": "homecoming_hill_return"
+      },
+      {
+        "label": "返さずに、チヨのもとへ持ち帰る",
+        "effects": [{ "flag": "homecoming_kept" }, { "log": "かけらをチヨのもとへ持ち帰ると決めた" }],
+        "next": "homecoming_hill_keep"
+      }
+    ]
+  },
+  {
+    "id": "homecoming_hill_names",
+    "enter": [{ "note": "homecoming_note_names" }],
+    "text": [
+      { "t": "壁の裏にまわると、小さな文字がびっしりと刻まれていた。地球に残った人々の名だ。" },
+      { "t": "欠けのちょうど裏にも、名がひとつ。アオイと同じ姓だった。" },
+      { "t": "少女は、残していく誰かのかけらを、連れていきたかったのかもしれない。" },
+      { "t": "壁の前に戻ると、熱い風が瓦の上を吹き抜けていった。かけらは、まだ{name}の手の中にある。" }
+    ],
+    "choices": [
+      {
+        "label": "かけらを壁に返す",
+        "effects": [{ "take": "homecoming_tile" }, { "flag": "homecoming_returned" }, { "log": "青いかけらを丘の壁に返した" }],
+        "next": "homecoming_hill_return"
+      },
+      {
+        "label": "返さずに、チヨのもとへ持ち帰る",
+        "effects": [{ "flag": "homecoming_kept" }, { "log": "かけらをチヨのもとへ持ち帰ると決めた" }],
+        "next": "homecoming_hill_keep"
+      }
+    ]
+  },
+  {
+    "id": "homecoming_hill_return",
+    "text": [
+      { "t": "かけらを欠けにあてると、小さな音がして、ぴたりと収まった。" },
+      { "t": "砂をかぶった壁の中で、その一枚だけが、まだ新しい青をしている。" },
+      { "t": "ロクは、長いあいだ黙っていた。" },
+      { "t": "「……おかえりなさい」", "who": "ロク" },
+      { "t": "それは、{name}にではなく、瓦に向けた言葉だった。" }
+    ],
+    "choices": [{ "label": "ロクのそばに立つ", "next": "homecoming_hill_last" }]
+  },
+  {
+    "id": "homecoming_hill_keep",
+    "text": [
+      { "t": "{name}は、包みを閉じた。" },
+      { "t": "これは、チヨが祖母から受け継いだものだ。手放すかどうかは、チヨが決めればいい。" },
+      { "t": "ロクは欠けを見つめたまま、ゆっくりとうなずいた。" },
+      { "t": "「それも、帰り方のひとつです。わたしは、ここを拭き続けます。……いえ」", "who": "ロク" }
+    ],
+    "choices": [{ "label": "ロクの言葉を待つ", "next": "homecoming_hill_last" }]
+  },
+  {
+    "id": "homecoming_hill_last",
+    "enter": [{ "note": "homecoming_note_keeper" }],
+    "text": [
+      { "t": "ロクの体の奥で、何かがかすれた音を立てた。" },
+      { "t": "「わたしの電池は、もうじき尽きます。嵐が、光を集める板を削ってしまいました」", "who": "ロク" },
+      { "t": "「誰かが帰ってくるまでは、と動いてきました。あなたが来てくれた。もう十分かもしれません」", "who": "ロク" },
+      { "t": "ロクは、{name}を見上げた。決めてほしい、というように。" }
+    ],
+    "choices": [
+      {
+        "label": "船の燃料で電池を満たす（燃料-10）",
+        "require": { "stat": "fuel", "gte": 30 },
+        "effects": [{ "stat": "fuel", "add": -10 }, { "flag": "homecoming_rok_running" }, { "log": "ロクに燃料を分け、丘に残した" }],
+        "next": "homecoming_hill_fuel"
+      },
+      {
+        "label": "そっと眠らせる",
+        "effects": [{ "flag": "homecoming_rok_sleep" }, { "log": "ロクを丘の上で眠らせた" }],
+        "next": "homecoming_hill_sleep"
+      },
+      {
+        "label": "一緒に火星へ来ないかと誘う",
+        "effects": [{ "flag": "homecoming_rok_aboard" }, { "log": "ロクを火星へ連れていくことにした" }],
+        "next": "homecoming_hill_invite"
+      }
+    ]
+  },
+  {
+    "id": "homecoming_hill_fuel",
+    "text": [
+      { "t": "{ship}から引いた線をつなぐと、ロクの目の灯りが、ゆっくり明るくなった。" },
+      { "t": "「これで、あと何十年かは拭けます。欠けのない壁を。うれしい仕事です」", "who": "ロク", "when": { "flag": "homecoming_returned" } },
+      { "t": "「これで、あと何十年かは拭けます。欠けた場所も、いつでも帰れるように」", "who": "ロク", "when": { "flag": "homecoming_kept" } },
+      { "t": "「次に誰かが来たら、また、おかえりなさいと言います」", "who": "ロク" }
+    ],
+    "choices": [{ "label": "丘をあとにする", "effects": [{ "done": "hill" }, { "chapter": "return" }] }]
+  },
+  {
+    "id": "homecoming_hill_sleep",
+    "text": [
+      { "t": "ロクは、壁の前に静かに腰を下ろした。" },
+      { "t": "「背中のつまみを、右へ回してください。ずっと、おかえりなさいばかり言ってきました」", "who": "ロク" },
+      { "t": "「……おやすみなさい」", "who": "ロク" },
+      { "t": "つまみを回すと、目の灯りが消えた。ロクは、壁にもたれて眠っている。" }
+    ],
+    "choices": [{ "label": "丘をあとにする", "effects": [{ "done": "hill" }, { "chapter": "return" }] }]
+  },
+  {
+    "id": "homecoming_hill_invite",
+    "text": [
+      { "t": "「火星へ、ですか」", "who": "ロク" },
+      { "t": "ロクは、壁と{name}を、何度も見比べた。" },
+      { "t": "「壁は、もう欠けていません。わたしの仕事は、終わったのですね」", "who": "ロク", "when": { "flag": "homecoming_returned" } },
+      { "t": "「では、あのかけらの帰る先を、見届けに行きます」", "who": "ロク", "when": { "flag": "homecoming_kept" } },
+      { "t": "「あの子の家族に、会ってみたいのです」", "who": "ロク" },
+      { "t": "ロクは最後にもう一度だけ、壁を布で拭いた。" }
+    ],
+    "choices": [{ "label": "ロクと丘をおりる", "effects": [{ "done": "hill" }, { "chapter": "return" }] }]
+  }
+]

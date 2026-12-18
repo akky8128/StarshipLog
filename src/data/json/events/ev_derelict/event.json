@@ -1,0 +1,47 @@
+{
+  "id": "ev_derelict",
+  "name": "漂流船の声",
+  "glyph": "声",
+  "where": { "kinds": ["wreck", "planet"] },
+  "scene": "ev_derelict_start",
+  "cast": [
+    {
+      "id": "ev_derelict_sou",
+      "name": "ソウ",
+      "role": "操縦士の記憶を持つ機械",
+      "look": { "kind": "machine", "color": "#9fb0c0" },
+      "epilogue": [
+        { "t": "ツバメと名乗る機械は、今も迷った船に呼びかけている。", "when": { "resolved": "ev_derelict", "is": "ev_derelict_named" } },
+        { "t": "ソウの記憶を持つ機械は、ナツメの家で暮らしているという。", "when": { "resolved": "ev_derelict", "is": "ev_derelict_answer" } },
+        { "t": "ソウの伝言は、二十二年遅れで、娘のもとへ届いたという。", "when": { "resolved": "ev_derelict", "is": "ev_derelict_message" } },
+        { "t": "漂流船の声は、今もどこかで同じ言葉をくり返している。" }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "ev_derelict_note_ship",
+      "title": "ツバメ号の記録",
+      "text": [
+        "星系のあいだを渡る、小さな輸送船。操縦士はソウひとりだった。",
+        "長い航海に出る前、ソウは自分の記憶を機械に写させていた。",
+        "もし帰れなかったら、機械を娘のもとへ。記録には、そう残っている。",
+        "機関が止まったのは、二十二年前のことだ。"
+      ]
+    },
+    {
+      "id": "ev_derelict_note_copy",
+      "title": "記憶の写し",
+      "text": [
+        "人の記憶を機械に写す技術は、もとは医療のために生まれた。",
+        "長い航海に出る船乗りの中には、家族のために写しを残す者もいる。",
+        "写しが持ち主と同じ人なのかどうか、答えはまだ出ていない。"
+      ]
+    }
+  ],
+  "outcomes": [
+    { "id": "ev_derelict_named", "title": "機械は自分の名を選んだ" },
+    { "id": "ev_derelict_answer", "title": "娘の声を聞かせた" },
+    { "id": "ev_derelict_message", "title": "最後の伝言を預かった" }
+  ]
+}

@@ -1,0 +1,87 @@
+[
+  {
+    "id": "ev_derelict_start",
+    "text": [
+      { "t": "あの声は、今も同じ言葉をくり返している。", "when": { "seen": "ev_derelict_start" } },
+      { "t": "重なり合う残骸の奥から、宇宙服の通信機に雑音が届いた。", "when": { "all": [{ "place": "wreck" }, { "seen": "ev_derelict_start", "is": false }] } },
+      { "t": "岩陰に、古い小型船が半ば埋もれていた。通信機に雑音が届く。", "when": { "all": [{ "not": { "place": "wreck" } }, { "seen": "ev_derelict_start", "is": false }] } },
+      { "t": "「……こちら、ツバメ号。操縦士のソウだ」", "who": "通信の声" },
+      { "t": "「機関が止まった。誰か、聞こえたら応えてくれ」", "who": "通信の声" },
+      { "t": "声は少し間を置いて、また同じ言葉をくり返した。" }
+    ],
+    "choices": [
+      { "label": "呼びかけに応える", "next": "ev_derelict_call" },
+      { "label": "今は離れる" }
+    ]
+  },
+  {
+    "id": "ev_derelict_call",
+    "text": [
+      { "t": "「聞こえる……！ ああ、本当に人の声だ」", "who": "通信の声" },
+      { "t": "「機関が止まって三日になる。操縦室の扉が開かないんだ。娘が待ってるのに」", "who": "通信の声" },
+      { "t": "三日。だが船体には、何年分もの塵が積もっている。" }
+    ],
+    "choices": [{ "label": "船の中へ入る", "next": "ev_derelict_hull" }]
+  },
+  {
+    "id": "ev_derelict_hull",
+    "text": [
+      { "t": "ハッチの中は暗く、空気もなかった。床に薄く霜が張っている。" },
+      { "t": "壁に子どもの絵が一枚。大きな人の肩に、女の子が乗っている。『パパとナツメ』" },
+      { "t": "奥の操縦室の扉は、歪んだまま動かない。" }
+    ],
+    "choices": [
+      { "label": "扉をこじ開ける（HP-10）", "effects": [{ "stat": "hp", "add": -10 }], "next": "ev_derelict_cockpit" },
+      {
+        "label": "酸素を回し、気圧で押し開ける（酸素-15）",
+        "require": { "stat": "oxygen", "gte": 16 },
+        "effects": [{ "stat": "oxygen", "add": -15 }],
+        "next": "ev_derelict_cockpit"
+      },
+      { "label": "開閉装置の回路をつなぎ直す", "when": { "job": "engineer" }, "next": "ev_derelict_cockpit" }
+    ]
+  },
+  {
+    "id": "ev_derelict_cockpit",
+    "enter": [{ "meet": "ev_derelict_sou" }],
+    "text": [
+      { "t": "操縦席に、宇宙服の人が座っていた。もう、ずっと前から動かない。" },
+      { "t": "その隣で、計器盤に線でつながれた片腕の機械が、こちらを向いた。" },
+      { "t": "「来てくれたのか。すまない、目をやられて、よく見えなくてね」", "who": "ソウ" },
+      { "t": "「私はソウ。この船の操縦士だ」", "who": "ソウ" }
+    ],
+    "choices": [
+      { "label": "航海記録を調べる", "next": "ev_derelict_log" },
+      { "label": "通信機を調べる", "next": "ev_derelict_radio" },
+      { "label": "ソウとして話を合わせる", "next": "ev_derelict_play" }
+    ]
+  },
+  {
+    "id": "ev_derelict_log",
+    "enter": [{ "note": "ev_derelict_note_ship" }],
+    "text": [
+      { "t": "端末に、航海記録が残っていた。『操縦士、生命反応停止』。二十二年前の日付だ。" },
+      { "t": "その次の行に、短く一行。『同乗の機械、起動』" },
+      { "t": "機械には、ソウの記憶が写されていた。帰れなかった時のために。" },
+      { "t": "「どうした。記録に、何か書いてあったか」", "who": "ソウ" }
+    ],
+    "choices": [
+      { "label": "本当のことを告げる", "next": "ev_derelict_truth" },
+      { "label": "何も、と答える", "next": "ev_derelict_play" },
+      { "label": "通信機を調べる", "next": "ev_derelict_radio" }
+    ]
+  },
+  {
+    "id": "ev_derelict_radio",
+    "text": [
+      { "t": "通信機の受信箱に、開かれていない記録が溜まっていた。" },
+      { "t": "二百十四件。どれも、同じ宛先から届いている。" },
+      { "t": "受信の回路が焼けて、一件もソウに届かなかったらしい。" }
+    ],
+    "choices": [
+      { "label": "焼けた回路を組み直す", "when": { "job": "engineer" }, "next": "ev_derelict_letters" },
+      { "label": "古い記録の形式を、手で読み解く", "when": { "job": "historian" }, "next": "ev_derelict_letters" },
+      { "label": "手探りで回路をつなぐ（酸素-15）", "effects": [{ "stat": "oxygen", "add": -15 }], "next": "ev_derelict_letters" }
+    ]
+  }
+]

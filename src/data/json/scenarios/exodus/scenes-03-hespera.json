@@ -1,0 +1,248 @@
+[
+  {
+    "id": "exodus_arrive",
+    "enter": [{ "note": "exodus_note_town" }],
+    "text": [
+      { "t": "船の扉が開く。乾いた風が、昼の側から夜の側へ吹き抜けていく。" },
+      { "t": "地平線に、大きな赤い星が半分だけ顔を出している。" },
+      { "t": "夕陽のようだが、沈まない。ここでは、ずっとこのままなのだ。" },
+      { "t": "「ほんとに、ずっと夕方だ……」", "who": "{kinwho}", "when": { "pick": "kin", "is": "daughter" } },
+      { "t": "「……なんか、思ってたより、きれいじゃん」", "who": "{kinwho}", "when": { "pick": "kin", "is": "son" } },
+      { "t": "「長生きはするもんだね。こんな空が見られるなんて」", "who": "{kinwho}", "when": { "pick": "kin", "is": "mother" } },
+      { "t": "着陸場の端で、杖をついた老女がこちらに手を振っている。" }
+    ],
+    "choices": [{ "label": "老女のほうへ歩く", "next": "exodus_arrive2" }]
+  },
+  {
+    "id": "exodus_arrive2",
+    "enter": [{ "meet": "exodus_isa" }],
+    "text": [
+      { "t": "「ようこそ、境目の町へ。待ってたよ、新しい人たち」", "who": "イサ" },
+      { "t": "イサと名乗った老女は、ずっと昔に火星から来たのだという。" },
+      { "t": "「ここの夕陽は沈まない。眠る時間は、鐘が教えてくれる」", "who": "イサ" },
+      { "t": "「技師が来てくれて助かるよ。水のポンプが古くてね」", "who": "イサ", "when": { "job": "engineer" } },
+      { "t": "「お医者が来るのは十年ぶりさ。みんな待ってた」", "who": "イサ", "when": { "job": "doctor" } },
+      { "t": "「船乗りが来たね。夜の面との行き来を頼みたいんだ」", "who": "イサ", "when": { "job": "courier" } },
+      { "t": "「畑は町の外れ。碑にも、あとで名を刻みにおいで」", "who": "イサ" }
+    ],
+    "choices": [{ "label": "町に入る", "next": "exodus_arrive3" }]
+  },
+  {
+    "id": "exodus_arrive3",
+    "text": [
+      { "t": "イサの案内で、町の外れの小さな家に荷を下ろした。" },
+      { "t": "やがて、町の鐘が眠る時間を告げた。窓の外は、夕方のままだ。" },
+      { "t": "「ねえ、明るくて眠れない。ここには夜がないの？」", "who": "{kinwho}", "when": { "pick": "kin", "is": "daughter" } },
+      { "t": "「鐘で寝ろって言われてもな……。まあ、いいけど」", "who": "{kinwho}", "when": { "pick": "kin", "is": "son" } },
+      { "t": "「お日さまに見られながら寝るのは、なんだか照れるね」", "who": "{kinwho}", "when": { "pick": "kin", "is": "mother" } },
+      { "t": "窓に布をかけると、部屋は赤く薄暗くなった。" },
+      { "t": "明日は、碑と畑へ行く。ここでの暮らしが、そこから始まる。" }
+    ],
+    "choices": [{ "label": "布の端を、少しだけ開けておく", "effects": [{ "chapter": "settle" }] }, { "label": "目を閉じる", "effects": [{ "chapter": "settle" }] }]
+  },
+  {
+    "id": "exodus_stone",
+    "enter": [{ "note": "exodus_note_stone" }],
+    "text": [
+      { "t": "町外れの丘の下に、黒い石の碑が立っている。" },
+      { "t": "上には古い名前が、下へいくほど新しい名前が、小さく刻まれている。" },
+      { "t": "名の横には、来た星の名が小さく添えてある。火星、月、タイタン……。" },
+      { "t": "「来た者は、自分の名と、残してきた人の名を刻むのさ」", "who": "イサ" },
+      { "t": "「わたしも刻んだよ。ほら、あのいちばん上のほう」", "who": "イサ" }
+    ],
+    "choices": [{ "label": "イサの指さす先を見る", "next": "exodus_stone_isa" }]
+  },
+  {
+    "id": "exodus_stone_isa",
+    "text": [
+      { "t": "風に削られかけた小さな名が、碑の上のほうに刻まれていた。" },
+      { "t": "「火星に残した弟の名さ。手紙は、四十年くらい続いたかね」", "who": "イサ" },
+      { "t": "「最後の一通は、弟の孫からだった。眠るように逝ったって」", "who": "イサ" },
+      { "t": "「それでも、わたしは今も書いてる。届く先が、もうなくてもね」", "who": "イサ" },
+      { "t": "姉との約束が、胸の奥で小さく鳴った。", "when": { "flag": "exodus_promise" } },
+      { "t": "待たなくていい。あの日、姉に告げた自分の声を思い出す。", "when": { "flag": "exodus_release" } },
+      { "t": "イサが、刻むための細い鑿を差し出した。" }
+    ],
+    "choices": [
+      {
+        "label": "サエの名を刻む",
+        "effects": [{ "flag": "exodus_stone_sae" }, { "counter": "exodus_past", "add": 1 }, { "log": "碑に、姉の名を刻んだ" }],
+        "next": "exodus_stone2"
+      },
+      { "label": "家族の名を並べて刻む", "effects": [{ "flag": "exodus_stone_family" }, { "log": "碑に、家族の名を並べて刻んだ" }], "next": "exodus_stone2" },
+      {
+        "label": "鑿を{kincall}に渡す",
+        "effects": [{ "flag": "exodus_stone_kin" }, { "counter": "exodus_bond", "add": 1 }, { "log": "碑に刻む名を、{kin}に任せた" }],
+        "next": "exodus_stone2"
+      }
+    ]
+  },
+  {
+    "id": "exodus_stone2",
+    "text": [
+      { "t": "サ、エ。慣れない手で、ゆっくりと刻む。石の粉が風に流れた。", "when": { "flag": "exodus_stone_sae" } },
+      { "t": "{name}、そして{kinname}。二つの名が、碑のいちばん下に並んだ。", "when": { "flag": "exodus_stone_family" } },
+      { "t": "ノノは少し考えて、サエおばさんの名と、豆の絵を刻んだ。", "when": { "all": [{ "flag": "exodus_stone_kin" }, { "pick": "kin", "is": "daughter" }] } },
+      { "t": "イツキは、友だちの名をいくつも刻んだ。最後に、自分の名を。", "when": { "all": [{ "flag": "exodus_stone_kin" }, { "pick": "kin", "is": "son" }] } },
+      { "t": "母は父の名を刻んだ。その横に、サエの名と、自分の名を。", "when": { "all": [{ "flag": "exodus_stone_kin" }, { "pick": "kin", "is": "mother" }] } },
+      { "t": "「いい名だ。これで、あんたたちもこの町の人だよ」", "who": "イサ" },
+      { "t": "町の鐘が鳴る。{kinref}が、夕陽の丘へ行こうと言っていた。", "when": { "counter": "exodus_settled", "gte": 1 } }
+    ],
+    "choices": [
+      {
+        "label": "碑を離れる",
+        "effects": [{ "counter": "exodus_settled", "add": 1 }, { "if": { "counter": "exodus_settled", "gte": 2 }, "then": [{ "chapter": "last" }] }]
+      }
+    ]
+  },
+  {
+    "id": "exodus_field",
+    "text": [
+      { "t": "町の外れの、まだ何も植わっていない畑。赤い光の下で、土が黒く光る。" },
+      { "t": "箱の中で、火星の豆の種が、かさりと鳴った。", "when": { "flag": "exodus_seeds" } },
+      { "t": "町から分けてもらった種の袋が、手の中にある。", "when": { "flag": "exodus_seeds", "is": false } },
+      { "t": "遠くで、町の古いポンプが苦しそうな音を立てている。", "when": { "job": "engineer" } },
+      { "t": "町の診療所には、もう人が並んでいると聞いた。", "when": { "job": "doctor" } },
+      { "t": "夜の面へ荷を運べる船は、今この町に{ship}しかない。", "when": { "job": "courier" } },
+      { "t": "{kinref}が、鍬を二本かついでやってきた。" }
+    ],
+    "choices": [
+      {
+        "label": "{kincall}と、最初の畝を作る",
+        "effects": [{ "flag": "exodus_field_kin" }, { "counter": "exodus_bond", "add": 1 }, { "log": "{kin}と、最初の畝を作った" }],
+        "next": "exodus_field2"
+      },
+      {
+        "label": "先に、町のポンプを直しに行く",
+        "when": { "job": "engineer" },
+        "effects": [{ "flag": "exodus_field_work" }, { "log": "技師として、町の水を直した" }],
+        "next": "exodus_field2"
+      },
+      {
+        "label": "先に、診療所を開けに行く",
+        "when": { "job": "doctor" },
+        "effects": [{ "flag": "exodus_field_work" }, { "log": "医師として、町の診療所を開いた" }],
+        "next": "exodus_field2"
+      },
+      {
+        "label": "先に、夜の面へ荷を運ぶ",
+        "when": { "job": "courier" },
+        "effects": [{ "flag": "exodus_field_work" }, { "log": "運び屋として、夜の面へ荷を運んだ" }],
+        "next": "exodus_field2"
+      }
+    ]
+  },
+  {
+    "id": "exodus_field2",
+    "text": [
+      { "t": "火星の豆を、一粒ずつ土に埋める。{kinref}が、上から土をかけた。", "when": { "all": [{ "flag": "exodus_field_kin" }, { "flag": "exodus_seeds" }] } },
+      { "t": "町の種を、一粒ずつ土に埋める。{kinref}が、上から土をかけた。", "when": { "all": [{ "flag": "exodus_field_kin" }, { "flag": "exodus_seeds", "is": false }] } },
+      { "t": "ポンプの錆を落とし、弁を取り替えた。水の音が、町に戻った。", "when": { "all": [{ "flag": "exodus_field_work" }, { "job": "engineer" }] } },
+      { "t": "診療所を開けると、子どもを抱いた母親が最初に入ってきた。", "when": { "all": [{ "flag": "exodus_field_work" }, { "job": "doctor" }] } },
+      { "t": "夜の面の観測所へ、薬と食料を運んだ。帰ると、町の人が手を振った。", "when": { "all": [{ "flag": "exodus_field_work" }, { "job": "courier" }] } },
+      { "t": "畑に戻ると、{kinref}がひとりで畝を作りはじめていた。", "when": { "flag": "exodus_field_work" } },
+      { "t": "町の鐘が鳴る。{kinref}が、夕陽の丘へ行こうと言っていた。", "when": { "counter": "exodus_settled", "gte": 1 } }
+    ],
+    "choices": [
+      {
+        "label": "畑を離れる",
+        "effects": [{ "counter": "exodus_settled", "add": 1 }, { "if": { "counter": "exodus_settled", "gte": 2 }, "then": [{ "chapter": "last" }] }]
+      }
+    ]
+  },
+  {
+    "id": "exodus_hill",
+    "text": [
+      { "t": "夕陽の丘。町を見下ろす斜面に、{kinref}が座っていた。" },
+      { "t": "赤い星は、来た日と同じところで、同じように光っている。" },
+      { "t": "畑のほうから、水の流れる音と、誰かの笑い声が風に乗ってくる。" },
+      { "t": "隣に腰をおろす。風が、昼の側から夜の側へ吹いていく。" },
+      { "t": "しばらく、二人とも何も言わなかった。" }
+    ],
+    "choices": [{ "label": "{kincall}の言葉を待つ", "next": "exodus_hill_{kin}" }]
+  },
+  {
+    "id": "exodus_hill_daughter",
+    "text": [
+      { "t": "「ねえ。ここ、わたしたちの家になるかな」", "who": "{kinwho}", "when": { "counter": "exodus_bond", "gte": 4 } },
+      { "t": "「サエおばさんに教えてあげたいな。ずっと夕方の町のこと」", "who": "{kinwho}", "when": { "counter": "exodus_bond", "gte": 4 } },
+      { "t": "ノノは、赤い光の中で、少し大人びた顔をしていた。", "when": { "counter": "exodus_bond", "gte": 4 } },
+      { "t": "「……火星に帰りたいって言ったら、怒る？」", "who": "{kinwho}", "when": { "counter": "exodus_bond", "lte": 3 } },
+      { "t": "ノノは膝を抱えて、こちらを見ようとしなかった。", "when": { "counter": "exodus_bond", "lte": 3 } },
+      { "t": "「……言ってみただけ。帰れないの、知ってる」", "who": "{kinwho}", "when": { "counter": "exodus_bond", "lte": 3 } },
+      { "t": "空のどこかで、故郷の太陽が、小さな星のひとつになって光っている。" }
+    ],
+    "choices": [
+      {
+        "label": "これからの話をする",
+        "effects": [
+          { "log": "{kin}と、これからの話をした" },
+          { "if": { "counter": "exodus_bond", "gte": 4 }, "then": [{ "ending": "exodus_end_home" }], "else": [{ "ending": "exodus_end_start" }] }
+        ]
+      },
+      {
+        "label": "故郷の太陽を探す",
+        "effects": [
+          { "log": "丘の上で、故郷の太陽を探した" },
+          { "if": { "counter": "exodus_bond", "gte": 4 }, "then": [{ "ending": "exodus_end_twosky" }], "else": [{ "ending": "exodus_end_window" }] }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exodus_hill_son",
+    "text": [
+      { "t": "「さっき、町のやつに、船の動かし方を教えてくれって言われた」", "who": "{kinwho}", "when": { "counter": "exodus_bond", "gte": 4 } },
+      { "t": "「……ここも、悪くないかもな」", "who": "{kinwho}", "when": { "counter": "exodus_bond", "gte": 4 } },
+      { "t": "イツキの手のひらは、畑の土で黒くなっていた。", "when": { "counter": "exodus_bond", "gte": 4 } },
+      { "t": "「俺、ここで何すればいいのか、まだ分かんない」", "who": "{kinwho}", "when": { "counter": "exodus_bond", "lte": 3 } },
+      { "t": "イツキは、足もとの小石を指でいじっていた。", "when": { "counter": "exodus_bond", "lte": 3 } },
+      { "t": "「……火星のやつらに、なんて書けばいいんだろ」", "who": "{kinwho}", "when": { "counter": "exodus_bond", "lte": 3 } },
+      { "t": "空のどこかで、故郷の太陽が、小さな星のひとつになって光っている。" }
+    ],
+    "choices": [
+      {
+        "label": "これからの話をする",
+        "effects": [
+          { "log": "{kin}と、これからの話をした" },
+          { "if": { "counter": "exodus_bond", "gte": 4 }, "then": [{ "ending": "exodus_end_home" }], "else": [{ "ending": "exodus_end_start" }] }
+        ]
+      },
+      {
+        "label": "故郷の太陽を探す",
+        "effects": [
+          { "log": "丘の上で、故郷の太陽を探した" },
+          { "if": { "counter": "exodus_bond", "gte": 4 }, "then": [{ "ending": "exodus_end_twosky" }], "else": [{ "ending": "exodus_end_window" }] }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exodus_hill_mother",
+    "text": [
+      { "t": "「いい町だね。サエにも、見せてやりたかった」", "who": "{kinwho}", "when": { "counter": "exodus_bond", "gte": 4 } },
+      { "t": "「あんたについてきて、よかったよ」", "who": "{kinwho}", "when": { "counter": "exodus_bond", "gte": 4 } },
+      { "t": "母は、沈まない夕陽に向かって、そっと手を合わせた。", "when": { "counter": "exodus_bond", "gte": 4 } },
+      { "t": "「ここで最期を迎えるんだね。そう思うと、少し怖いよ」", "who": "{kinwho}", "when": { "counter": "exodus_bond", "lte": 3 } },
+      { "t": "母の横顔は、赤い光の中で、ひどく小さく見えた。", "when": { "counter": "exodus_bond", "lte": 3 } },
+      { "t": "「……年寄りの弱音だよ。聞き流しておくれ」", "who": "{kinwho}", "when": { "counter": "exodus_bond", "lte": 3 } },
+      { "t": "空のどこかで、故郷の太陽が、小さな星のひとつになって光っている。" }
+    ],
+    "choices": [
+      {
+        "label": "これからの話をする",
+        "effects": [
+          { "log": "{kin}と、これからの話をした" },
+          { "if": { "counter": "exodus_bond", "gte": 4 }, "then": [{ "ending": "exodus_end_home" }], "else": [{ "ending": "exodus_end_start" }] }
+        ]
+      },
+      {
+        "label": "故郷の太陽を探す",
+        "effects": [
+          { "log": "丘の上で、故郷の太陽を探した" },
+          { "if": { "counter": "exodus_bond", "gte": 4 }, "then": [{ "ending": "exodus_end_twosky" }], "else": [{ "ending": "exodus_end_window" }] }
+        ]
+      }
+    ]
+  }
+]

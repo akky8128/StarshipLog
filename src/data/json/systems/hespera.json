@@ -1,0 +1,45 @@
+{
+  "id": "hespera",
+  "name": "ヘスペラ",
+  "desc": "赤い小さな星と、片面だけ昼の惑星。",
+  "star": "red",
+  "x": -7,
+  "y": 3,
+  "note": {
+    "id": "note_hespera",
+    "title": "ヘスペラ",
+    "text": [
+      "赤い小さな恒星をめぐる惑星は、いつも同じ面を星に向けている。",
+      "昼の面は灼け、夜の面は凍る。人が住めるのは、その境目の細い帯だけだ。",
+      "境目には、地球から移り住んだ人々の町がある。"
+    ]
+  },
+  "places": [
+    {
+      "id": "hespera_town",
+      "name": "境目の町",
+      "kind": "planet",
+      "desc": "昼と夜の境に生まれた、移住者の町。",
+      "orbit": 0.05,
+      "look": { "color": "#c86a4a", "accent": "#ffb07a" },
+      "map": { "style": "outdoor", "theme": "rust", "air": false, "hazard": { "name": "熱風", "damage": 6 } },
+      "shop": ["fuel", "oxygen", "medpack", "suit"],
+      "spots": ["夕陽の丘", "開拓者の碑", "新しい畑"],
+      "people": [{ "id": "sh_hespera_farmer", "glyph": "人", "kind": "npc", "scene": "sh_hespera_farmer" }],
+      "arrival": [{ "t": "境目の町に降り立った。赤い星は、地平線に沈みかけたまま動かない。" }]
+    },
+    {
+      "id": "hespera_night",
+      "name": "夜の面の観測所",
+      "kind": "station",
+      "desc": "凍った夜の面に立つ、無人に近い観測所。",
+      "orbit": 0.06,
+      "look": { "color": "#3a4a6a", "accent": "#9fc8ff" },
+      "map": { "style": "indoor", "theme": "station", "air": true },
+      "shop": ["oxygen", "fuel_cell"],
+      "spots": ["望遠鏡の間", "凍った温室", "記録保管庫"],
+      "people": [{ "id": "sh_hespera_night_guard", "glyph": "人", "kind": "npc", "scene": "sh_hespera_night_guard" }],
+      "arrival": [{ "t": "夜の面の観測所に降り立った。窓の外は、永遠の夜だ。" }]
+    }
+  ]
+}

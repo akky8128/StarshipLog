@@ -1,12 +1,8 @@
-import type { Beat, GameData } from '../data/schema'
+import type { GameData } from '../data/schema'
+import type { Beat, GameEvent } from '../data/schemaStory'
 import { check } from './conditions'
 import { resolveId } from './text'
-import type { BeatPlacement, RunState } from './state'
-
-export interface PlacedBeat {
-  readonly beat: Beat
-  readonly placement: BeatPlacement
-}
+import type { RunState } from './state'
 
 export function doneFlag(beatId: string): string {
   return `done:${beatId}`
@@ -18,15 +14,11 @@ export function beatVisible(beat: Beat, state: RunState): boolean {
   return chapters.includes(state.chapter) && !state.flags[doneFlag(beat.id)] && check(beat.when, state)
 }
 
-export function visibleBeats(state: RunState, data: GameData): PlacedBeat[] {
-  const story = data.stories[state.setup.story]
-  if (!story) return []
-  return story.beats
-    .filter((beat) => beatVisible(beat, state))
-    .flatMap((beat) => {
-      const placement = state.setup.beats[beat.id]
-      return placement ? [{ beat, placement }] : []
-    })
+/** 今いる固定の寄港地に出ている物語の場面 */
+export function beatsHere(state: RunState, data: GameData): Beat[] {
+  const node = state.setup.route.nodes.find((n) => n.id === state.node)
+  if (!node?.stop) return []
+  return (data.scenarios[state.setup.scenario]?.beats ?? []).filter((b) => b.stop === node.stop && beatVisible(b, state))
 }
 
 /** 物語の場面に入る。keep でなければ、入った時点で済んだことにする。 */
@@ -35,9 +27,14 @@ export function enterBeat(state: RunState, beat: Beat): RunState {
   return { ...state, flags, mode: { kind: 'scene', scene: resolveId(beat.scene, state.setup) } }
 }
 
-/** その場所に、まだ物語の場面が残っているか（これから現れるものも含む） */
-export function hasPendingBeat(state: RunState, data: GameData, poiId: string): boolean {
-  const story = data.stories[state.setup.story]
-  if (!story) return false
-  return story.beats.some((b) => state.setup.beats[b.id]?.poi === poiId && !state.flags[doneFlag(b.id)])
+/** 今いる寄港地に置かれた、まだ結んでいない道中のイベント */
+export function eventHere(state: RunState, data: GameData): GameEvent | null {
+  const node = state.setup.route.nodes.find((n) => n.id === state.node)
+  const event = node?.event ? data.events[node.event] : undefined
+  if (!event || state.resolved[event.id] !== undefined || !check(event.when, state)) return null
+  return event
+}
+
+export function enterEvent(state: RunState, event: GameEvent): RunState {
+  return { ...state, mode: { kind: 'scene', scene: event.scene } }
 }

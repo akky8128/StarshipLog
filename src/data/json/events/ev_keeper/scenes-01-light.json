@@ -1,0 +1,64 @@
+[
+  {
+    "id": "ev_keeper_count",
+    "enter": [{ "meet": "ev_keeper_olga" }],
+    "text": [
+      { "t": "整備通路の奥で、老いた女が、壁の計器に額をつけるようにしてかがんでいた。", "when": { "seen": "ev_keeper_count", "is": false } },
+      { "t": "……七、八、九。……十。", "who": "オルガ", "when": { "seen": "ev_keeper_count", "is": false } },
+      { "t": "計器の針が、瞬きに合わせて小さく跳ねる。その数を数えているのだ。", "when": { "seen": "ev_keeper_count", "is": false } },
+      { "t": "医師の目には分かった。彼女の目は、もうほとんど見えていない。数えているのは、針の音だ。", "when": { "all": [{ "job": "doctor" }, { "seen": "ev_keeper_count", "is": false }] } },
+      { "t": "悪いね、数えている途中は口がきけないんだ。灯がうそをつくからね。", "who": "オルガ", "when": { "seen": "ev_keeper_count", "is": false } },
+      { "t": "オルガは、また計器の前で数を数えていた。こちらに気づくと、手を止めた。", "when": { "seen": "ev_keeper_count" } }
+    ],
+    "choices": [
+      { "label": "灯のことを尋ねる", "next": "ev_keeper_light" },
+      { "label": "今は立ち去る" }
+    ]
+  },
+  {
+    "id": "ev_keeper_light",
+    "text": [
+      { "t": "ルクスの瞬きは、時計より正確だ。でも、ほんの少しずつ遅くなっていく。", "who": "オルガ" },
+      { "t": "そのずれを毎日直して、船に送り直す。それが、灯台守の仕事さ。", "who": "オルガ" },
+      { "t": "運び屋になって最初に習ったのが、この灯で針路を合わせることだった。", "when": { "job": "courier" } },
+      { "t": "もっとも、それも今月で終わりだ。", "who": "オルガ" },
+      { "t": "彼女は、壁に貼られた通知を指さした。航路局からの、灯台の閉鎖の知らせだ。" },
+      { "t": "これからは自動の灯になる。ずれは直さない。新しい船なら、それで困らないんだがね。", "who": "オルガ" }
+    ],
+    "choices": [
+      { "label": "古い船なら困るのかと尋ねる", "effects": [{ "note": "ev_keeper_note_relay" }], "next": "ev_keeper_ship" }
+    ]
+  },
+  {
+    "id": "ev_keeper_ship",
+    "text": [
+      { "t": "古い船の航法は、直した灯を当てにしている。ずれた灯は、あの船には嘘になる。", "who": "オルガ", "when": { "seen": "ev_keeper_ship", "is": false } },
+      { "t": "一隻だけ、まだ帰ってこない船があるんだよ。", "who": "オルガ", "when": { "seen": "ev_keeper_ship", "is": false } },
+      { "t": "昔ここで灯の番を手伝っていた子がね、遠くを見たいと言って、調査船に乗った。", "who": "オルガ", "when": { "seen": "ev_keeper_ship", "is": false } },
+      { "t": "帰りはこの灯をたどってくると言った。イオリという子さ。四十年前のことだ。", "who": "オルガ", "when": { "seen": "ev_keeper_ship", "is": false } },
+      { "t": "歴史学者として、古い調査船の記録を思い出した。帰らなかった船は、少なくない。", "when": { "all": [{ "job": "historian" }, { "seen": "ev_keeper_ship", "is": false }] } },
+      { "t": "帰りの予定は、十二年前だった。灯を消したら、あの子は帰り道を失う。", "who": "オルガ", "when": { "seen": "ev_keeper_ship", "is": false } },
+      { "t": "……分かってはいるんだ。もう、来ないかもしれないって。", "who": "オルガ" }
+    ],
+    "choices": [
+      { "label": "灯を残す手立てを探す", "next": "ev_keeper_rig" },
+      { "label": "もう帰らないと告げる", "next": "ev_keeper_letgo" },
+      { "label": "一晩、灯の番を手伝う", "next": "ev_keeper_vigil" }
+    ]
+  },
+  {
+    "id": "ev_keeper_rig",
+    "text": [
+      { "t": "自動の灯とは別に、直した瞬きを送り続ける小さな送信機を残せないか、と考えた。" },
+      { "t": "古い居住区に、昔の送信機が眠っている。動かすには、電源と手間が要るよ。", "who": "オルガ" },
+      { "t": "ずれを直す仕掛けは、私が組める。四十年、毎日やってきたことだからね。", "who": "オルガ" },
+      { "t": "技師の目で見れば、送信機は少し手を入れるだけで動きそうだった。", "when": { "job": "engineer" } }
+    ],
+    "choices": [
+      { "label": "技師の腕で組み直す", "when": { "job": "engineer" }, "next": "ev_keeper_kept" },
+      { "label": "予備燃料を電源に回す", "require": { "item": "fuel_cell" }, "effects": [{ "take": "fuel_cell" }], "next": "ev_keeper_kept" },
+      { "label": "部品代を出す（40）", "require": { "stat": "money", "gte": 40 }, "effects": [{ "stat": "money", "add": -40 }], "next": "ev_keeper_kept" },
+      { "label": "ほかの道を考える", "next": "ev_keeper_ship" }
+    ]
+  }
+]

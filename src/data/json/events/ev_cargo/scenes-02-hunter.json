@@ -1,0 +1,92 @@
+[
+  {
+    "id": "ev_cargo_hunter",
+    "enter": [{ "meet": "ev_cargo_magda" }],
+    "text": [
+      { "t": "黒い外套の女が立っていた。胸に、牙をむいた猟犬の紋章。" },
+      { "t": "「賞金稼ぎのマグダだ。その箱を探してる」", "who": "黒い外套の女" },
+      { "t": "「契約から逃げた荷でね。四十出す。渡しな」", "who": "マグダ" },
+      { "t": "毛布の陰から、ミリが顔をのぞかせた。", "when": { "seen": "ev_cargo_open" } },
+      { "t": "「……おばさん、だれ？」", "who": "ミリ", "when": { "seen": "ev_cargo_open" } }
+    ],
+    "choices": [
+      { "label": "箱を渡す（お金+40）", "when": { "seen": "ev_cargo_open", "is": false }, "effects": [{ "stat": "money", "add": 40 }], "next": "ev_cargo_sold" },
+      { "label": "ミリを渡す（お金+40）", "when": { "seen": "ev_cargo_open" }, "effects": [{ "stat": "money", "add": 40 }], "next": "ev_cargo_sold" },
+      { "label": "ミリに話をさせる", "when": { "seen": "ev_cargo_open" }, "next": "ev_cargo_mercy" },
+      { "label": "箱の前に立ちはだかる（HP-15）", "effects": [{ "stat": "hp", "add": -15 }, { "flag": "ev_cargo_stood" }], "next": "ev_cargo_gone" },
+      {
+        "label": "金で手を打つ（お金40）",
+        "require": { "stat": "money", "gte": 40 },
+        "effects": [{ "stat": "money", "add": -40 }, { "flag": "ev_cargo_paid" }],
+        "next": "ev_cargo_gone"
+      }
+    ]
+  },
+  {
+    "id": "ev_cargo_mercy",
+    "text": [
+      { "t": "「……子ども？ 依頼書には『荷』としか書いてなかった」", "who": "マグダ" },
+      { "t": "「あたしにも、眠ったままの娘がいる。もう七年になる」", "who": "マグダ" },
+      { "t": "「……今回は見逃す。理由は聞くな」", "who": "マグダ" },
+      { "t": "「ばいばい、おばさん」", "who": "ミリ" }
+    ],
+    "choices": [{ "label": "マグダを見送る", "effects": [{ "flag": "ev_cargo_moved" }], "next": "ev_cargo_dock" }]
+  },
+  {
+    "id": "ev_cargo_gone",
+    "text": [
+      { "t": "銃床で肩を打たれ、膝をついた。それでも箱の前から動かなかった。", "when": { "flag": "ev_cargo_stood" } },
+      { "t": "「……割に合わないね。こういう仕事は、しない主義さ」", "who": "マグダ", "when": { "flag": "ev_cargo_stood" } },
+      { "t": "なけなしの金を、マグダの端末に送った。", "when": { "flag": "ev_cargo_stood", "is": false } },
+      { "t": "「話のわかる相手は、嫌いじゃないよ」", "who": "マグダ", "when": { "flag": "ev_cargo_stood", "is": false } },
+      { "t": "「依頼主には、見つからなかったと言っておく」", "who": "マグダ" },
+      { "t": "黒い外套が、桟橋の人ごみに消えていった。" }
+    ],
+    "choices": [{ "label": "ハッチを閉める", "next": "ev_cargo_dock" }]
+  },
+  {
+    "id": "ev_cargo_dock",
+    "enter": [{ "meet": "ev_cargo_miri" }],
+    "text": [
+      { "t": "夜。古い連絡船が、{ship}の隣に静かに着いた。" },
+      { "t": "駆けおりてきたリンが、貨物室を見て足を止めた。" },
+      { "t": "毛布にくるまったミリが、リンに飛びついた。", "when": { "seen": "ev_cargo_open" } },
+      { "t": "「……開けたんだね。この子を荷物みたいに扱わないでくれて、ありがとう」", "who": "リン", "when": { "seen": "ev_cargo_open" } },
+      { "t": "リンが封印を解くと、中で女の子が眠っていた。", "when": { "seen": "ev_cargo_open", "is": false } },
+      { "t": "「妹のミリだ。……開けないでくれて、ありがとう。知らなければ、罪にならない」", "who": "リン", "when": { "seen": "ev_cargo_open", "is": false } },
+      { "t": "「約束の三十だ。本当に、助かった」", "who": "リン" }
+    ],
+    "choices": [
+      {
+        "label": "ふたりを見送る",
+        "when": { "seen": "ev_cargo_open" },
+        "effects": [{ "stat": "money", "add": 30 }, { "resolve": "ev_cargo_freed" }, { "log": "箱の子を、姉のもとへ帰した" }]
+      },
+      {
+        "label": "連絡船を見送る",
+        "when": { "seen": "ev_cargo_open", "is": false },
+        "effects": [
+          { "stat": "money", "add": 30 },
+          { "resolve": "ev_cargo_delivered" },
+          { "log": "箱を開けずに、預かり通した", "quote": "「開けないでくれて、ありがとう」" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ev_cargo_sold",
+    "text": [
+      { "t": "ミリの手を、マグダに引き渡した。", "when": { "seen": "ev_cargo_open" } },
+      { "t": "「……お姉ちゃんに、もう会えないの？」", "who": "ミリ", "when": { "seen": "ev_cargo_open" } },
+      { "t": "マグダが封を切る。中で、十歳ほどの女の子が眠っていた。", "when": { "seen": "ev_cargo_open", "is": false } },
+      { "t": "「年季の子さ。鉱区へ戻れば、学校にも入れる。……決まりだよ」", "who": "マグダ" },
+      { "t": "夜。迎えの船から降りたリンは、空の貨物室を見て立ちつくした。" }
+    ],
+    "choices": [
+      {
+        "label": "何も言えずに、ハッチを閉める",
+        "effects": [{ "resolve": "ev_cargo_sold" }, { "log": "箱を賞金稼ぎに渡した" }]
+      }
+    ]
+  }
+]

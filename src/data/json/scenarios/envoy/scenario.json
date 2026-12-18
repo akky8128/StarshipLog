@@ -1,0 +1,218 @@
+{
+  "id": "envoy",
+  "name": "はじめての友",
+  "tagline": "氷の下に暮らす友に会いに行き、帰ってくる。",
+  "jobs": ["diplomat", "doctor"],
+  "kind": "roundtrip",
+  "start": {
+    "stats": { "hp": 100, "oxygen": 60, "maxOxygen": 60, "fuel": 90, "maxFuel": 100, "money": 150 },
+    "scene": "envoy_start",
+    "items": { "fuel_cell": 1 },
+    "notes": ["envoy_note_signal"]
+  },
+  "route": [
+    { "stop": "start", "system": "sol", "place": "luna_port", "leaveWhen": { "flag": "envoy_ready" }, "leaveText": "まだ旅の支度が済んでいない。" },
+    { "stops": 2 },
+    { "stop": "goal", "system": "nyx", "place": "nyx_city", "leaveWhen": { "flag": "envoy_farewell" }, "leaveText": "まだ、ユラに別れを告げていない。" },
+    { "stops": 1, "systems": ["erebus", "sol"] },
+    { "stop": "home", "system": "sol", "place": "luna_port" }
+  ],
+  "beats": [
+    { "id": "brief", "stop": "start", "chapter": "prep", "scene": "envoy_brief", "glyph": "長", "slot": "b" },
+    { "id": "gift", "stop": "start", "chapter": "prep", "scene": "envoy_gift", "glyph": "贈", "slot": "c", "when": { "flag": "envoy_briefed" } },
+    { "id": "sendoff", "stop": "start", "chapter": "prep", "scene": "envoy_sendoff", "glyph": "窓", "slot": "a", "when": { "flag": "envoy_gift_chosen" } },
+    { "id": "arrive", "stop": "goal", "chapter": "go", "scene": "envoy_arrive", "auto": true },
+    { "id": "hall", "stop": "goal", "chapter": "meet", "scene": "envoy_hall", "glyph": "歌", "slot": "a" },
+    {
+      "id": "garden_stone",
+      "stop": "goal",
+      "chapter": "meet",
+      "scene": "envoy_garden_stone",
+      "glyph": "庭",
+      "slot": "b",
+      "when": { "all": [{ "flag": "envoy_talked" }, { "flag": "envoy_gift_stone" }] }
+    },
+    {
+      "id": "garden_song",
+      "stop": "goal",
+      "chapter": "meet",
+      "scene": "envoy_garden_song",
+      "glyph": "庭",
+      "slot": "b",
+      "when": { "all": [{ "flag": "envoy_talked" }, { "flag": "envoy_gift_song" }] }
+    },
+    {
+      "id": "garden_seed",
+      "stop": "goal",
+      "chapter": "meet",
+      "scene": "envoy_garden_seed",
+      "glyph": "庭",
+      "slot": "b",
+      "when": { "all": [{ "flag": "envoy_talked" }, { "flag": "envoy_gift_seed" }] }
+    },
+    { "id": "gate", "stop": "goal", "chapter": "farewell", "scene": "envoy_gate", "glyph": "門", "slot": "c" },
+    { "id": "back", "stop": "home", "chapter": "return", "scene": "envoy_home", "auto": true },
+    { "id": "letters", "stop": "home", "chapter": "home", "scene": "envoy_home_letter", "glyph": "便", "slot": "b" },
+    {
+      "id": "dome",
+      "stop": "home",
+      "chapter": "home",
+      "scene": "envoy_home_misato",
+      "glyph": "窓",
+      "slot": "a",
+      "when": { "all": [{ "flag": "envoy_heard" }, { "not": { "clock": "home", "gteYears": 55 } }] }
+    },
+    {
+      "id": "memorial",
+      "stop": "home",
+      "chapter": "home",
+      "scene": "envoy_home_record",
+      "glyph": "碑",
+      "slot": "a",
+      "when": { "all": [{ "flag": "envoy_heard" }, { "clock": "home", "gteYears": 55 }] }
+    }
+  ],
+  "transit": [
+    { "id": "sleep", "scene": "envoy_t_sleep", "leg": "jump", "priority": 3, "when": { "chapter": "go" } },
+    { "id": "letter", "scene": "envoy_t_letter", "leg": "jump", "priority": 2, "when": { "all": [{ "chapter": "go" }, { "seen": "envoy_t_sleep" }] } },
+    { "id": "near", "scene": "envoy_t_near", "leg": "jump", "priority": 1, "when": { "all": [{ "chapter": "go" }, { "seen": "envoy_t_letter" }] } },
+    { "id": "back", "scene": "envoy_t_back", "leg": "jump", "priority": 3, "when": { "chapter": "return" } },
+    { "id": "home", "scene": "envoy_t_home", "leg": "any", "priority": 2, "when": { "all": [{ "chapter": "return" }, { "seen": "envoy_t_back" }] } }
+  ],
+  "shipScene": "envoy_ship",
+  "chapters": [
+    { "id": "prep", "goal": "月面港で、旅の支度をする" },
+    { "id": "go", "goal": "{stop:goal}をめざす" },
+    { "id": "meet", "goal": "{stop:goal}で、ユラと過ごす" },
+    { "id": "farewell", "goal": "深みの門で、ユラに別れを告げる" },
+    { "id": "return", "goal": "{stop:home}へ帰る" },
+    {
+      "id": "home",
+      "goal": [
+        { "t": "古い管制室で、ユラの便りを聞く", "when": { "flag": "envoy_heard", "is": false } },
+        { "t": "展望ドームへ行く" }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "id": "envoy_yura",
+      "name": "ユラ",
+      "role": "氷の下の友",
+      "aboard": false,
+      "look": { "kind": "alien", "color": "#c8a8ff" },
+      "epilogue": [
+        { "t": "ユラの言葉は、若い仲間へと受け継がれた。", "when": { "flag": "envoy_bridge" } },
+        { "t": "ユラは水の縁で、それからも長く歌い続けた。", "when": { "flag": "envoy_healed" } },
+        { "t": "ユラの庭の片すみで、月から来た花が咲いた。", "when": { "flag": "envoy_gift_seed" } },
+        { "t": "ユラは今も、氷の下で歌っている。" }
+      ]
+    },
+    {
+      "id": "envoy_misato",
+      "name": "ミサト",
+      "role": "計画の長",
+      "look": { "kind": "human", "color": "#e0c49a" },
+      "epilogue": [
+        { "t": "ミサトは最後まで、{name}の帰りを待っていた。", "when": { "clock": "home", "gteYears": 55 } },
+        { "t": "ミサトは、ユラの話を何度も聞きたがった。" }
+      ]
+    },
+    {
+      "id": "envoy_nana",
+      "name": "ナナ",
+      "role": "船のAI",
+      "aboard": true,
+      "look": { "kind": "machine", "color": "#7fd0ff" },
+      "epilogue": [
+        { "t": "ナナは、次の航海の航路を、もう引きはじめている。", "when": { "flag": "envoy_again" } },
+        { "t": "ナナは今も、ユラの歌を記録の奥にしまっている。" }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "envoy_note_signal",
+      "title": "氷の下の歌",
+      "text": [
+        "九十年ほど前、ニュクスの氷の下から、歌のような信号が届いた。",
+        "はじめは雑音だと思われた。だが、同じ節が何度もくり返されていた。",
+        "人々は返事として、言葉と絵と歌をひとまとめにして送った。"
+      ]
+    },
+    {
+      "id": "envoy_note_letters",
+      "title": "ゆっくりの手紙",
+      "text": [
+        "ニュクスまでは、光の速さで十一年。返事が届くまで、二十年余りかかる。",
+        "三度目の返事に、初めて人の言葉が混じっていた。「あいたい」と。",
+        "送り主は、人の側が信号につけた呼び名、ユラを、自分の名にした。"
+      ]
+    },
+    {
+      "id": "envoy_note_mission",
+      "title": "使節の船",
+      "text": [
+        "使節は一人と、船のAIだけ。大勢を送るほどの船も燃料も、月にはない。",
+        "長い渡りのあいだ、使節は冷凍睡眠で眠る。眠る体は、ほとんど年を取らない。",
+        "帰るころ、月では五十年か、それ以上が過ぎているはずだ。"
+      ]
+    },
+    {
+      "id": "envoy_note_yura",
+      "title": "ユラ",
+      "text": [
+        "温かい海に暮らす、大きくやわらかな生き物。体の縁が、かすかに光る。",
+        "目はない。水のふるえと、仲間の放つ光で、まわりを知る。",
+        "人よりずっと長く生きる。それでも、ユラはもう若くないという。"
+      ]
+    },
+    {
+      "id": "envoy_note_city",
+      "title": "氷の下の都",
+      "text": [
+        "ニュクスの厚い氷の下、温かい海の底にある都。",
+        "壁も床も、光る生き物でできている。星のない世界の、ただ一つの明かりだ。",
+        "人を迎えるために、空気で満たした広間が、何年もかけて作られていた。"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "envoy_end_return",
+      "title": "もう一度、氷の下へ",
+      "text": [
+        { "t": "{name}は、ふたたび{ship}に乗りこんだ。" },
+        { "t": "港の人々が、新しい贈り物を持ち寄ってくれた。歌も、石も、種も。" },
+        { "t": "ミサトは展望ドームの窓から、いつまでも手を振っていた。", "when": { "not": { "clock": "home", "gteYears": 55 } } },
+        { "t": "ミサトの名を刻んだ板に、いってきます、と声をかけた。", "when": { "clock": "home", "gteYears": 55 } },
+        { "t": "「また何十年もの旅ですね。わたしも、一緒に行きます」", "who": "ナナ" },
+        { "t": "氷の下では、ユラが待っている。待つのは、得意なのだから。" }
+      ]
+    },
+    {
+      "id": "envoy_end_word",
+      "title": "とどく言葉",
+      "text": [
+        { "t": "{name}は、計画の一員になった。" },
+        { "t": "最初の便りには、港のざわめきと、子どもたちの笑い声を入れた。" },
+        { "t": "返事が届くのは、二十年余り先だ。そのころ、自分はもう若くない。" },
+        { "t": "返事はきっと、あの若い一人の声で始まるのだろう。", "when": { "flag": "envoy_bridge" } },
+        { "t": "それでいい。言葉は、時を越えて届く。ユラが、それを教えてくれた。" }
+      ]
+    },
+    {
+      "id": "envoy_end_home",
+      "title": "胸の中の海",
+      "text": [
+        { "t": "{name}は、月の港の小さな部屋で暮らしはじめた。" },
+        { "t": "果たせなかった約束を、ときどき思い出す。", "when": { "flag": "envoy_promise_return" } },
+        { "t": "ユラへの便りは、計画の若い人たちに託した。", "when": { "flag": "envoy_promise_word" } },
+        { "t": "歌う貝は、枕元に置いてある。耳に当てれば、今も歌っている。", "when": { "flag": "envoy_back_song" } },
+        { "t": "光る小石は窓辺で、今も紫にほのかに光っている。", "when": { "flag": "envoy_back_light" } },
+        { "t": "声の手紙は、計画の記録庫に、大切に納められた。", "when": { "flag": "envoy_back_letter" } },
+        { "t": "遠い氷の下に、友がいる。それだけで、宇宙は少し温かかった。" }
+      ]
+    }
+  ]
+}

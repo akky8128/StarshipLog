@@ -4,5 +4,5 @@
   { "id": "fuel_cell", "name": "予備燃料", "kind": "consumable", "desc": "燃料を20補給する。", "price": 35, "use": [{ "stat": "fuel", "add": 20 }] },
   { "id": "suit", "name": "防護服", "kind": "equipment", "desc": "危険な地形を歩いても傷を負わない。", "price": 80, "perks": { "hazardImmune": true } },
   { "id": "rebreather", "name": "再呼吸器", "kind": "equipment", "desc": "地上で酸素の減りが半分になる。", "price": 90, "perks": { "oxygenEvery": 2 } },
-  { "id": "hull_plate", "name": "装甲板", "kind": "equipment", "desc": "小惑星帯で受ける傷が半分になる。", "price": 70, "perks": { "shield": 0.5 } }
+  { "id": "hull_plate", "name": "装甲板", "kind": "equipment", "desc": "航路の危険を突っ切る時の傷が半分になる。", "price": 70, "perks": { "shield": 0.5 } }
 ]

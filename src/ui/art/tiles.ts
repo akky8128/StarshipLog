@@ -1,4 +1,4 @@
-import type { Area } from '../../data/schema'
+import type { Area } from '../../engine/area'
 import { noise, shade, type Painter } from './paint'
 import type { GroundTheme } from './themes'
 

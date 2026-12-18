@@ -1,0 +1,373 @@
+[
+  {
+    "id": "exodus_ship",
+    "text": [
+      { "t": "{ship}の船室。{kinref}が、窓ぎわの席にいる。" },
+      { "t": "まだ、火星でやり残したことがある。", "when": { "chapter": "pack" } },
+      { "t": "出航の支度は済んだ。窓の向こうで、古い着陸塔が夕日を受けている。", "when": { "all": [{ "chapter": "voyage" }, { "stop": "start" }] } },
+      { "t": "燃料と航路を確かめる。{stop:goal}までは、まだ遠い。", "when": { "all": [{ "chapter": "voyage" }, { "not": { "stop": "start" } }] } },
+      { "t": "窓の外に、境目の町の灯りが見える。", "when": { "stop": "goal" } }
+    ],
+    "choices": [
+      { "label": "{kincall}と話す", "next": "exodus_ship_talk_{kin}" },
+      {
+        "label": "出航する",
+        "when": { "all": [{ "landed": true }, { "not": { "chapter": "pack" } }, { "not": { "stop": "goal" } }] },
+        "effects": [{ "launch": true }]
+      },
+      { "label": "船を降りる", "when": { "landed": true } },
+      { "label": "航路図に戻る", "when": { "landed": false }, "effects": [{ "launch": true }] }
+    ]
+  },
+  {
+    "id": "exodus_ship_talk_daughter",
+    "enter": [
+      {
+        "if": { "all": [{ "chapter": "voyage" }, { "flag": "exodus_shiptalk", "is": false }] },
+        "then": [{ "flag": "exodus_shiptalk" }, { "counter": "exodus_bond", "add": 1 }]
+      }
+    ],
+    "text": [
+      { "t": "「サエおばさんに、ちゃんとさよなら言った？」", "who": "{kinwho}", "when": { "chapter": "pack" } },
+      {
+        "t": "「窓の外、星が流れてく。眠ってる間も、ずっとこう？」",
+        "who": "{kinwho}",
+        "when": { "all": [{ "chapter": "voyage" }, { "seen": "exodus_t_letter1", "is": false }] }
+      },
+      { "t": "「……わたし、ちゃんと起きられるかな」", "who": "{kinwho}", "when": { "all": [{ "chapter": "voyage" }, { "seen": "exodus_t_letter1", "is": false }] } },
+      { "t": "「サエおばさんの手紙、もう一回聞かせて」", "who": "{kinwho}", "when": { "all": [{ "chapter": "voyage" }, { "seen": "exodus_t_letter1" }] } },
+      { "t": "「おばさんの声、ずっと覚えていたいの」", "who": "{kinwho}", "when": { "all": [{ "chapter": "voyage" }, { "seen": "exodus_t_letter1" }] } },
+      { "t": "「ここの夕陽、いつまで見てても沈まないね」", "who": "{kinwho}", "when": { "any": [{ "chapter": "settle" }, { "chapter": "last" }] } },
+      { "t": "ノノは、また窓の外に目を戻した。" }
+    ],
+    "choices": [{ "label": "話を終える", "next": "exodus_ship" }]
+  },
+  {
+    "id": "exodus_ship_talk_son",
+    "enter": [
+      {
+        "if": { "all": [{ "chapter": "voyage" }, { "flag": "exodus_shiptalk", "is": false }] },
+        "then": [{ "flag": "exodus_shiptalk" }, { "counter": "exodus_bond", "add": 1 }]
+      }
+    ],
+    "text": [
+      { "t": "「まだ行かないの。……別に、急かしてないけど」", "who": "{kinwho}", "when": { "chapter": "pack" } },
+      { "t": "「火星、もう点にしか見えないな」", "who": "{kinwho}", "when": { "all": [{ "chapter": "voyage" }, { "seen": "exodus_t_letter1", "is": false }] } },
+      { "t": "「向こうって、俺くらいのやつ、いんの？」", "who": "{kinwho}", "when": { "all": [{ "chapter": "voyage" }, { "seen": "exodus_t_letter1", "is": false }] } },
+      { "t": "「おばさんの手紙、俺のこと何か言ってた？」", "who": "{kinwho}", "when": { "all": [{ "chapter": "voyage" }, { "seen": "exodus_t_letter1" }] } },
+      { "t": "「……ふうん。そっか」", "who": "{kinwho}", "when": { "all": [{ "chapter": "voyage" }, { "seen": "exodus_t_letter1" }] } },
+      { "t": "「ここの風、ずっと同じ向きなんだな。変なの」", "who": "{kinwho}", "when": { "any": [{ "chapter": "settle" }, { "chapter": "last" }] } },
+      { "t": "イツキは、端末の画面に目を戻した。" }
+    ],
+    "choices": [{ "label": "話を終える", "next": "exodus_ship" }]
+  },
+  {
+    "id": "exodus_ship_talk_mother",
+    "enter": [
+      {
+        "if": { "all": [{ "chapter": "voyage" }, { "flag": "exodus_shiptalk", "is": false }] },
+        "then": [{ "flag": "exodus_shiptalk" }, { "counter": "exodus_bond", "add": 1 }]
+      }
+    ],
+    "text": [
+      { "t": "「サエには会えたかい。あの子は、強がるからね」", "who": "{kinwho}", "when": { "chapter": "pack" } },
+      { "t": "「船の中は静かだね。眠くなってくるよ」", "who": "{kinwho}", "when": { "all": [{ "chapter": "voyage" }, { "seen": "exodus_t_letter1", "is": false }] } },
+      { "t": "「父さんにも、この眺めを見せたかったねえ」", "who": "{kinwho}", "when": { "all": [{ "chapter": "voyage" }, { "seen": "exodus_t_letter1", "is": false }] } },
+      { "t": "「サエの手紙、何度でも聞きたくなるね」", "who": "{kinwho}", "when": { "all": [{ "chapter": "voyage" }, { "seen": "exodus_t_letter1" }] } },
+      { "t": "「あの子の声を、こんなに遠くで聞くなんて」", "who": "{kinwho}", "when": { "all": [{ "chapter": "voyage" }, { "seen": "exodus_t_letter1" }] } },
+      { "t": "「この年で、畑仕事を一から覚えるとはねえ」", "who": "{kinwho}", "when": { "any": [{ "chapter": "settle" }, { "chapter": "last" }] } },
+      { "t": "母は、窓の外のまぶしさに目を細めた。" }
+    ],
+    "choices": [{ "label": "話を終える", "next": "exodus_ship" }]
+  },
+  {
+    "id": "exodus_t_radio",
+    "text": [
+      { "t": "火星の空を昇っていく途中、通信の灯がともった。旧着陸塔からだ。" },
+      { "t": "「こちら旧着陸塔。{ship}、聞こえる？」", "who": "サエ" },
+      { "t": "「針路よし、風よし。……一度、言ってみたかったんだ」", "who": "サエ" },
+      { "t": "「サエおばさん！ 聞こえるよ！」", "who": "{kinwho}", "when": { "pick": "kin", "is": "daughter" } },
+      { "t": "イツキが、通信機のほうへ少しだけ身を乗り出した。", "when": { "pick": "kin", "is": "son" } },
+      { "t": "「サエ、体に気をつけるんだよ。ちゃんと食べるんだよ」", "who": "{kinwho}", "when": { "pick": "kin", "is": "mother" } },
+      { "t": "「いってらっしゃい。……元気でね」", "who": "サエ" }
+    ],
+    "choices": [
+      { "label": "いってきます、と返す", "effects": [{ "counter": "exodus_past", "add": 1 }], "next": "exodus_t_leave" },
+      { "label": "さよなら、と返す", "next": "exodus_t_leave" }
+    ]
+  },
+  {
+    "id": "exodus_t_leave",
+    "text": [
+      { "t": "通信は、やがて雑音の中に消えていった。" },
+      { "t": "{ship}が火星を離れていく。窓の下で、赤い星が小さくなる。" },
+      { "t": "古い着陸塔の灯が、一度だけ瞬いた気がした。" },
+      { "t": "「サエおばさん、見てるかな。手、振ってるかな」", "who": "{kinwho}", "when": { "pick": "kin", "is": "daughter" } },
+      { "t": "イツキは窓に背を向けて、端末の画面ばかり見ていた。", "when": { "pick": "kin", "is": "son" } },
+      { "t": "「あそこにね、父さんのお墓があるんだよ」", "who": "{kinwho}", "when": { "pick": "kin", "is": "mother" } },
+      { "t": "火星は、もう指先ほどの大きさになった。" }
+    ],
+    "choices": [{ "label": "火星が見えなくなるまで見ている", "effects": [{ "counter": "exodus_past", "add": 1 }] }, { "label": "窓を閉じて、前を向く" }]
+  },
+  {
+    "id": "exodus_t_sleep",
+    "enter": [{ "note": "exodus_note_sleep" }],
+    "text": [
+      { "t": "星系の外へ出る長い跳躍の前に、冷凍睡眠の支度をする。" },
+      { "t": "並んだ二つの睡眠槽が、白い冷気を吐いている。" },
+      { "t": "眠っている間、船は自分で航路をたどる。目覚めるのは、次の星系の手前だ。" },
+      { "t": "「……やっぱり、こわい。起きられなかったらどうするの」", "who": "{kinwho}", "when": { "pick": "kin", "is": "daughter" } },
+      { "t": "「別に平気だし。……先に入る？ いや、やっぱ後でいい」", "who": "{kinwho}", "when": { "pick": "kin", "is": "son" } },
+      { "t": "「この年で眠ったら、そのまま起きないかもしれないねえ」", "who": "{kinwho}", "when": { "pick": "kin", "is": "mother" } },
+      { "t": "{kinref}は、睡眠槽の縁に手をかけたまま動かない。" }
+    ],
+    "choices": [
+      { "label": "手を握って、眠るまでそばにいる", "effects": [{ "flag": "exodus_sleep_hand" }, { "counter": "exodus_bond", "add": 1 }], "next": "exodus_t_sleep2" },
+      {
+        "label": "睡眠槽の仕組みを、一つずつ見せる",
+        "when": { "job": "engineer" },
+        "effects": [{ "flag": "exodus_sleep_job" }, { "counter": "exodus_bond", "add": 1 }],
+        "next": "exodus_t_sleep2"
+      },
+      {
+        "label": "脈を測って、大丈夫だと診てみせる",
+        "when": { "job": "doctor" },
+        "effects": [{ "flag": "exodus_sleep_job" }, { "counter": "exodus_bond", "add": 1 }],
+        "next": "exodus_t_sleep2"
+      },
+      {
+        "label": "何十回も眠った話をしてやる",
+        "when": { "job": "courier" },
+        "effects": [{ "flag": "exodus_sleep_job" }, { "counter": "exodus_bond", "add": 1 }],
+        "next": "exodus_t_sleep2"
+      },
+      { "label": "先に眠って、手本を見せる", "effects": [{ "flag": "exodus_sleep_first" }], "next": "exodus_t_sleep2" }
+    ]
+  },
+  {
+    "id": "exodus_t_sleep2",
+    "text": [
+      { "t": "{kinref}の手を握る。冷たさが、指先からゆっくり上ってくる。", "when": { "flag": "exodus_sleep_hand" } },
+      { "t": "冷却の管、目覚ましの回路、予備の電源。{kinref}は黙って聞いていた。", "when": { "all": [{ "flag": "exodus_sleep_job" }, { "job": "engineer" }] } },
+      { "t": "脈は落ち着いている。そう告げると、{kinref}は小さく息をついた。", "when": { "all": [{ "flag": "exodus_sleep_job" }, { "job": "doctor" }] } },
+      { "t": "眠って起きたら、もう着いている。いつもそうだった、と話した。", "when": { "all": [{ "flag": "exodus_sleep_job" }, { "job": "courier" }] } },
+      { "t": "先に横たわる。ふたが閉まる前に、{kinref}の不安げな顔が見えた。", "when": { "flag": "exodus_sleep_first" } },
+      { "t": "ふたが閉まり、白い霧が満ちてくる。" },
+      { "t": "意識が、白い霧の中へ沈んでいく。" }
+    ],
+    "choices": [{ "label": "眠りにつく", "next": "exodus_t_dream" }]
+  },
+  {
+    "id": "exodus_t_dream",
+    "text": [
+      { "t": "夢を見た。火星の温室で、幼いサエが豆の葉に水をやっている。" },
+      { "t": "「ねえ、この豆、いつか宇宙でも育つかな」", "who": "幼いサエ" },
+      { "t": "幼い自分が、ジョウロを抱えてその隣に立っていた。" },
+      { "t": "答えようとしても、声が出ない。温室のガラスが、白く曇っていく。" },
+      { "t": "遠くで、目覚ましの柔らかな音が鳴っている。" }
+    ],
+    "choices": [{ "label": "目を開ける", "next": "exodus_t_wake" }]
+  },
+  {
+    "id": "exodus_t_wake",
+    "text": [
+      { "t": "睡眠槽のふたが開き、冷たい霧が床を這っていく。" },
+      { "t": "目が覚めた。体が重く、指先がまだ冷たい。" },
+      { "t": "船の時計は{shiptime}、故郷の時計は{hometime}を指している。" },
+      { "t": "となりの槽で、ノノが小さなくしゃみをした。", "when": { "pick": "kin", "is": "daughter" } },
+      { "t": "となりの槽から、イツキの寝ぼけた声が聞こえた。", "when": { "pick": "kin", "is": "son" } },
+      { "t": "となりの槽の母は、しばらく目を開けたまま天井を見ていた。", "when": { "pick": "kin", "is": "mother" } },
+      { "t": "中継局から、溜まっていた手紙が届いている。差出人は、サエ。" }
+    ],
+    "choices": [{ "label": "手紙を開く", "effects": [{ "note": "exodus_note_letters" }], "next": "exodus_t_letter1" }]
+  },
+  {
+    "id": "exodus_t_letter1",
+    "text": [
+      { "t": "日付は、火星を発ってひと月後。画面の中で、サエが手を振った。" },
+      { "t": "「元気？ 塔から、{ship}の光が消えるまで見てたよ」", "who": "サエ" },
+      { "t": "「約束どおり書いてる。そっちも、ちゃんと書いてよね」", "who": "サエ", "when": { "flag": "exodus_promise" } },
+      { "t": "「待たないって言ったのに、書いちゃった。最初の一通だけ」", "who": "サエ", "when": { "flag": "exodus_release" } },
+      { "t": "「あの時、何も言わなかったね。わたしも、言えなかった」", "who": "サエ", "when": { "flag": "exodus_hug" } },
+      { "t": "「{kincall}にもよろしくね。じゃあ、またね」", "who": "サエ" },
+      { "t": "手紙はそこで終わっていた。故郷では、もう{homeyears}年が過ぎている。" }
+    ],
+    "choices": [
+      {
+        "label": "今の暮らしを、正直に書き送る",
+        "effects": [{ "flag": "exodus_reply_true" }, { "counter": "exodus_past", "add": 1 }, { "log": "旅のことを、姉に正直に書き送った" }],
+        "next": "exodus_t_reply"
+      },
+      { "label": "もう待たなくていい、と返す", "effects": [{ "flag": "exodus_reply_free" }, { "log": "もう待たなくていい、と姉に返した" }], "next": "exodus_t_reply" },
+      { "label": "返事を書かずにおく", "effects": [{ "flag": "exodus_reply_none" }, { "log": "姉の手紙に、返事を書けなかった" }], "next": "exodus_t_reply" }
+    ]
+  },
+  {
+    "id": "exodus_t_reply",
+    "text": [
+      { "t": "旅のことを書いた。眠りの冷たさ、{kinref}のこと、窓の外の星。", "when": { "flag": "exodus_reply_true" } },
+      { "t": "書き終えてから思う。これが届くころ、サエはいくつだろう。", "when": { "flag": "exodus_reply_true" } },
+      { "t": "短く書いた。ありがとう。もう待たなくていい。元気で。", "when": { "flag": "exodus_reply_free" } },
+      { "t": "送信の灯が消えるまで、しばらく指を離せなかった。", "when": { "flag": "exodus_reply_free" } },
+      { "t": "何度か書きかけて、消した。何を書いても、遅すぎる気がした。", "when": { "flag": "exodus_reply_none" } },
+      { "t": "画面の中で、サエの笑顔が止まったままになっている。", "when": { "flag": "exodus_reply_none" } },
+      { "t": "窓の外を、知らない星がゆっくり流れていく。" }
+    ],
+    "choices": [{ "label": "{kincall}のほうを見る", "next": "exodus_t_kinletter" }]
+  },
+  {
+    "id": "exodus_t_kinletter",
+    "text": [
+      { "t": "ノノにも手紙が来ていた。同じ組だった子からだ。", "when": { "pick": "kin", "is": "daughter" } },
+      { "t": "「ノノちゃんがいないと、班の発表がたいへんです、だって」", "who": "{kinwho}", "when": { "pick": "kin", "is": "daughter" } },
+      { "t": "イツキにも手紙が来ていた。仲のよかった友だちからだ。", "when": { "pick": "kin", "is": "son" } },
+      { "t": "「あいつ、もう学校を出たってさ。……早えよ」", "who": "{kinwho}", "when": { "pick": "kin", "is": "son" } },
+      { "t": "母にも手紙が来ていた。昔、隣に住んでいた人からだ。", "when": { "pick": "kin", "is": "mother" } },
+      { "t": "「温室の前のベンチ、まだあるってさ。誰が座ってるんだろうね」", "who": "{kinwho}", "when": { "pick": "kin", "is": "mother" } },
+      { "t": "{kinref}は手紙を胸に抱えたまま、しばらく動かなかった。" }
+    ],
+    "choices": [{ "label": "隣に座る" }, { "label": "そっとしておく" }]
+  },
+  {
+    "id": "exodus_t_night",
+    "text": [
+      { "t": "二度目の長い眠りから覚めた。ヘスペラまで、あと二日。" },
+      { "t": "船の時計は{shiptime}、故郷の時計は{hometime}を指している。" },
+      { "t": "灯りを落とした船室で、{kinref}がひとり起きていた。" },
+      { "t": "{kinref}の膝の上には、畳んだ毛布がのったままだ。" },
+      { "t": "隣に座ると、{kinref}はしばらくして口を開いた。" }
+    ],
+    "choices": [{ "label": "話を聞く", "next": "exodus_t_night_{kin}" }]
+  },
+  {
+    "id": "exodus_t_night_daughter",
+    "text": [
+      { "t": "「火星の夢を見たの。温室で、サエおばさんと豆をとってた」", "who": "{kinwho}" },
+      { "t": "「起きたら、なんにもなかった。窓の外、まっくらで」", "who": "{kinwho}" },
+      { "t": "「サエおばさん、もう、おばあちゃんになったかな」", "who": "{kinwho}" },
+      { "t": "「ねえ、どうしてヘスペラに行くの。火星じゃだめだったの？」", "who": "{kinwho}" },
+      { "t": "答えを待つ目が、まっすぐこちらを見ている。" }
+    ],
+    "choices": [
+      {
+        "label": "本当の理由を話す",
+        "effects": [{ "flag": "exodus_night_true" }, { "counter": "exodus_bond", "add": 1 }, { "log": "旅立った本当の理由を、{kin}に話した" }],
+        "next": "exodus_t_night_end"
+      },
+      {
+        "label": "抱き寄せて、一緒に眠る",
+        "effects": [{ "flag": "exodus_night_warm" }, { "counter": "exodus_bond", "add": 1 }, { "log": "{kin}を抱き寄せて、一緒に眠った" }],
+        "next": "exodus_t_night_end"
+      },
+      { "label": "向こうはいい所だ、とだけ言う", "effects": [{ "flag": "exodus_night_cut" }, { "log": "向こうはいい所だ、とだけ言った" }], "next": "exodus_t_night_end" }
+    ]
+  },
+  {
+    "id": "exodus_t_night_son",
+    "text": [
+      { "t": "「着いたら、もう引き返せないんだよな」", "who": "{kinwho}" },
+      { "t": "「俺さ、まだ怒ってるから。勝手に決めたこと」", "who": "{kinwho}" },
+      { "t": "「……でも、ちょっと楽しみなのも、なんかむかつく」", "who": "{kinwho}" },
+      { "t": "「向こうで、うまくやれる気がしないんだよ」", "who": "{kinwho}" },
+      { "t": "暗がりで、イツキの顔はよく見えなかった。" }
+    ],
+    "choices": [
+      {
+        "label": "勝手に決めたことを謝る",
+        "effects": [{ "flag": "exodus_night_true" }, { "counter": "exodus_bond", "add": 1 }, { "log": "勝手に決めたことを、{kin}に謝った" }],
+        "next": "exodus_t_night_end"
+      },
+      {
+        "label": "こっちも怖いんだ、と言い返す",
+        "effects": [{ "flag": "exodus_night_argue" }, { "counter": "exodus_bond", "add": 1 }, { "log": "{kin}と、本音でぶつかった" }],
+        "next": "exodus_t_night_end"
+      },
+      { "label": "黙って、話を終わらせる", "effects": [{ "flag": "exodus_night_cut" }, { "log": "何も言わずに、話を終わらせた" }], "next": "exodus_t_night_end" }
+    ]
+  },
+  {
+    "id": "exodus_t_night_mother",
+    "text": [
+      { "t": "「眠ってる間に、父さんの夢を見たよ」", "who": "{kinwho}" },
+      { "t": "「サエはもう、あの頃のわたしくらいの年だろうね」", "who": "{kinwho}" },
+      { "t": "「向こうに着いても、わたしはそう長くない。分かってるだろう」", "who": "{kinwho}" },
+      { "t": "「荷物になるために、ついてきたんじゃないんだけどね」", "who": "{kinwho}" },
+      { "t": "母は膝の上で手を組んだまま、窓の外を見ていた。" }
+    ],
+    "choices": [
+      {
+        "label": "来てくれてよかった、と伝える",
+        "effects": [{ "flag": "exodus_night_true" }, { "counter": "exodus_bond", "add": 1 }, { "log": "来てくれてよかったと、{kin}に伝えた" }],
+        "next": "exodus_t_night_end"
+      },
+      {
+        "label": "弱気なことを言うな、と叱る",
+        "effects": [{ "flag": "exodus_night_argue" }, { "counter": "exodus_bond", "add": 1 }, { "log": "弱気になるなと、{kin}と言い合った" }],
+        "next": "exodus_t_night_end"
+      },
+      { "label": "疲れているだけだと流す", "effects": [{ "flag": "exodus_night_cut" }, { "log": "{kin}の言葉を、聞き流した" }], "next": "exodus_t_night_end" }
+    ]
+  },
+  {
+    "id": "exodus_t_night_end",
+    "text": [
+      { "t": "古い町で先細る暮らしが怖かったこと。一から始めたかったこと。", "when": { "all": [{ "flag": "exodus_night_true" }, { "pick": "kin", "is": "daughter" }] } },
+      { "t": "勝手だった、と頭を下げた。イツキは、長いこと黙っていた。", "when": { "all": [{ "flag": "exodus_night_true" }, { "pick": "kin", "is": "son" }] } },
+      { "t": "来てくれてよかった。そう言うと、母は小さく鼻をすすった。", "when": { "all": [{ "flag": "exodus_night_true" }, { "pick": "kin", "is": "mother" }] } },
+      { "t": "腕の中で、やがて小さな寝息が聞こえはじめた。", "when": { "flag": "exodus_night_warm" } },
+      { "t": "声が大きくなり、やがて二人とも黙った。それから、少しだけ笑った。", "when": { "flag": "exodus_night_argue" } },
+      { "t": "{kinref}は何か言いかけて、やめた。灯りを消すと、寝息だけが残った。", "when": { "flag": "exodus_night_cut" } },
+      { "t": "窓の外で、赤い小さな星が、少しずつ大きくなっていく。" }
+    ],
+    "choices": [{ "label": "朝を待つ", "next": "exodus_t_letter2" }]
+  },
+  {
+    "id": "exodus_t_letter2",
+    "text": [
+      { "t": "朝。ヘスペラの中継局から、手紙が一通届いた。" },
+      { "t": "差出人はサエ。あの返事が、届いていたのだ。", "when": { "flag": "exodus_reply_true" } },
+      { "t": "差出人はサエ。待たなくていい、と返したはずの。", "when": { "flag": "exodus_reply_free" } },
+      { "t": "差出人はサエ。こちらは一度も、返事を出していないのに。", "when": { "flag": "exodus_reply_none" } },
+      { "t": "画面の中のサエは、真っ白になった髪をきれいに結っていた。", "when": { "clock": "home", "gteYears": 30 } },
+      { "t": "画面の中のサエの髪には、白いものが混じっていた。", "when": { "not": { "clock": "home", "gteYears": 30 } } },
+      { "t": "故郷では、あれから{homeyears}年が過ぎていた。" }
+    ],
+    "choices": [{ "label": "再生する", "next": "exodus_t_letter2b" }]
+  },
+  {
+    "id": "exodus_t_letter2b",
+    "text": [
+      { "t": "画面の中で、サエが少し照れたように笑った。" },
+      { "t": "「返事、届いたよ。何度も読んだ。{kincall}は元気？」", "who": "サエ", "when": { "flag": "exodus_reply_true" } },
+      { "t": "「待たなかったよ。ちゃんと、こっちで生きた。安心して」", "who": "サエ", "when": { "flag": "exodus_reply_free" } },
+      { "t": "「返事は来ないけど、届かないだけだと思うことにした」", "who": "サエ", "when": { "flag": "exodus_reply_none" } },
+      { "t": "「温室の豆は、町の子たちと育ててる。鍵、ありがとう」", "who": "サエ", "when": { "flag": "exodus_key" } },
+      { "t": "「持っていった豆、そっちの土でも育つといいね」", "who": "サエ", "when": { "flag": "exodus_seeds" } },
+      { "t": "「写真帳のかわりに、新しい写真を撮ったよ。送るね」", "who": "サエ", "when": { "flag": "exodus_album" } }
+    ],
+    "choices": [{ "label": "続きを聞く", "next": "exodus_t_letter2c" }]
+  },
+  {
+    "id": "exodus_t_letter2c",
+    "text": [
+      { "t": "「温室はね、孫たちが継いでくれた。わたしは、見てるだけ」", "who": "サエ", "when": { "clock": "home", "gteYears": 30 } },
+      { "t": "「塔は、とうとう取り壊すんだって。最後の日まで、空を見てたよ」", "who": "サエ", "when": { "not": { "clock": "home", "gteYears": 30 } } },
+      { "t": "「火星の空はね、相変わらず。赤くて、夕方だけ青い」", "who": "サエ" },
+      { "t": "「そっちの夕陽の話、いつか聞かせて。……なんてね」", "who": "サエ" },
+      { "t": "「次の手紙が届くころ、わたしがいるか分からない。だから、元気でね」", "who": "サエ" },
+      { "t": "通信はそこで終わった。画面に、サエの笑顔だけが残った。" }
+    ],
+    "choices": [{ "label": "通信を閉じる", "next": "exodus_t_letter2_end" }]
+  },
+  {
+    "id": "exodus_t_letter2_end",
+    "text": [
+      { "t": "気づくと、{kinref}がそっと隣に来ていた。", "when": { "counter": "exodus_bond", "gte": 4 } },
+      { "t": "船室の奥で、{kinref}が寝返りを打つ音がした。", "when": { "counter": "exodus_bond", "lte": 3 } },
+      { "t": "窓の外に、赤い星と、その光を半身に受けた惑星が見えてきた。" },
+      { "t": "赤い星の光が、船室の壁を淡く染めはじめた。" },
+      { "t": "中継局への送信は、着陸までなら、まだ間に合う。" }
+    ],
+    "choices": [{ "label": "最後の返事を送る", "effects": [{ "flag": "exodus_lastword" }, { "counter": "exodus_past", "add": 1 }] }, { "label": "返事はせず、胸にしまう" }]
+  }
+]

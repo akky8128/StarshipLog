@@ -1,5 +1,4 @@
 import type { GameData } from '../data/schema'
-import { pickName } from '../engine/picks'
 import type { Records } from '../engine/records'
 import type { UiContext } from './app'
 import { button, h, windowBox } from './dom'
@@ -10,42 +9,54 @@ function section(title: string, ...children: (HTMLElement | null)[]): HTMLElemen
   return h('section', { class: 'record-section' }, h('h2', {}, title), ...children)
 }
 
-/** 物語ごとの結末と、判明した秘密（正体など） */
-function storySection(data: GameData, records: Records, storyId: string): HTMLElement {
-  const story = data.stories[storyId]
-  if (!story) return h('div')
-  const played = records.stories.includes(storyId)
-  const seen = story.endings.filter((e) => records.endings[e.id]).length
-  const secrets = Object.entries(story.picks).flatMap(([key, options]) =>
-    options.map((o) => (records.learned.includes(`${key}:${o.id}`) ? h('li', {}, h('strong', {}, o.name), o.desc ? h('div', { class: 'list-desc' }, o.desc) : null) : h('li', { class: 'unknown' }, UNKNOWN))),
-  )
+/** 依頼（シナリオ）ごとの、見た結末 */
+function scenarioSection(data: GameData, records: Records, id: string): HTMLElement | null {
+  const scenario = data.scenarios[id]
+  if (!scenario) return null
+  const played = records.scenarios.includes(id)
+  const seen = scenario.endings.filter((e) => records.endings[e.id]).length
   return section(
-    played ? `${story.name}（結末 ${seen} / ${story.endings.length}）` : `${UNKNOWN}（まだ遊んでいない物語）`,
-    played ? h('p', { class: 'list-desc' }, story.tagline) : null,
+    played ? `${scenario.name}（結末 ${seen} / ${scenario.endings.length}）` : `${UNKNOWN}（まだ受けていない依頼）`,
+    played ? h('p', { class: 'list-desc' }, scenario.tagline) : null,
     played
       ? h(
           'ul',
           { class: 'record-list columns' },
-          story.endings.map((e) => {
+          scenario.endings.map((e) => {
             const count = records.endings[e.id]
             return h('li', { class: count ? '' : 'unknown' }, count ? `${e.title}（${count}回）` : UNKNOWN)
           }),
         )
       : null,
-    played && secrets.length > 0 ? h('ul', { class: 'record-list' }, secrets) : null,
   )
 }
 
-function alienSection(data: GameData, records: Records): HTMLElement {
+/** 道中の出来事と、見た結び */
+function eventSection(data: GameData, records: Records): HTMLElement | null {
+  const events = Object.values(data.events)
+  if (events.length === 0) return null
   return section(
-    '異星の存在の図鑑',
+    '道中の出来事',
     h(
       'ul',
       { class: 'record-list' },
-      data.world.aliens.map((a) =>
-        records.aliens.includes(a.id)
-          ? h('li', {}, h('strong', {}, a.name), h('div', { class: 'list-desc' }, a.ecology), h('div', { class: 'list-desc' }, `禁忌：${a.taboo}`))
-          : h('li', { class: 'unknown' }, UNKNOWN),
+      events.map((ev) => {
+        const seen = ev.outcomes.filter((o) => records.outcomes.includes(o.id))
+        if (seen.length === 0) return h('li', { class: 'unknown' }, `${UNKNOWN}（結び 0 / ${ev.outcomes.length}）`)
+        return h('li', {}, h('strong', {}, ev.name), `（結び ${seen.length} / ${ev.outcomes.length}）`, h('div', { class: 'list-desc' }, seen.map((o) => o.title).join('　／　')))
+      }),
+    ),
+  )
+}
+
+function systemSection(data: GameData, records: Records): HTMLElement {
+  return section(
+    '訪れた星系',
+    h(
+      'ul',
+      { class: 'record-list columns' },
+      Object.values(data.systems).map((s) =>
+        records.systems.includes(s.id) ? h('li', {}, h('strong', {}, s.name), h('div', { class: 'list-desc' }, s.desc)) : h('li', { class: 'unknown' }, UNKNOWN),
       ),
     ),
   )
@@ -53,12 +64,15 @@ function alienSection(data: GameData, records: Records): HTMLElement {
 
 function recentSection(data: GameData, records: Records): HTMLElement | null {
   if (records.recent.length === 0) return null
+  const jobName = (id: string) => data.world.jobs.find((j) => j.id === id)?.name ?? id
   return section(
     '最近の旅',
     h(
       'ul',
       { class: 'record-list' },
-      records.recent.map((r) => h('li', {}, `${r.date}　${r.name}：${data.stories[r.story]?.name ?? r.story}　→　${data.endings[r.ending]?.title ?? r.ending}`)),
+      records.recent.map((r) =>
+        h('li', {}, `${r.date}　${r.name}（${jobName(r.job)}）：${data.scenarios[r.scenario]?.name ?? r.scenario}　→　${data.endings[r.ending]?.title ?? r.ending}`),
+      ),
     ),
   )
 }
@@ -77,7 +91,6 @@ export function renderRecords(ctx: UiContext): HTMLElement {
           button('やめる', () => actions.askConfirm(null), { class: 'btn small' }),
         )
       : null
-  const histories = data.world.histories.map((hi) => (records.histories.includes(hi.id) ? pickName(data, '', 'history', hi.id) : UNKNOWN))
   return h(
     'div',
     { class: 'screen records-screen' },
@@ -85,9 +98,9 @@ export function renderRecords(ctx: UiContext): HTMLElement {
       'records',
       h('h1', {}, '航海の記録'),
       h('p', {}, `旅に出た回数：${records.runs}回`),
-      ...Object.keys(data.stories).map((id) => storySection(data, records, id)),
-      alienSection(data, records),
-      section('知った時代', h('ul', { class: 'record-list' }, histories.map((n) => h('li', { class: n === UNKNOWN ? 'unknown' : '' }, n)))),
+      ...Object.keys(data.scenarios).map((id) => scenarioSection(data, records, id)),
+      eventSection(data, records),
+      systemSection(data, records),
       recentSection(data, records),
       h(
         'div',

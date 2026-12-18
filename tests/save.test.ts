@@ -1,168 +1,96 @@
 import { describe, expect, it } from 'vitest'
-import { EMPTY_RECORDS, MAX_RECENT, finishRunRecord, startRunRecord, syncRecords } from '../src/engine/records'
-import { createRun } from '../src/engine/run'
-import {
-  BROKEN_RUN_KEY,
-  RECORDS_KEY,
-  RUN_KEY,
-  clearRun,
-  discardBrokenRun,
-  loadRecords,
-  loadRun,
-  saveRecords,
-  saveRun,
-  type KeyValueStore,
-} from '../src/engine/save'
-import { fixtureData } from './fixture'
+import { finishRunRecord, lastScenario, startRunRecord, syncRecords, EMPTY_RECORDS } from '../src/engine/records'
+import { BROKEN_RUN_KEY, RECORDS_KEY, RUN_KEY, clearRun, discardBrokenRun, loadRecords, loadRun, saveRecords, saveRun, type KeyValueStore } from '../src/engine/save'
+import { currentArea } from '../src/engine/area'
+import { fixtureData, startRun } from './fixture'
 
 const data = fixtureData()
 
-function memoryStore(): KeyValueStore & { map: Map<string, string> } {
-  const map = new Map<string, string>()
+function memoryStore(initial: Record<string, string> = {}): KeyValueStore & { dump(): Record<string, string> } {
+  const items = new Map(Object.entries(initial))
   return {
-    map,
-    getItem: (k) => map.get(k) ?? null,
-    setItem: (k, v) => void map.set(k, v),
-    removeItem: (k) => void map.delete(k),
+    getItem: (k) => items.get(k) ?? null,
+    setItem: (k, v) => void items.set(k, v),
+    removeItem: (k) => void items.delete(k),
+    dump: () => Object.fromEntries(items),
   }
 }
 
-describe('セーブ', () => {
-  it('保存した周をそのまま読み込める', () => {
+const loadFrom = (run: object) => loadRun(memoryStore({ [RUN_KEY]: JSON.stringify(run) }), data)
+
+describe('保存', () => {
+  it('遊び方と、地上にいるかどうかが食い違う保存は読めない', () => {
+    const run = startRun(data)
+    expect(loadFrom({ ...run, landed: false, mode: { kind: 'explore' } }).status).toBe('broken')
+    expect(loadFrom({ ...run, landed: true, mode: { kind: 'route' } }).status).toBe('broken')
+    expect(loadFrom({ ...run, landed: false, mode: { kind: 'route' } }).status).toBe('ok')
+  })
+
+  it('通った寄港地や危険な航路が、航路図に無い寄港地を指す保存は読めない', () => {
+    const run = startRun(data)
+    expect(loadFrom({ ...run, visited: ['n0a', 'n7c'] }).status).toBe('broken')
+    const route = { ...run.setup.route, hazards: { 'n0a>n7c': 'storm' } }
+    expect(loadFrom({ ...run, setup: { ...run.setup, route } }).status).toBe('broken')
+  })
+
+  it('地図の作り方が変わって、立っている所が壁や地図の外になっていたら、降り立った所へ戻す', () => {
+    const run = startRun(data)
+    const start = currentArea(run, data)?.start
+    const outside = loadFrom({ ...run, x: 400, y: 400 })
+    expect(outside.status === 'ok' && { x: outside.run.x, y: outside.run.y }).toEqual(start)
+    const ok = loadFrom(run)
+    expect(ok.status === 'ok' && ok.run).toEqual(run)
+  })
+
+  it('保存した周をそのまま読み戻せる', () => {
     const store = memoryStore()
-    const run = createRun('ソラ', 5, data)
+    const run = startRun(data)
     saveRun(store, run)
     expect(loadRun(store, data)).toEqual({ status: 'ok', run })
-  })
-
-  it('前の形の保存（記録が文字列だけ）も、新しい形にして読み込める', () => {
-    const store = memoryStore()
-    const run = createRun('ソラ', 5, data)
-    const { left: _left, seen: _seen, ...rest } = run
-    store.setItem(RUN_KEY, JSON.stringify({ ...rest, version: 2, log: ['古い記録'] }))
-    const loaded = loadRun(store, data)
-    expect(loaded.status).toBe('ok')
-    if (loaded.status !== 'ok') return
-    expect(loaded.run.version).toBe(3)
-    expect(loaded.run.seen).toEqual([])
-    expect(loaded.run.left).toEqual([])
-    expect(loaded.run.log).toEqual([{ text: '古い記録', choice: null, quote: null, place: null, area: null, side: false }])
-  })
-
-  it('保存がなければ none、壊れていれば broken', () => {
-    const store = memoryStore()
-    expect(loadRun(store, data).status).toBe('none')
-    store.setItem(RUN_KEY, '{ broken json')
-    expect(loadRun(store, data).status).toBe('broken')
-    store.setItem(RUN_KEY, JSON.stringify({ version: 1, hello: 'world' }))
-    expect(loadRun(store, data).status).toBe('broken')
-  })
-
-  it('今のデータにない場面を指す保存は読み込まない', () => {
-    const store = memoryStore()
-    const run = { ...createRun('ソラ', 5, data), mode: { kind: 'scene' as const, scene: 'deleted_scene' } }
-    saveRun(store, run)
-    expect(loadRun(store, data).status).toBe('broken')
-  })
-
-  it('今のデータにない物語・抽選・章を持つ保存は読み込まない', () => {
-    const store = memoryStore()
-    const run = createRun('ソラ', 5, data)
-    saveRun(store, { ...run, setup: { ...run.setup, picks: { ...run.setup.picks, identity: 'removed' } } })
-    expect(loadRun(store, data).status).toBe('broken')
-    saveRun(store, { ...run, setup: { ...run.setup, story: 'removed_story' } })
-    expect(loadRun(store, data).status).toBe('broken')
-    saveRun(store, { ...run, chapter: 'removed_chapter' })
-    expect(loadRun(store, data).status).toBe('broken')
-  })
-
-  it('保存の後に物語の場面が増えた・場所が消えた保存は読み込まない（場面が出ず詰むのを防ぐ）', () => {
-    const store = memoryStore()
-    const run = createRun('ソラ', 5, data)
-    const [first, ...rest] = Object.entries(run.setup.beats)
-    expect(first).toBeDefined()
-    const withoutBeat = { ...run, setup: { ...run.setup, beats: Object.fromEntries(rest) } }
-    saveRun(store, withoutBeat)
-    expect(loadRun(store, data).status).toBe('broken')
-    const lostPoi = { ...run, setup: { ...run.setup, beats: { ...run.setup.beats, [first?.[0] ?? '']: { poi: 'nowhere', slot: null } } } }
-    saveRun(store, lostPoi)
-    expect(loadRun(store, data).status).toBe('broken')
-    saveRun(store, { ...run, poi: 'nowhere' })
-    expect(loadRun(store, data).status).toBe('broken')
-  })
-
-  it('読み込むとき、記録の数を上限までに丸める', () => {
-    const store = memoryStore()
-    const run = createRun('ソラ', 5, data)
-    const entry = (i: number, side: boolean) => ({ text: `記録${i}`, choice: null, quote: null, place: null, area: null, side })
-    const log = [...Array.from({ length: 15 }, (_, i) => entry(i, false)), ...Array.from({ length: 4 }, (_, i) => entry(i, true))]
-    saveRun(store, { ...run, log })
-    const loaded = loadRun(store, data)
-    if (loaded.status !== 'ok') throw new Error('読み込めない')
-    expect(loaded.run.log.filter((l) => !l.side).map((l) => l.text)).toEqual(log.slice(3, 15).map((l) => l.text))
-    expect(loaded.run.log.filter((l) => l.side)).toHaveLength(2)
-  })
-
-  it('壊れた保存は消す前に控えを残す', () => {
-    const store = memoryStore()
-    store.setItem(RUN_KEY, '{ broken json')
-    discardBrokenRun(store)
-    expect(store.getItem(RUN_KEY)).toBeNull()
-    expect(store.getItem(BROKEN_RUN_KEY)).toBe('{ broken json')
-  })
-
-  it('周を消すと続きはなくなる', () => {
-    const store = memoryStore()
-    saveRun(store, createRun('ソラ', 5, data))
     clearRun(store)
-    expect(loadRun(store, data).status).toBe('none')
+    expect(loadRun(store, data)).toEqual({ status: 'none' })
+  })
+
+  it('第3版の新しい場所に保存し、第2版の保存は読まない', () => {
+    expect(RUN_KEY).toBe('starship-log/run/v3')
+    expect(RECORDS_KEY).toBe('starship-log/records/v3')
+    const store = memoryStore({ 'space-text-rpg/run/v2': '{"version":3}' })
+    expect(loadRun(store, data)).toEqual({ status: 'none' })
+  })
+
+  it('壊れた保存や、今のデータに無い場所を指す保存は読めない。控えに移して消せる', () => {
+    const run = startRun(data)
+    const broken = memoryStore({ [RUN_KEY]: '{oops' })
+    expect(loadRun(broken, data)).toEqual({ status: 'broken' })
+    const gone = memoryStore({ [RUN_KEY]: JSON.stringify({ ...run, node: 'n9z' }) })
+    expect(loadRun(gone, data)).toEqual({ status: 'broken' })
+    const lost = memoryStore({ [RUN_KEY]: JSON.stringify({ ...run, mode: { kind: 'scene', scene: 'nothing' } }) })
+    expect(loadRun(lost, data)).toEqual({ status: 'broken' })
+    discardBrokenRun(broken)
+    expect(broken.dump()).toEqual({ [BROKEN_RUN_KEY]: '{oops' })
   })
 })
 
 describe('周をまたぐ記録', () => {
-  it('周の開始・途中・結末が記録に残る', () => {
-    const run = createRun('ソラ', 5, data)
+  it('遊んだシナリオ、イベントの結び、訪れた星系、結末を残す', () => {
+    const run = startRun(data)
     const started = startRunRecord(EMPTY_RECORDS, run)
     expect(started.runs).toBe(1)
-    expect(started.histories).toEqual([run.setup.picks['history']])
-
-    const progressed = { ...run, learned: ['identity'], discovered: ['swarm'] }
-    const synced = syncRecords(started, progressed)
-    expect(synced.learned).toEqual([`identity:${run.setup.picks['identity']}`])
-    expect(synced.aliens).toEqual(['swarm'])
-    // 何も増えなければ同じ記録を返す（毎歩の無駄な保存を避ける）
-    expect(syncRecords(synced, progressed)).toBe(synced)
-
-    const finished = finishRunRecord(synced, progressed, 'good', '2026-12-16')
-    expect(finished.endings).toEqual({ good: 1 })
-    expect(finished.recent[0]).toEqual({ name: 'ソラ', story: 'test', ending: 'good', date: '2026-12-16' })
-  })
-
-  it('最近の周は決まった数までしか残さない', () => {
-    const run = createRun('ソラ', 5, data)
-    let records = EMPTY_RECORDS
-    for (let i = 0; i < MAX_RECENT + 3; i++) records = finishRunRecord(records, run, 'good', `d${i}`)
-    expect(records.recent).toHaveLength(MAX_RECENT)
-    expect(records.endings['good']).toBe(MAX_RECENT + 3)
-  })
-
-  it('記録を保存して読み込める。壊れていれば空の記録になる', () => {
+    expect(started.scenarios).toEqual(['trip'])
+    const node = run.setup.route.nodes.find((n) => n.system === 'beta')
+    if (!node) throw new Error('no node')
+    const played = { ...run, visited: [...run.visited, node.id], resolved: { ev_test: 'ev_test_ok' } }
+    const synced = syncRecords(started, played)
+    expect(synced.outcomes).toEqual(['ev_test_ok'])
+    expect(synced.systems).toEqual(['alpha', 'beta'])
+    expect(syncRecords(synced, played)).toBe(synced)
+    const done = finishRunRecord(synced, played, 'trip_end', '2026-12-18')
+    expect(done.endings).toEqual({ trip_end: 1 })
+    expect(done.recent[0]).toEqual({ name: 'ソラ', scenario: 'trip', job: 'pilot', ending: 'trip_end', date: '2026-12-18' })
+    expect(lastScenario(done)).toBe('trip')
     const store = memoryStore()
-    const records = finishRunRecord(EMPTY_RECORDS, createRun('ソラ', 5, data), 'good', 'd')
-    saveRecords(store, records)
-    expect(loadRecords(store)).toEqual(records)
-    store.setItem(RECORDS_KEY, 'null')
-    expect(loadRecords(store)).toEqual(EMPTY_RECORDS)
-  })
-})
-
-describe('前の形の保存の補い', () => {
-  it('燃料の値段を持たない保存は、歴史の値段で補って読み込む', () => {
-    const store = memoryStore()
-    const run = createRun('ソラ', 5, data)
-    const { fuelPrice, ...oldSetup } = run.setup
-    saveRun(store, { ...run, setup: oldSetup } as unknown as typeof run)
-    const loaded = loadRun(store, data)
-    expect(loaded.status === 'ok' ? loaded.run.setup.fuelPrice : null).toBe(fuelPrice)
+    saveRecords(store, done)
+    expect(loadRecords(store)).toEqual(done)
+    expect(loadRecords(memoryStore({ [RECORDS_KEY]: '{"version":2}' }))).toEqual(EMPTY_RECORDS)
   })
 })

@@ -1,8 +1,8 @@
 import type { Effect, GameData, StatKey } from '../data/schema'
 import { check } from './conditions'
-import { drawEvent, roll } from './events'
 import { resolveId } from './ids'
 import { addLog, makeEntry, type Moment } from './logbook'
+import { roll } from './dice'
 import { buildContext, fill } from './text'
 import type { Mode, RunState, Stats } from './state'
 
@@ -29,37 +29,25 @@ export function addItem(state: RunState, item: string, n: number): RunState {
   return { ...state, items: count > 0 ? { ...rest, [item]: count } : rest }
 }
 
-/** 場面や店を閉じたときに戻る遊び方 */
+/** 場面や店を閉じたときに戻る遊び方。地上なら探索、宇宙なら航路図。 */
 export function restMode(state: RunState): Mode {
-  return state.poi === null ? { kind: 'space' } : { kind: 'explore' }
+  return state.landed ? { kind: 'explore' } : { kind: 'route' }
 }
 
-function addUnique(list: readonly string[], value: string): readonly string[] {
+export function addUnique(list: readonly string[], value: string): readonly string[] {
   return list.includes(value) ? list : [...list, value]
 }
 
-/** 宇宙へ飛び立つ。船は降りていた場所のすぐ外に出る。 */
-function launch(state: RunState): RunState {
-  const poi = state.setup.sector.pois.find((p) => p.id === state.poi)
-  if (!poi) return { ...state, poi: null }
-  const ship = { x: poi.x, y: poi.y + poi.r + 30, vx: 0, vy: 0, angle: -Math.PI / 2 }
-  return { ...state, poi: null, ship, message: `${poi.name}を飛び立った。` }
-}
-
-/** 物語の場面が置かれた場所へ移る */
-function land(state: RunState, beatId: string, data: GameData): RunState {
-  const placement = state.setup.beats[beatId]
-  const poi = state.setup.sector.pois.find((p) => p.id === placement?.poi)
-  // 抽選で出番のない場面を指していたら、移らずにそのまま続ける
-  if (!poi) return state
-  const ship = { x: poi.x, y: poi.y + poi.r + 30, vx: 0, vy: 0, angle: -Math.PI / 2 }
-  const area = poi.area ? data.areas[poi.area] : undefined
-  if (!area) return { ...state, poi: null, ship }
-  return { ...state, poi: poi.id, area: area.id, x: area.start.x, y: area.start.y, ship }
+/** 地上から船に乗り、宇宙（航路図）へ出る */
+function launch(state: RunState, data: GameData): RunState {
+  if (!state.landed) return { ...state, mode: { kind: 'route' } }
+  const node = state.setup.route.nodes.find((n) => n.id === state.node)
+  const name = node ? (data.places[node.place]?.name ?? '') : ''
+  return { ...state, landed: false, mode: { kind: 'route' }, message: `${name}を飛び立った。` }
 }
 
 /** ID を書く欄。{identity} などの抽選結果に置き換える */
-const ID_KEYS = ['flag', 'counter', 'give', 'take', 'discover', 'learn', 'ending', 'chapter', 'done', 'meet', 'leave', 'rejoin', 'land', 'goto', 'else'] as const
+const ID_KEYS = ['flag', 'counter', 'give', 'take', 'ending', 'chapter', 'done', 'meet', 'leave', 'rejoin', 'note', 'resolve', 'goto'] as const
 
 function resolveEffect(effect: Effect, state: RunState): Effect {
   if ('then' in effect) return effect
@@ -81,6 +69,13 @@ function writeLog(state: RunState, effect: Extract<Effect, { log: string }>, dat
   return { ...state, log: addLog(state.log, makeEntry(state, fill(effect.log, ctx), quote, moment)) }
 }
 
+/** 道中のイベントを結ぶ。結びの持ち主のイベントに記録する。 */
+function resolveEvent(state: RunState, outcomeId: string, data: GameData): RunState {
+  const outcome = data.outcomes[outcomeId]
+  if (!outcome) return state
+  return { ...state, resolved: { ...state.resolved, [outcome.event]: outcome.id } }
+}
+
 /** 条件・運で分かれる効果 */
 function branch(state: RunState, effect: Extract<Effect, { then: Effect[] }>, data: GameData, moment: Moment | undefined): RunState {
   if ('if' in effect) return applyEffects(state, check(effect.if, state) ? effect.then : effect.else, data, moment)
@@ -95,13 +90,14 @@ function applyRecord(state: RunState, e: Effect, data: GameData, moment: Moment 
   if ('stat' in e) return addStat(state, e.stat, e.add)
   if ('give' in e) return addItem(state, e.give, e.n ?? 1)
   if ('take' in e) return addItem(state, e.take, -(e.n ?? 1))
-  if ('discover' in e) return { ...state, discovered: addUnique(state.discovered, e.discover) }
-  if ('learn' in e) return { ...state, learned: addUnique(state.learned, e.learn) }
   if ('done' in e) return { ...state, flags: { ...state.flags, [`done:${e.done}`]: true } }
   if ('log' in e) return writeLog(state, e, data, moment)
   if ('meet' in e) return { ...state, met: addUnique(state.met, e.meet) }
   if ('leave' in e) return { ...state, left: addUnique(state.left, e.leave) }
   if ('rejoin' in e) return { ...state, left: state.left.filter((id) => id !== e.rejoin) }
+  if ('note' in e) return { ...state, notes: addUnique(state.notes, e.note) }
+  if ('resolve' in e) return resolveEvent(state, e.resolve, data)
+  if ('wait' in e) return { ...state, clock: { ship: state.clock.ship + e.wait, home: state.clock.home + e.wait } }
   if ('then' in e) return branch(state, e, data, moment)
   return null
 }
@@ -110,15 +106,9 @@ function applyRecord(state: RunState, e: Effect, data: GameData, moment: Moment 
 function applyMove(state: RunState, e: Effect, data: GameData): RunState {
   if ('ending' in e) return { ...state, mode: { kind: 'ending', ending: e.ending } }
   if ('chapter' in e) return { ...state, chapter: e.chapter }
-  if ('launch' in e) return launch(state)
-  if ('land' in e) return land(state, e.land, data)
+  if ('launch' in e) return launch(state, data)
   if ('shop' in e) return { ...state, mode: { kind: 'shop' } }
   if ('goto' in e) return { ...state, mode: { kind: 'scene', scene: e.goto } }
-  if ('event' in e) {
-    const draw = drawEvent(state, data, e.event)
-    const scene = draw.event ? draw.event.scene : e.else
-    return { ...draw.state, mode: { kind: 'scene', scene: resolveId(scene, state.setup) } }
-  }
   return state
 }
 

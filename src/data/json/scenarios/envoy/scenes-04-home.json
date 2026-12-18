@@ -1,0 +1,170 @@
+[
+  {
+    "id": "envoy_home",
+    "text": [
+      { "t": "月面港に降り立った。港は、記憶よりずっと大きくなっていた。" },
+      { "t": "港の空気は、昔と同じ、かすかな鉄のにおいがした。", "when": { "flag": "envoy_wish_air" } },
+      { "t": "行き交う人々の服も、言葉の調子も、どこか違う。", "when": { "flag": "envoy_wish_air", "is": false } },
+      { "t": "船の時計で{shiptime}。月では、{hometime}が過ぎていた。" }
+    ],
+    "choices": [{ "label": "港を見回す", "next": "envoy_home_meet" }]
+  },
+  {
+    "id": "envoy_home_meet",
+    "text": [
+      { "t": "誰も迎えに来ていない。そう思ったとき、若い研究員が駆けてきた。" },
+      { "t": "「{name}さんですね。ずっと、お待ちしていました」", "who": "若い研究員" },
+      { "t": "「ニュクスから、便りが届いています。古い管制室へ、どうぞ」", "who": "若い研究員" }
+    ],
+    "choices": [{ "label": "古い管制室へ向かう", "effects": [{ "chapter": "home" }] }]
+  },
+  {
+    "id": "envoy_home_letter",
+    "text": [
+      { "t": "古い管制室の端末から、ユラの声が流れた。こちらより先に、月へ届いていた便りだ。" },
+      { "t": "「たね、めが でた。ひかる にわで、ちいさく」", "who": "ユラ", "when": { "flag": "envoy_gift_seed" } },
+      { "t": "「つきの いし、まだ つめたい。だいじに してる」", "who": "ユラ", "when": { "flag": "envoy_gift_stone" } },
+      { "t": "「こどもの うた、みんなで うたってる」", "who": "ユラ", "when": { "flag": "envoy_gift_song" } },
+      { "t": "「からだ、すこし げんき。みずの ふちで、うたってる」", "who": "ユラ", "when": { "flag": "envoy_healed" } },
+      { "t": "知らない声が続いた。「こんにちは。わたしも、ことば、おぼえた」", "when": { "flag": "envoy_bridge" } },
+      { "t": "「{name}、ぶじ？　ぶじだと、いいな」", "who": "ユラ" }
+    ],
+    "choices": [{ "label": "ミサトのことを尋ねる", "next": "envoy_home_news" }]
+  },
+  {
+    "id": "envoy_home_news",
+    "text": [
+      {
+        "t": "「ミサト先生は、展望ドームにいます。毎日、空を見ています」",
+        "who": "若い研究員",
+        "when": { "not": { "clock": "home", "gteYears": 55 } }
+      },
+      { "t": "「あなたが帰るまでは、と。それが口ぐせでした」", "who": "若い研究員", "when": { "not": { "clock": "home", "gteYears": 55 } } },
+      {
+        "t": "「ミサト先生は、亡くなりました。最後まで、あなたを待っていました」",
+        "who": "若い研究員",
+        "when": { "clock": "home", "gteYears": 55 }
+      },
+      { "t": "「先生の言葉が、展望ドームに残してあります」", "who": "若い研究員", "when": { "clock": "home", "gteYears": 55 } }
+    ],
+    "choices": [{ "label": "展望ドームへ向かう", "effects": [{ "flag": "envoy_heard" }] }]
+  },
+  {
+    "id": "envoy_home_misato",
+    "text": [
+      { "t": "展望ドームの窓辺に、小さな老女が座っていた。" },
+      { "t": "「……{name}？　あなた、ほとんど変わらないのね」", "who": "ミサト" },
+      { "t": "「また会いに来るって、言ったものね。待っていて、よかった」", "who": "ミサト", "when": { "flag": "envoy_vow" } },
+      { "t": "「あなたの返事、何度も聴いたのよ。もうすぐ会えます、って」", "who": "ミサト", "when": { "flag": "envoy_replied" } },
+      { "t": "「ユラに、会えた？」", "who": "ミサト" }
+    ],
+    "choices": [
+      {
+        "label": "会えました、と答える",
+        "effects": [
+          {
+            "if": { "flag": "envoy_back_song" },
+            "then": [{ "goto": "envoy_home_song" }],
+            "else": [
+              {
+                "if": { "flag": "envoy_back_light" },
+                "then": [{ "goto": "envoy_home_light" }],
+                "else": [{ "goto": "envoy_home_voice" }]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "envoy_home_record",
+    "text": [
+      { "t": "展望ドームの片すみに、ミサトの名を刻んだ小さな板があった。" },
+      { "t": "板に触れると、年老いたミサトの姿が浮かんだ。" },
+      { "t": "「お帰りなさい、{name}。ごめんね、待っていられなくて」", "who": "ミサト" },
+      { "t": "「また会いに来るって、言ってくれたのにね」", "who": "ミサト", "when": { "flag": "envoy_vow" } },
+      { "t": "「あなたの返事、何度も聴いたわ。もうすぐ会えます、って」", "who": "ミサト", "when": { "flag": "envoy_replied" } },
+      { "t": "「ユラに会えたなら、それでいい。わたしの、いちばんの願いだったから」", "who": "ミサト" }
+    ],
+    "choices": [
+      {
+        "label": "持ち帰ったものを取り出す",
+        "effects": [
+          {
+            "if": { "flag": "envoy_back_song" },
+            "then": [{ "goto": "envoy_home_song" }],
+            "else": [
+              {
+                "if": { "flag": "envoy_back_light" },
+                "then": [{ "goto": "envoy_home_light" }],
+                "else": [{ "goto": "envoy_home_voice" }]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "envoy_home_song",
+    "text": [
+      { "t": "歌う貝を、ミサトの耳にそっと当てた。", "when": { "not": { "clock": "home", "gteYears": 55 } } },
+      { "t": "ミサトは目を閉じた。しわの深い頬を、涙がひとすじ伝う。", "when": { "not": { "clock": "home", "gteYears": 55 } } },
+      { "t": "「この声よ。若いころ、何度も何度も聴いた声」", "who": "ミサト", "when": { "not": { "clock": "home", "gteYears": 55 } } },
+      { "t": "板の前で、歌う貝の声を流した。", "when": { "clock": "home", "gteYears": 55 } },
+      { "t": "通りがかった人々が、一人、また一人と足を止めた。", "when": { "clock": "home", "gteYears": 55 } },
+      { "t": "「あの星の、うた？」", "who": "子ども", "when": { "clock": "home", "gteYears": 55 } },
+      { "t": "低く長い歌が、ドームの天井に、いつまでも響いていた。" }
+    ],
+    "choices": [{ "label": "窓の外を見る", "next": "envoy_home_end" }]
+  },
+  {
+    "id": "envoy_home_light",
+    "text": [
+      { "t": "光る小石を、ミサトの手のひらに載せた。", "when": { "not": { "clock": "home", "gteYears": 55 } } },
+      { "t": "「光ってる。……星のない世界にも、明かりはあるのね」", "who": "ミサト", "when": { "not": { "clock": "home", "gteYears": 55 } } },
+      { "t": "ミサトの名を刻んだ板の前に、光る小石をそっと置いた。", "when": { "clock": "home", "gteYears": 55 } },
+      { "t": "暗くなったドームの中で、小石は紫にほのかに光り続けた。" }
+    ],
+    "choices": [{ "label": "窓の外を見る", "next": "envoy_home_end" }]
+  },
+  {
+    "id": "envoy_home_voice",
+    "text": [
+      { "t": "ミサトの前で、声の手紙の封を切った。", "when": { "not": { "clock": "home", "gteYears": 55 } } },
+      { "t": "ミサトの名を刻んだ板の前で、声の手紙の封を切った。", "when": { "clock": "home", "gteYears": 55 } },
+      { "t": "「ミサト。ことば、ありがとう。あなたの ことばで、ともだちが できた」", "who": "ユラ" },
+      { "t": "ミサトは声を立てずに泣いて、それから、何度もうなずいた。", "when": { "not": { "clock": "home", "gteYears": 55 } } },
+      { "t": "届けるのが、少し遅すぎた。それでも、確かに届けた。", "when": { "clock": "home", "gteYears": 55 } }
+    ],
+    "choices": [{ "label": "窓の外を見る", "next": "envoy_home_end" }]
+  },
+  {
+    "id": "envoy_home_end",
+    "text": [
+      { "t": "窓の外に、灰色の地球と、数えきれない星が見える。" },
+      { "t": "あの星々の向こうの暗がりに、ニュクスがある。" },
+      { "t": "また来る、とユラに約束した。往復で、また何十年もかかる。", "when": { "flag": "envoy_promise_return" } },
+      { "t": "便りを送ると約束した。返事が届くまで、二十年余り。", "when": { "flag": "envoy_promise_word" } },
+      { "t": "約束はしていない。けれど胸の中には、まだあの歌がある。", "when": { "flag": "envoy_promise_none" } },
+      { "t": "「{name}。これから、どうしますか」", "who": "ナナ" }
+    ],
+    "choices": [
+      {
+        "label": "約束どおり、また旅に出る",
+        "when": { "flag": "envoy_promise_return" },
+        "effects": [{ "flag": "envoy_again" }, { "log": "もう一度、ニュクスへ旅立った" }, { "ending": "envoy_end_return" }]
+      },
+      {
+        "label": "ユラへの、最初の便りを書く",
+        "when": { "flag": "envoy_promise_word" },
+        "effects": [{ "log": "ユラへの便りを、書きはじめた" }, { "ending": "envoy_end_word" }]
+      },
+      {
+        "label": "月で、静かに暮らす",
+        "effects": [{ "log": "月に残り、静かに暮らした" }, { "ending": "envoy_end_home" }]
+      }
+    ]
+  }
+]

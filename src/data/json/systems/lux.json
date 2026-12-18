@@ -1,0 +1,43 @@
+{
+  "id": "lux",
+  "name": "ルクス",
+  "desc": "規則正しく瞬く、航路の灯台。",
+  "star": "pulsar",
+  "x": 5,
+  "y": 3,
+  "note": {
+    "id": "note_lux",
+    "title": "ルクス",
+    "text": [
+      "死んだ星の芯が、一秒に何度も回りながら光の束を放つ。パルサーと呼ばれる星だ。",
+      "その瞬きは時計よりも正確で、船乗りたちは航路の灯台として使ってきた。"
+    ]
+  },
+  "places": [
+    {
+      "id": "lux_lighthouse",
+      "name": "灯台ステーション",
+      "kind": "station",
+      "desc": "パルサーの瞬きを中継する駅。",
+      "orbit": 2.0,
+      "look": { "color": "#7fa3c0", "accent": "#fff3c4" },
+      "map": { "style": "indoor", "theme": "station", "air": true },
+      "shop": ["fuel", "oxygen", "medpack", "hull_plate"],
+      "spots": ["灯室", "整備通路", "古い居住区"],
+      "people": [{ "id": "sh_lux_tech", "glyph": "人", "kind": "npc", "scene": "sh_lux_tech" }],
+      "arrival": [{ "t": "灯台ステーションに降り立った。窓の外で、光が規則正しく瞬く。" }]
+    },
+    {
+      "id": "lux_scorched",
+      "name": "焼けた惑星",
+      "kind": "planet",
+      "desc": "星が死んだ時に焼かれた惑星。",
+      "orbit": 3.5,
+      "look": { "color": "#5a4e44", "accent": "#ff8a3c" },
+      "map": { "style": "outdoor", "theme": "dead", "air": false, "hazard": { "name": "放射線", "damage": 9 } },
+      "spots": ["ガラスの平原", "古い基地跡", "黒い崖"],
+      "people": [{ "id": "sh_lux_rover", "glyph": "車", "kind": "thing", "scene": "sh_lux_rover" }],
+      "arrival": [{ "t": "焼けた惑星に降り立った。地面が、溶けて固まったガラスのように光る。" }]
+    }
+  ]
+}

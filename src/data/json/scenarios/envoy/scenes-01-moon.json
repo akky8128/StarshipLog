@@ -1,0 +1,173 @@
+[
+  {
+    "id": "envoy_start",
+    "enter": [{ "meet": "envoy_nana" }],
+    "text": [
+      { "t": "月面港の展望ドームから、灰色の地球が見える。" },
+      { "t": "出発まで、あと三日。荷物は、まだ半分も詰めていない。" },
+      { "t": "「はじめまして、{name}。{ship}のAI、ナナです」", "who": "ナナ" },
+      { "t": "「計画の長が、古い管制室でお待ちです」", "who": "ナナ" }
+    ],
+    "choices": [{ "label": "古い管制室へ向かう" }]
+  },
+  {
+    "id": "envoy_brief",
+    "enter": [{ "meet": "envoy_misato" }],
+    "text": [
+      { "t": "古い管制室で、白衣の女性が手を振った。" },
+      { "t": "「来てくれてありがとう。計画の長の、ミサトです」", "who": "ミサト" },
+      { "t": "「まず、これを聴いて。氷の下から届いた、三度目の返事よ」", "who": "ミサト" },
+      { "t": "低く長い歌が流れた。その終わりに、かすれた声が混じる。" },
+      { "t": "「……あいたい」", "who": "氷の下の声" }
+    ],
+    "choices": [{ "label": "声の主のことを尋ねる", "effects": [{ "note": "envoy_note_letters" }], "next": "envoy_brief_why" }]
+  },
+  {
+    "id": "envoy_brief_why",
+    "text": [
+      { "t": "「声の主は、ユラ。ニュクスの、氷の下にいるの」", "who": "ミサト" },
+      { "t": "「ユラは、もう若くないらしい。だから、待てないのかもしれない」", "who": "ミサト" },
+      { "t": "「医師のあなたを選んだのは、そのため。ユラの体を診てあげて」", "who": "ミサト", "when": { "job": "doctor" } },
+      { "t": "「外交官のあなたなら、はじめての相手とも、きっと話せる」", "who": "ミサト", "when": { "job": "diplomat" } },
+      {
+        "t": "「あなたなら、きっとユラと友だちになれる。そう思ったの」",
+        "who": "ミサト",
+        "when": { "all": [{ "not": { "job": "doctor" } }, { "not": { "job": "diplomat" } }] }
+      }
+    ],
+    "choices": [{ "label": "引き受けます、と答える", "effects": [{ "note": "envoy_note_mission" }], "next": "envoy_brief_time" }]
+  },
+  {
+    "id": "envoy_brief_time",
+    "text": [
+      { "t": "「ただ、あなたが帰るころ、月では五十年か、もっと過ぎている」", "who": "ミサト" },
+      { "t": "「わたしは、きっとおばあさん。もう、いないかもしれない」", "who": "ミサト" },
+      { "t": "「それでも行ってほしい。贈り物は、貨物区画に用意してあるわ」", "who": "ミサト" }
+    ],
+    "choices": [
+      {
+        "label": "帰ったら、また会いに来ます",
+        "effects": [{ "flag": "envoy_briefed" }, { "flag": "envoy_vow" }, { "log": "ミサトに、また会いに来ると告げた" }]
+      },
+      { "label": "ユラに会ってきます、と答える", "effects": [{ "flag": "envoy_briefed" }] }
+    ]
+  },
+  {
+    "id": "envoy_gift",
+    "text": [
+      { "t": "貨物区画の片すみに、小さな箱が三つ並んでいた。" },
+      { "t": "手のひらほどの月の石。月の子どもたちの、歌の記録。" },
+      { "t": "そして、月の温室で育った、地球の花の種。" },
+      { "t": "「どれも、ユラには初めてのものです。どれにしますか」", "who": "ナナ" }
+    ],
+    "choices": [
+      {
+        "label": "月の石を選ぶ",
+        "effects": [
+          { "flag": "envoy_gift_stone" },
+          { "flag": "envoy_gift_chosen" },
+          { "log": "贈り物に、月の石を選んだ" }
+        ],
+        "next": "envoy_gift_after"
+      },
+      {
+        "label": "子どもたちの歌を選ぶ",
+        "effects": [
+          { "flag": "envoy_gift_song" },
+          { "flag": "envoy_gift_chosen" },
+          { "log": "贈り物に、子どもたちの歌を選んだ" }
+        ],
+        "next": "envoy_gift_after"
+      },
+      {
+        "label": "地球の花の種を選ぶ",
+        "effects": [
+          { "flag": "envoy_gift_seed" },
+          { "flag": "envoy_gift_chosen" },
+          { "log": "贈り物に、地球の花の種を選んだ" }
+        ],
+        "next": "envoy_gift_after"
+      }
+    ]
+  },
+  {
+    "id": "envoy_gift_after",
+    "text": [
+      { "t": "月の石は、思ったより軽かった。表面が、細かな砂でざらつく。", "when": { "flag": "envoy_gift_stone" } },
+      { "t": "記録を少し流すと、子どもたちの声が、楽しげに歌いだした。", "when": { "flag": "envoy_gift_song" } },
+      { "t": "小さな袋の中で、種がかさりと音を立てた。", "when": { "flag": "envoy_gift_seed" } },
+      { "t": "「ミサトさんが、展望ドームで待っているそうです」", "who": "ナナ" }
+    ],
+    "choices": [{ "label": "展望ドームへ向かう" }]
+  },
+  {
+    "id": "envoy_sendoff",
+    "text": [
+      { "t": "展望ドームの窓辺で、ミサトが灰色の地球を見ていた。" },
+      { "t": "「ここが好きなの。月でいちばん、空が広く見えるから」", "who": "ミサト" },
+      { "t": "「また会いに来るって、言ったわね。うんと長生きして待ってる」", "who": "ミサト", "when": { "flag": "envoy_vow" } },
+      { "t": "「帰ってきたら、ここで会いましょう。……いってらっしゃい、{name}」", "who": "ミサト" },
+      { "t": "「港の店で、燃料を満たしておきましょう。先は長いですから」", "who": "ナナ" }
+    ],
+    "choices": [{ "label": "いってきます、と答える", "effects": [{ "flag": "envoy_ready" }, { "chapter": "go" }] }]
+  },
+  {
+    "id": "envoy_ship",
+    "text": [
+      { "t": "{ship}の操縦席に座った。計器が、静かに光っている。", "when": { "landed": true } },
+      { "t": "船の外から、まだ歌が聞こえる。ユラたちが、見送ってくれている。", "when": { "all": [{ "stop": "goal" }, { "chapter": "return" }] } },
+      { "t": "{ship}の操縦席。窓の外は、どこまでも暗い。", "when": { "landed": false } }
+    ],
+    "choices": [
+      { "label": "出航する", "when": { "landed": true }, "effects": [{ "launch": true }] },
+      { "label": "航路図に戻る", "when": { "landed": false }, "effects": [{ "launch": true }] },
+      { "label": "ナナと話す", "next": "envoy_talk" },
+      {
+        "label": "贈り物を眺める",
+        "when": {
+          "any": [{ "all": [{ "flag": "envoy_gift_chosen" }, { "flag": "envoy_gift_given", "is": false }] }, { "flag": "envoy_back_chosen" }]
+        },
+        "next": "envoy_look"
+      },
+      { "label": "船を降りる", "when": { "landed": true } }
+    ]
+  },
+  {
+    "id": "envoy_talk",
+    "text": [
+      { "t": "「わたしは、ずっと起きています。あなたが眠っている間も」", "who": "ナナ", "when": { "chapter": "prep" } },
+      { "t": "「目を覚ましたら、何があったか、全部お話ししますね」", "who": "ナナ", "when": { "chapter": "prep" } },
+      { "t": "「ユラの手紙は、いつも、こんにちは、で始まるんです」", "who": "ナナ", "when": { "chapter": "go" } },
+      { "t": "「会ったら、最初にそう言ってあげてください」", "who": "ナナ", "when": { "chapter": "go" } },
+      {
+        "t": "「ユラの歌を記録しています。いまが、ながく、つづくように。そう聞こえます」",
+        "who": "ナナ",
+        "when": { "any": [{ "chapter": "meet" }, { "chapter": "farewell" }] }
+      },
+      { "t": "「帰るのが、怖いですか。知っている顔は、もう少ないでしょう」", "who": "ナナ", "when": { "any": [{ "chapter": "return" }, { "chapter": "home" }] } },
+      { "t": "「でも、わたしは覚えています。あなたが発った日のことを、全部」", "who": "ナナ", "when": { "any": [{ "chapter": "return" }, { "chapter": "home" }] } }
+    ],
+    "choices": [{ "label": "操縦席に戻る", "next": "envoy_ship" }]
+  },
+  {
+    "id": "envoy_look",
+    "text": [
+      {
+        "t": "月の石を手に取った。ざらついた表面に、月の砂が残っている。",
+        "when": { "all": [{ "flag": "envoy_gift_stone" }, { "flag": "envoy_gift_given", "is": false }] }
+      },
+      {
+        "t": "歌の記録を少し流した。子どもたちの声が、狭い船内に響く。",
+        "when": { "all": [{ "flag": "envoy_gift_song" }, { "flag": "envoy_gift_given", "is": false }] }
+      },
+      {
+        "t": "種の袋を、明かりにかざした。小さな粒が、いくつも透けて見える。",
+        "when": { "all": [{ "flag": "envoy_gift_seed" }, { "flag": "envoy_gift_given", "is": false }] }
+      },
+      { "t": "歌う貝を、耳に当てた。遠い海の底から、ユラの歌が聞こえる。", "when": { "flag": "envoy_back_song" } },
+      { "t": "光る小石を、手のひらに載せた。暗い船内で、紫にほのかに光る。", "when": { "flag": "envoy_back_light" } },
+      { "t": "声の手紙は、封をしたままだ。ミサトに届けるまで、開けない。", "when": { "flag": "envoy_back_letter" } }
+    ],
+    "choices": [{ "label": "しまっておく", "next": "envoy_ship" }]
+  }
+]

@@ -71,31 +71,12 @@ function wreck(p: Painter, look: Look, seed: number, frame: number): void {
   if (frame % 2 === 0) p.rect(gapTo, 31, 2, 1, '#f0a030')
 }
 
-function signal(p: Painter, seed: number, frame: number): void {
-  stars(p, 0, 0, VIGNETTE_W, VIGNETTE_H, seed, frame)
-  const cx = 72
-  const cy = 26
-  ;[6, 12, 18].forEach((r, i) => {
-    const color = (i + frame) % 3 === 0 ? '#ff7af0' : '#7a3a8a'
-    for (let a = 0; a < r * 4; a++) {
-      const t = (a / (r * 4)) * Math.PI * 2
-      if (a % 2 === 0) p.put(cx + Math.round(Math.cos(t) * r), cy + Math.round(Math.sin(t) * r * 0.7), color)
-    }
-  })
-  p.rect(cx - 1, cy - 1, 3, 3, '#ffffff')
-  // 自分の船
-  p.rect(24, 34, 8, 3, '#e8ecf4')
-  p.rect(22, 35, 2, 1, '#f0a030')
-  p.rect(30, 33, 2, 1, '#60e0ff')
-}
-
 /** 回想の1枚に添える、その時いた場所の小さな絵 */
 export function drawVignette(p: Painter, place: LogPlace | null, look: Look | null, seed: number, frame: number): void {
   const l = look ?? DEFAULT_LOOK
   if (place === 'planet') return planet(p, l, seed, frame)
   if (place === 'station') return station(p, l, seed, frame)
   if (place === 'wreck') return wreck(p, l, seed, frame)
-  if (place === 'signal') return signal(p, seed, frame)
   if (place === 'space') {
     // 船内の絵（キャンバスは船内の幅で作る）
     drawCabin(p, null, seed, frame)

@@ -1,0 +1,56 @@
+{
+  "id": "ev_captain",
+  "name": "老船長の最後の荷",
+  "glyph": "長",
+  "where": { "kinds": ["station"] },
+  "scene": "ev_captain_start",
+  "cast": [
+    {
+      "id": "ev_captain_halva",
+      "name": "ハルヴァ",
+      "role": "引退する救助船の船長",
+      "look": { "kind": "human", "color": "#e6e2d6" },
+      "epilogue": [
+        { "t": "ハルヴァは船を降り、トビの整備場で毎朝お茶をいれている。", "when": { "resolved": "ev_captain", "is": "ev_captain_found" } },
+        { "t": "ハルヴァは今も桟橋で、行き交う船の名を数えている。", "when": { "resolved": "ev_captain", "is": "ev_captain_entrusted" } },
+        { "t": "解体の日、若い整備士が赤い札を握って、ハルヴァを訪ねてきたという。", "when": { "resolved": "ev_captain", "is": "ev_captain_rest" } },
+        { "t": "ハルヴァの古い船は、予定どおり解体されたという。" }
+      ]
+    },
+    {
+      "id": "ev_captain_tobi",
+      "name": "トビ",
+      "role": "駅の若い整備士",
+      "look": { "kind": "human", "color": "#d9822b" },
+      "epilogue": [
+        { "t": "トビはハルヴァの船を直し、救助船としてふたたび飛ばしている。", "when": { "resolved": "ev_captain", "is": "ev_captain_found" } },
+        { "t": "トビは今も、あの駅の桟橋で古い船の声を聞いている。" }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "ev_captain_note_tags",
+      "title": "色つきの札",
+      "text": [
+        "救助の現場では、けが人の首に色つきの札をかけて、手当ての順を決める。",
+        "赤はすぐに手当て。黄は待てる。緑は自分で歩ける。",
+        "黒は、もう助からない者の札だ。"
+      ]
+    },
+    {
+      "id": "ev_captain_note_words",
+      "title": "救助船乗りの言葉",
+      "text": [
+        "救助船は、事故の知らせを受けて星々のあいだを飛ぶ小さな船だ。予算はいつも足りず、船はたいてい古い。",
+        "乗り手たちのあいだには、古い言葉が伝わっている。",
+        "救えなかった数ではなく、救った数を数えよ。救えなかった名も、忘れるな。"
+      ]
+    }
+  ],
+  "outcomes": [
+    { "id": "ev_captain_found", "title": "札の片割れが見つかった" },
+    { "id": "ev_captain_entrusted", "title": "赤い札を預かった" },
+    { "id": "ev_captain_rest", "title": "救った数を数えた" }
+  ]
+}

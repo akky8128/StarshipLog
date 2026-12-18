@@ -1,0 +1,216 @@
+{
+  "id": "homecoming",
+  "name": "青い墓標",
+  "tagline": "人の住めない地球へ、青いかけらを返しに行く。",
+  "jobs": ["historian", "courier", "diplomat"],
+  "kind": "roundtrip",
+  "start": {
+    "stats": { "hp": 100, "oxygen": 60, "maxOxygen": 60, "fuel": 70, "maxFuel": 100, "money": 100 },
+    "scene": "homecoming_start"
+  },
+  "route": [
+    { "stop": "start", "system": "sol", "place": "mars_town", "leaveWhen": { "chapter": "go" }, "leaveText": "まだ温室の頼みごとを聞いていない。" },
+    { "stops": 1, "systems": ["sol"] },
+    { "stop": "goal", "system": "sol", "place": "earth", "leaveWhen": { "chapter": "return" }, "leaveText": "まだ丘の上の記念碑を訪ねていない。" },
+    { "stops": 1, "systems": ["sol"] },
+    { "stop": "home", "system": "sol", "place": "mars_town" }
+  ],
+  "beats": [
+    { "id": "request", "stop": "start", "chapter": "prep", "scene": "homecoming_greenhouse", "glyph": "温", "slot": "b", "keep": true },
+    { "id": "tower", "stop": "start", "chapter": ["prep", "go"], "scene": "homecoming_tower", "glyph": "塔", "slot": "a" },
+    { "id": "canyon", "stop": "start", "chapter": ["prep", "go"], "scene": "homecoming_canyon", "glyph": "谷", "slot": "c" },
+    { "id": "arrive", "stop": "goal", "chapter": "go", "scene": "homecoming_earth_arrive", "auto": true },
+    { "id": "library", "stop": "goal", "chapter": ["earth", "return"], "scene": "homecoming_library", "glyph": "書", "slot": "a", "keep": true },
+    { "id": "port", "stop": "goal", "chapter": ["earth", "return"], "scene": "homecoming_port", "glyph": "港", "slot": "b", "keep": true },
+    { "id": "house", "stop": "goal", "chapter": ["earth", "return"], "scene": "homecoming_house", "glyph": "家", "slot": "b", "when": { "seen": "homecoming_port_walk" } },
+    { "id": "hill", "stop": "goal", "chapter": "earth", "scene": "homecoming_hill", "glyph": "碑", "slot": "c", "keep": true },
+    { "id": "back", "stop": "home", "chapter": "return", "scene": "homecoming_home_arrive", "auto": true }
+  ],
+  "transit": [
+    { "id": "records", "scene": "homecoming_transit_records", "leg": "local", "priority": 2, "when": { "chapter": "go" } },
+    { "id": "near", "scene": "homecoming_transit_near", "leg": "local", "priority": 1, "when": { "chapter": "go" } },
+    { "id": "away", "scene": "homecoming_transit_away", "leg": "local", "priority": 2, "when": { "chapter": "return" } },
+    { "id": "homeward", "scene": "homecoming_transit_back", "leg": "local", "priority": 1, "when": { "chapter": "return" } }
+  ],
+  "shipScene": "homecoming_ship",
+  "chapters": [
+    { "id": "prep", "goal": "町はずれの温室を訪ねる" },
+    { "id": "go", "goal": "{stop:goal}をめざす" },
+    { "id": "earth", "goal": "丘の上の記念碑を訪ねる" },
+    { "id": "return", "goal": "{stop:home}のチヨのもとへ帰る" }
+  ],
+  "cast": [
+    {
+      "id": "homecoming_chiyo",
+      "name": "チヨ",
+      "role": "温室の老婦人",
+      "look": { "kind": "human", "color": "#d9c7a8" },
+      "epilogue": [
+        { "t": "チヨは、{name}が話した青い港の絵を、温室の壁に飾っている。", "when": { "flag": "homecoming_gentle" } },
+        { "t": "チヨは夜ごと峡谷の縁に立ち、小さな地球に手を振っている。", "when": { "flag": "homecoming_returned" } },
+        { "t": "チヨは青いかけらを、いちばん日の当たる朝顔の鉢のそばに置いた。", "when": { "flag": "homecoming_kept" } },
+        { "t": "チヨは今も、砂に埋もれた温室で朝顔を育てている。" }
+      ]
+    },
+    {
+      "id": "homecoming_rok",
+      "name": "ロク",
+      "role": "丘の手入れ係",
+      "look": { "kind": "machine", "color": "#8fa39a" },
+      "epilogue": [
+        { "t": "ロクは火星の温室で、朝顔の蔓を支柱に巻いている。", "when": { "flag": "homecoming_rok_aboard" } },
+        { "t": "ロクは今も丘の上で、青い壁を一枚ずつ磨いている。", "when": { "flag": "homecoming_rok_running" } },
+        { "t": "ロクは、青い壁にもたれて静かに眠っている。", "when": { "flag": "homecoming_rok_sleep" } },
+        { "t": "ロクは今も、丘の上で誰かの帰りを待っている。" }
+      ]
+    },
+    {
+      "id": "homecoming_aoi",
+      "name": "アオイ",
+      "role": "録音の中の少女",
+      "look": { "kind": "human", "color": "#7fb2e0" },
+      "epilogue": [
+        { "t": "アオイの声は、一万の声とともに、火星の文書館に収められた。", "when": { "item": "homecoming_core" } },
+        { "t": "アオイの声は、チヨの温室で、ときどき静かに流れている。", "when": { "item": "homecoming_voice" } },
+        { "t": "アオイの声は、崩れた図書館の暗がりで、今も眠っている。" }
+      ]
+    }
+  ],
+  "items": [
+    { "id": "homecoming_tile", "name": "青いかけら", "kind": "key", "desc": "チヨから預かった、青い瓦のかけら。" },
+    { "id": "homecoming_sand", "name": "海の底の砂", "kind": "key", "desc": "干上がった港で、小瓶に詰めた白い砂。" },
+    { "id": "homecoming_voice", "name": "声の記録片", "kind": "key", "desc": "図書館で写し取った、アオイの声。" },
+    { "id": "homecoming_core", "name": "声の記憶核", "kind": "key", "desc": "図書館の地下から持ち出した、一万余りの声。" },
+    { "id": "homecoming_seeds", "name": "朝顔の種", "kind": "key", "desc": "アオイの家の戸口で見つけた、古い朝顔の種。" }
+  ],
+  "notes": [
+    {
+      "id": "homecoming_note_tile",
+      "title": "青いかけら",
+      "text": [
+        "手のひらほどの、青い焼き物のかけら。古い屋根瓦を割ったものらしい。",
+        "チヨの祖母アオイが、少女のころ地球から持ってきた。",
+        "包み紙には、幼い字で『丘にかえすこと』と書いてある。"
+      ]
+    },
+    {
+      "id": "homecoming_note_exodus",
+      "title": "最後の船団",
+      "text": [
+        "地球を離れる人の流れは、三代にわたって続いた。",
+        "最後の船団が火星に着いたのは、およそ百五十年前。町の古い着陸塔は、その船団を迎えるために建てられた。",
+        "乗っていたのは、内海に面した港町の人々が多かったという。"
+      ]
+    },
+    {
+      "id": "homecoming_note_heat",
+      "title": "熱の世紀",
+      "text": [
+        "地球は、何百年もかけて少しずつ熱くなった。",
+        "雨の降り方が変わり、川が細り、内海は干上がった。夏の嵐は、砂と熱を運ぶ『熱い嵐』になった。",
+        "やがて空気そのものが熱く濁り、人は防護服なしでは外を歩けなくなった。",
+        "人々は町をドームで覆い、それでも足りなくなって、月と火星へ移っていった。"
+      ]
+    },
+    {
+      "id": "homecoming_note_library",
+      "title": "声の図書館",
+      "text": [
+        "地球を離れる前の晩、人々は図書館に自分の声を残した。",
+        "名前と住所、それから、いつか帰ってくる誰かへの短い言葉。",
+        "建物は崩れたが、地下の記憶庫は、わずかな電気で今も動いている。"
+      ]
+    },
+    {
+      "id": "homecoming_note_port",
+      "title": "干上がった港",
+      "text": [
+        "港町は、内海に面した小さな町だった。",
+        "海が退くたびに桟橋を継ぎ足したが、最後には、船は乾いた海底に置き去りにされた。",
+        "家々の屋根は、内海の色を写したような青い瓦で葺かれていた。"
+      ]
+    },
+    {
+      "id": "homecoming_note_wall",
+      "title": "青い壁",
+      "text": [
+        "港を見下ろす丘に、青い瓦を積んだ低く長い壁がある。",
+        "町を離れる家は、自分の屋根の瓦を一枚ずつ、壁にはめていった。残ることを選んだ人の名は、壁の裏に刻まれた。",
+        "火星に渡った人々は、その壁を『青い墓標』と呼んだ。"
+      ]
+    },
+    {
+      "id": "homecoming_note_keeper",
+      "title": "手入れ係の機械",
+      "text": [
+        "人の去った町には、手入れのための機械が残された。",
+        "いつか人が帰る日まで、道を掃き、記録を守るように、と。",
+        "ほとんどは熱い嵐の中で止まった。丘の上の一台は、最後まで動き続けた。"
+      ]
+    },
+    {
+      "id": "homecoming_note_names",
+      "title": "壁の裏の名",
+      "text": [
+        "青い壁の裏には、地球に残ることを選んだ人々の名が刻まれている。",
+        "多くは、長い船旅に耐えられない年寄りだった。",
+        "彼らは、去る家族の瓦が壁にはまるのを見届けてから、ドームの町へ戻っていったという。"
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "homecoming_end_blue",
+      "title": "青い墓標",
+      "text": [
+        { "t": "チヨは、{name}の話を最後まで黙って聞いていた。" },
+        { "t": "「そう。ちゃんと、帰れたのね。おばあちゃん」", "who": "チヨ" },
+        { "t": "その夜、チヨは峡谷の縁に立って、空の小さな点を見上げた。" },
+        { "t": "青くない星の、丘の上に、欠けのない青い壁が立っている。" },
+        { "t": "丘の上では今も、一台の機械がその壁を磨いている。", "when": { "flag": "homecoming_rok_running" } },
+        { "t": "完成した壁のそばで、手入れ係の機械は眠っている。", "when": { "flag": "homecoming_rok_sleep" } },
+        { "t": "春が来ると、温室の隅で、古い朝顔の種がひとつ芽を出した。", "when": { "item": "homecoming_seeds" } },
+        { "t": "そのことを知っている人が、火星に二人いる。" }
+      ]
+    },
+    {
+      "id": "homecoming_end_palm",
+      "title": "手のひらの青",
+      "text": [
+        { "t": "チヨは、戻ってきたかけらを、両手で包むように受け取った。" },
+        { "t": "「返せなかったのね。祖母も、あなたも」", "who": "チヨ" },
+        { "t": "責める声ではなかった。どこか、ほっとしたような声だった。" },
+        { "t": "遠い丘の、欠けたままの場所。この温室の、青いかけら。" },
+        { "t": "欠けた場所は今も、機械の手で拭かれ続けている。", "when": { "flag": "homecoming_rok_running" } },
+        { "t": "春が来ると、かけらのそばの鉢で、古い朝顔の種がひとつ芽を出した。", "when": { "item": "homecoming_seeds" } },
+        { "t": "どちらも、帰る場所のことを覚えている。" }
+      ]
+    },
+    {
+      "id": "homecoming_end_kind",
+      "title": "やさしい話",
+      "text": [
+        { "t": "チヨは、{name}の話す青い港に、目を細めて聞き入っていた。" },
+        { "t": "「ありがとう。とても、きれいな町ね」", "who": "チヨ" },
+        { "t": "灰色のことを話さなかったと、チヨは気づいていたのかもしれない。" },
+        { "t": "けれど、その夜の温室の朝顔は、いつもより青く見えた。" },
+        { "t": "春が来ると、温室の隅で、古い朝顔の種がひとつ芽を出した。", "when": { "item": "homecoming_seeds" } },
+        { "t": "やさしい話は、ときどき、本当のことより長く残る。" }
+      ]
+    },
+    {
+      "id": "homecoming_end_keepers",
+      "title": "ふたりの手入れ係",
+      "text": [
+        { "t": "ロクは、温室の隅に小さな場所をもらった。" },
+        { "t": "朝は朝顔に水をやり、夜は峡谷の縁で、小さな地球を見上げる。" },
+        { "t": "丘の壁を磨く者は、もういない。" },
+        { "t": "けれど壁のことを覚えている者が、ここに二人いる。" },
+        { "t": "港の話の続きを、チヨはときどきロクにせがむ。ロクは、やさしい話しかしない。", "when": { "flag": "homecoming_gentle" } },
+        { "t": "ロクはときどき、チヨに港町の昔話をする。灰色になる前の話を。", "when": { "flag": "homecoming_truth" } },
+        { "t": "ロクが毎朝水をやる鉢から、古い朝顔の種がひとつ芽を出した。", "when": { "item": "homecoming_seeds" } },
+        { "t": "ひとりは機械で、ひとりは、地球を見たことのない老婦人だ。" }
+      ]
+    }
+  ]
+}

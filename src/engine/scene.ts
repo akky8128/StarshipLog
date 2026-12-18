@@ -37,7 +37,8 @@ export function currentScene(state: RunState, data: GameData): SceneView | null 
 /** 別の場面や地上・宇宙から場面に入ったら、その場面の「入った時の効果」を起こす */
 export function enterScene(prev: RunState | null, next: RunState, data: GameData): RunState {
   if (next.mode.kind !== 'scene') return next
-  if (prev?.mode.kind === 'scene' && prev.mode.scene === next.mode.scene) return next
+  // 遊び方が変わっていなければ（何も起きない操作）、入り直していない。同じ場面へ移り直したなら、もう一度入る
+  if (prev?.mode === next.mode) return next
   const enter = data.scenes[next.mode.scene]?.enter
   return enter ? applyEffects(next, enter, data) : next
 }
@@ -53,7 +54,7 @@ export function choose(state: RunState, index: number, data: GameData): RunState
   const moment = momentOf(state, fill(choice.label, ctx), pages[pages.length - 1]?.text ?? null)
   const seen = state.seen.includes(scene.id) ? state.seen : [...state.seen, scene.id]
   const applied = applyEffects({ ...state, message: null, seen }, choice.effects, data, moment)
-  // 結末・出来事・店など、効果で遊び方が変わったらそちらを優先する
+  // 結末・店・出航など、効果で遊び方が変わったらそちらを優先する
   if (applied.mode !== state.mode) return applied
   if (choice.next) return { ...applied, mode: { kind: 'scene', scene: resolveId(choice.next, state.setup) } }
   return { ...applied, mode: restMode(applied) }

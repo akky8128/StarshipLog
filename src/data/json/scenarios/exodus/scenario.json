@@ -1,0 +1,180 @@
+{
+  "id": "exodus",
+  "name": "片道の空",
+  "tagline": "家族を乗せ、もう会えない人々を残して、赤い星の境目の町へ移り住む。",
+  "jobs": ["engineer", "doctor", "courier"],
+  "kind": "oneway",
+  "start": {
+    "stats": { "hp": 100, "oxygen": 60, "maxOxygen": 60, "fuel": 85, "maxFuel": 100, "money": 120 },
+    "scene": "exodus_start",
+    "notes": ["exodus_note_ticket"]
+  },
+  "picks": {
+    "kin": [
+      { "id": "daughter", "name": "娘", "desc": "九つになる娘と旅立つ。" },
+      { "id": "son", "name": "息子", "desc": "十五になる息子と旅立つ。" },
+      { "id": "mother", "name": "年老いた母", "desc": "年老いた母と旅立つ。" }
+    ]
+  },
+  "words": {
+    "kin": [{ "t": "娘", "when": { "pick": "kin", "is": "daughter" } }, { "t": "息子", "when": { "pick": "kin", "is": "son" } }, { "t": "母" }],
+    "kinref": [{ "t": "ノノ", "when": { "pick": "kin", "is": "daughter" } }, { "t": "イツキ", "when": { "pick": "kin", "is": "son" } }, { "t": "母" }],
+    "kincall": [{ "t": "ノノ", "when": { "pick": "kin", "is": "daughter" } }, { "t": "イツキ", "when": { "pick": "kin", "is": "son" } }, { "t": "母さん" }],
+    "kinwho": [{ "t": "ノノ", "when": { "pick": "kin", "is": "daughter" } }, { "t": "イツキ", "when": { "pick": "kin", "is": "son" } }, { "t": "母" }],
+    "kinname": [{ "t": "ノノ", "when": { "pick": "kin", "is": "daughter" } }, { "t": "イツキ", "when": { "pick": "kin", "is": "son" } }, { "t": "フミ" }],
+    "kinrole": [{ "t": "九つの娘", "when": { "pick": "kin", "is": "daughter" } }, { "t": "十五になる息子", "when": { "pick": "kin", "is": "son" } }, { "t": "年老いた母" }]
+  },
+  "route": [
+    { "stop": "start", "system": "sol", "place": "mars_town", "leaveWhen": { "chapter": "voyage" }, "leaveText": "まだ、火星でやり残したことがある。" },
+    { "stops": 1, "systems": ["sol"] },
+    { "stops": 1 },
+    { "stop": "goal", "system": "hespera", "place": "hespera_town" }
+  ],
+  "beats": [
+    { "id": "tower", "stop": "start", "chapter": "pack", "scene": "exodus_tower", "glyph": "姉", "slot": "a" },
+    { "id": "greenhouse", "stop": "start", "chapter": "pack", "scene": "exodus_greenhouse", "glyph": "種", "slot": "b" },
+    { "id": "canyon", "stop": "start", "chapter": "pack", "scene": "exodus_canyon", "glyph": "谷", "slot": "c" },
+    { "id": "arrive", "stop": "goal", "chapter": "voyage", "scene": "exodus_arrive", "auto": true },
+    { "id": "stone", "stop": "goal", "chapter": "settle", "scene": "exodus_stone", "glyph": "碑", "slot": "b" },
+    { "id": "field", "stop": "goal", "chapter": "settle", "scene": "exodus_field", "glyph": "畑", "slot": "c" },
+    { "id": "hill", "stop": "goal", "chapter": "last", "scene": "exodus_hill", "glyph": "丘", "slot": "a" }
+  ],
+  "transit": [
+    { "id": "leave", "scene": "exodus_t_radio", "leg": "local", "priority": 3 },
+    { "id": "sleep", "scene": "exodus_t_sleep", "leg": "jump", "priority": 2 },
+    { "id": "night", "scene": "exodus_t_night", "leg": "jump", "priority": 1, "when": { "seen": "exodus_t_sleep" } }
+  ],
+  "shipScene": "exodus_ship",
+  "chapters": [
+    { "id": "pack", "goal": "火星で、旅立ちの支度をする" },
+    { "id": "voyage", "goal": "{stop:goal}をめざす" },
+    { "id": "settle", "goal": "{stop:goal}で、暮らしを始める" },
+    { "id": "last", "goal": "夕陽の丘へ行く" }
+  ],
+  "cast": [
+    {
+      "id": "exodus_kin",
+      "name": "{kinname}",
+      "role": "{kinrole}",
+      "aboard": true,
+      "look": { "kind": "human", "color": "#f0c090" },
+      "epilogue": [
+        { "t": "ノノは大きくなって、夕陽の丘のそばに小さな学校を開いた。", "when": { "all": [{ "pick": "kin", "is": "daughter" }, { "counter": "exodus_bond", "gte": 4 }] } },
+        { "t": "ノノは無口な子に育った。それでも、夕陽の丘にはよく一緒に登る。", "when": { "pick": "kin", "is": "daughter" } },
+        { "t": "イツキは、町と夜の面を結ぶ船の、若い操縦士になった。", "when": { "all": [{ "pick": "kin", "is": "son" }, { "counter": "exodus_bond", "gte": 4 }] } },
+        { "t": "イツキは、いつか自分の船で火星へ行くと言っている。", "when": { "pick": "kin", "is": "son" } },
+        { "t": "母は境目の町で、穏やかな晩年を過ごした。最後まで、よく笑っていた。", "when": { "counter": "exodus_bond", "gte": 4 } },
+        { "t": "母は、夜の鐘が鳴るたびに、火星の古い歌を口ずさんでいた。" }
+      ]
+    },
+    {
+      "id": "exodus_sae",
+      "name": "サエ",
+      "role": "火星に残る姉",
+      "look": { "kind": "human", "color": "#e8a25c" },
+      "epilogue": [
+        { "t": "サエの温室は、孫の代まで火星の町に緑を残したという。", "when": { "flag": "exodus_reply_true" } },
+        { "t": "サエは待たずに生きた。それが、何よりの返事だった。", "when": { "flag": "exodus_reply_free" } },
+        { "t": "最後の返事がサエに届いたかどうか、知るすべはない。", "when": { "flag": "exodus_lastword" } },
+        { "t": "サエの手紙は、今もどこかの中継局を渡っているのかもしれない。" }
+      ]
+    },
+    {
+      "id": "exodus_isa",
+      "name": "イサ",
+      "role": "境目の町の古い開拓者",
+      "look": { "kind": "human", "color": "#c8b8a8" },
+      "epilogue": [{ "t": "イサは、新しい船が着くたびに、着陸場の端で手を振り続けた。" }]
+    }
+  ],
+  "notes": [
+    {
+      "id": "exodus_note_ticket",
+      "title": "片道の切符",
+      "text": ["ヘスペラの境目の町は、技術を持つ移住者を太陽系から募っている。", "船と土地は町が用意する。そのかわり、二度と戻らないと約束する。", "星系の間を渡るたびに、故郷では何年もの時が過ぎる。戻ったとしても、知る人はもういない。"]
+    },
+    {
+      "id": "exodus_note_greenhouse",
+      "title": "火星の温室",
+      "text": ["火星の町の外れには、昔の入植者が建てた温室がいくつも残っている。", "多くは砂に埋もれたが、手入れを続ける人もいる。", "そこで育つ豆は、何代も火星の土で実ってきた。"]
+    },
+    { "id": "exodus_note_sleep", "title": "冷凍睡眠", "text": ["星系の間の長い旅では、乗る人はみな眠りにつく。", "体の時計はほとんど止まり、船は自分で航路をたどる。", "目覚めた時の寒さとめまいには、誰も慣れることがない。"] },
+    {
+      "id": "exodus_note_letters",
+      "title": "遅れて届く手紙",
+      "text": ["手紙は光の速さで、中継局から中継局へと渡っていく。", "光に近い速さで飛ぶ船には、手紙は寄港地の近くでまとめて届く。", "読むころには、書いた人の暮らしはずっと先へ進んでいる。返事が届くのは、さらに先だ。"]
+    },
+    {
+      "id": "exodus_note_town",
+      "title": "沈まない夕陽",
+      "text": ["境目の町では、赤い星がいつも地平線の同じところにある。", "朝も夜も時計で決める。町の鐘が、起きる時間と眠る時間を告げる。", "昼の面から夜の面へ、風はいつも同じ向きに吹いている。"]
+    },
+    { "id": "exodus_note_stone", "title": "開拓者の碑", "text": ["町の外れの碑には、最初にこの地へ来た人々の名が刻まれている。", "後から来た人は、その下に自分の名と、残してきた人の名を刻む習わしがある。"] }
+  ],
+  "endings": [
+    {
+      "id": "exodus_end_home",
+      "title": "ここが家になる",
+      "text": [
+        { "t": "{kinref}と、これからの話をした。畑のこと、家のこと、明日のこと。" },
+        { "t": "季節のない町でも、火星の豆はちゃんと芽を出した。", "when": { "flag": "exodus_seeds" } },
+        { "t": "畑には、町の種が小さな芽を並べた。", "when": { "flag": "exodus_seeds", "is": false } },
+        { "t": "鐘が眠る時間を告げても、夕陽は沈まない。それにも、すぐに慣れた。" },
+        { "t": "境目の町の一軒の家に、今夜も灯りがともる。" },
+        { "t": "町のポンプは、それから一度も止まらなかった。", "when": { "job": "engineer" } },
+        { "t": "診療所には、今日も小さな行列ができている。", "when": { "job": "doctor" } },
+        { "t": "夜の面への荷は、いつも{ship}が運んでいる。", "when": { "job": "courier" } },
+        { "t": "片道の空の下で、{name}たちの暮らしが始まった。" }
+      ]
+    },
+    {
+      "id": "exodus_end_twosky",
+      "title": "ふたつの空",
+      "text": [
+        { "t": "{kinref}と並んで、故郷の太陽を探した。" },
+        { "t": "あれかな、と{kinref}が指さす。たぶん違う。でも、そういうことにした。" },
+        {
+          "t": "それからも、届くあてのない手紙を書き続けた。{kinref}も、一行ずつ書き足した。",
+          "when": { "any": [{ "flag": "exodus_promise" }, { "flag": "exodus_reply_true" }, { "flag": "exodus_lastword" }] }
+        },
+        {
+          "t": "それからも、火星のことを二人でよく話した。",
+          "when": { "not": { "any": [{ "flag": "exodus_promise" }, { "flag": "exodus_reply_true" }, { "flag": "exodus_lastword" }] } }
+        },
+        { "t": "町のポンプは、それから一度も止まらなかった。", "when": { "job": "engineer" } },
+        { "t": "診療所には、今日も小さな行列ができている。", "when": { "job": "doctor" } },
+        { "t": "夜の面への荷は、いつも{ship}が運んでいる。", "when": { "job": "courier" } },
+        { "t": "夜の鐘が鳴ると、二人で空を見上げる。それが、家族の習いになった。" },
+        { "t": "火星の空と、ヘスペラの空。ふたつの空を胸に、家族は暮らしていく。" }
+      ]
+    },
+    {
+      "id": "exodus_end_window",
+      "title": "遠い窓",
+      "text": [
+        { "t": "ひとりで、故郷の太陽を探した。どれがそうなのか、最後まで分からなかった。" },
+        { "t": "気づくと、{kinref}はもう丘を降りていた。" },
+        { "t": "それからも、鐘が夜を告げるたびに、窓から空ばかり見ていた。" },
+        { "t": "{kinref}との間には、まだ言葉にならないものが残っている。" },
+        { "t": "町のポンプを直す手だけは、休まず動いていた。", "when": { "job": "engineer" } },
+        { "t": "診療所の仕事が、何よりの支えになった。", "when": { "job": "doctor" } },
+        { "t": "夜の面へ荷を運ぶ時だけ、少し心が軽くなった。", "when": { "job": "courier" } },
+        { "t": "それでも、朝の鐘は毎日鳴る。いつか、隣で同じ空を見られる日まで。" }
+      ]
+    },
+    {
+      "id": "exodus_end_start",
+      "title": "はじまりの距離",
+      "text": [
+        { "t": "これからの話をした。{kinref}は、うなずくだけだった。" },
+        { "t": "火星に置いてきたものの大きさを、二人ともまだうまく言えない。" },
+        { "t": "それでも、明日の畑の話に、{kinref}が一度だけ笑った。" },
+        { "t": "町のポンプを直す手だけは、休まず動いていた。", "when": { "job": "engineer" } },
+        { "t": "診療所の仕事が、何よりの支えになった。", "when": { "job": "doctor" } },
+        { "t": "夜の面へ荷を運ぶ時だけ、少し心が軽くなった。", "when": { "job": "courier" } },
+        { "t": "{kinref}が、畝の数を数えながら、少し先を歩いていく。" },
+        { "t": "沈まない夕陽の下で、家族の暮らしが、ぎこちなく始まった。" }
+      ]
+    }
+  ]
+}

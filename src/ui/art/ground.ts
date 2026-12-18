@@ -1,4 +1,5 @@
 import type { GameData } from '../../data/schema'
+import { currentArea, type Area } from '../../engine/area'
 import { visibleObjects, type PlacedObject } from '../../engine/map'
 import type { Cell } from '../../engine/path'
 import type { RunState } from '../../engine/state'
@@ -62,9 +63,7 @@ interface Frame {
   readonly choice: ViewChoice
 }
 
-function paint(canvas: HTMLCanvasElement, run: RunState, data: GameData, objects: readonly PlacedObject[], opt: GroundOptions, f: number): Frame | null {
-  const area = data.areas[run.area]
-  if (!area) return null
+function paint(canvas: HTMLCanvasElement, run: RunState, area: Area, objects: readonly PlacedObject[], opt: GroundOptions, f: number): Frame | null {
   const columns = area.rows[0]?.length ?? 0
   const rows = area.rows.length
   const room = roomFor(canvas, opt.wantWhole)
@@ -88,7 +87,7 @@ function paint(canvas: HTMLCanvasElement, run: RunState, data: GameData, objects
 
 /** 地上の地図をドット絵で描いたキャンバスを作る。スマホでは主人公の周りを拡大し、タップした所へ歩ける */
 export function groundCanvas(run: RunState, data: GameData, opt: GroundOptions = { wantWhole: false }): HTMLCanvasElement {
-  const area = data.areas[run.area]
+  const area = currentArea(run, data)
   const canvas = document.createElement('canvas')
   canvas.className = 'ground-canvas'
   if (!area) return canvas
@@ -98,7 +97,7 @@ export function groundCanvas(run: RunState, data: GameData, opt: GroundOptions =
   const draw = (f: number): void => {
     // スマホでは置き場所の大きさで映す範囲を決めるので、画面に置かれるまで描かない
     if (!canvas.parentElement && isCompact()) return
-    last = paint(canvas, run, data, objects, opt, f)
+    last = paint(canvas, run, area, objects, opt, f)
     const key = last ? `${last.choice.mode}${last.choice.canToggle}` : ''
     if (last && key !== reported) {
       reported = key

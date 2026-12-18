@@ -1,0 +1,66 @@
+[
+  {
+    "id": "ev_cargo_start",
+    "text": [
+      { "t": "外套の女は、まだ荷車のそばで迎えを待っている。", "when": { "seen": "ev_cargo_start" } },
+      { "t": "店の前で、外套の女が荷車を押していた。荷台には、封印された銀色の箱。", "when": { "seen": "ev_cargo_start", "is": false } },
+      { "t": "「あんた、船持ちだね。迎えの船が来る夜まで、この箱を貨物室に置かせて」", "who": "外套の女" },
+      { "t": "「前金で二十、渡す時に三十。……それと、箱は開けないで」", "who": "外套の女" },
+      { "t": "「中身の知れない荷には二通りしかない。ガラクタか、厄介ごとかだ」", "who": "店主", "when": { "seen": "ev_cargo_start", "is": false } }
+    ],
+    "choices": [
+      { "label": "引き受ける（前金+20）", "effects": [{ "stat": "money", "add": 20 }, { "meet": "ev_cargo_rin" }], "next": "ev_cargo_hold" },
+      { "label": "断る" }
+    ]
+  },
+  {
+    "id": "ev_cargo_hold",
+    "text": [
+      { "t": "銀色の箱を、{ship}の貨物室に固定した。" },
+      { "t": "リンと名乗った女は、何度も振り返りながら人ごみに消えた。" },
+      { "t": "数時間後。箱の表示が、赤く点滅しはじめた。『生命維持　異常』" },
+      { "t": "……とん、とん。内側から、弱い指で叩くような音がする。" }
+    ],
+    "choices": [
+      { "label": "封を切る", "next": "ev_cargo_open" },
+      { "label": "封はそのまま、酸素を吸気口へ送る（酸素-15）", "effects": [{ "stat": "oxygen", "add": -15 }], "next": "ev_cargo_sealed" },
+      { "label": "封はそのまま、吸気口から薬を足す", "when": { "job": "doctor" }, "effects": [{ "flag": "ev_cargo_fix_med" }], "next": "ev_cargo_sealed" },
+      { "label": "封はそのまま、電池をつなぎ直す", "when": { "job": "engineer" }, "effects": [{ "flag": "ev_cargo_fix_power" }], "next": "ev_cargo_sealed" }
+    ]
+  },
+  {
+    "id": "ev_cargo_open",
+    "enter": [{ "meet": "ev_cargo_miri" }, { "note": "ev_cargo_note_box" }],
+    "text": [
+      { "t": "封印を裂くと、白い冷気があふれ出した。" },
+      { "t": "箱の中で、十歳ほどの女の子が膝を抱えて眠っていた。" },
+      { "t": "「……ここ、どこ？ お姉ちゃんは？」", "who": "少女" },
+      { "t": "首の名札に『ミリ』。裏に『年季契約　第七鉱区』と刻まれている。" }
+    ],
+    "choices": [{ "label": "毛布でくるんでやる", "next": "ev_cargo_miri" }]
+  },
+  {
+    "id": "ev_cargo_miri",
+    "enter": [{ "note": "ev_cargo_note_contract" }],
+    "text": [
+      { "t": "「お姉ちゃんがね、箱で寝てれば、遠くの星へ行けるって」", "who": "ミリ" },
+      { "t": "「鉱区に行かなくていいんだって。……おなか、すいた」", "who": "ミリ" },
+      { "t": "非常食を渡すと、ミリは両手で抱えて食べはじめた。" },
+      { "t": "そのとき、貨物室のハッチを、誰かが外から叩いた。" }
+    ],
+    "choices": [{ "label": "ハッチを開ける", "next": "ev_cargo_hunter" }]
+  },
+  {
+    "id": "ev_cargo_sealed",
+    "enter": [{ "note": "ev_cargo_note_box" }],
+    "text": [
+      { "t": "吸気口から、薬をほんの少し足した。", "when": { "flag": "ev_cargo_fix_med" } },
+      { "t": "箱の電池を外し、船の電源につなぎ直した。", "when": { "flag": "ev_cargo_fix_power" } },
+      { "t": "自分の酸素を、箱の吸気口へ送りこんだ。", "when": { "not": { "any": [{ "flag": "ev_cargo_fix_med" }, { "flag": "ev_cargo_fix_power" }] } } },
+      { "t": "叩く音はゆっくり弱まり、寝息のような音に変わった。" },
+      { "t": "表示は緑に戻った。封印は、傷ひとつないままだ。" },
+      { "t": "そのとき、貨物室のハッチを、誰かが外から叩いた。" }
+    ],
+    "choices": [{ "label": "ハッチを開ける", "next": "ev_cargo_hunter" }]
+  }
+]

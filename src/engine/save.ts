@@ -1,15 +1,16 @@
 import { z } from 'zod'
-import type { GameData, Story } from '../data/schema'
-import { trimLog } from './logbook'
+import type { GameData } from '../data/schema'
+import { currentArea } from './area'
+import { visibleObjects } from './map'
 import { pickOptions } from './picks'
-import { activeBeats } from './placement'
-import { historyFuelPrice } from './run'
 import { EMPTY_RECORDS, type Records } from './records'
-import type { LogEntry, RunState } from './state'
+import type { RunState } from './state'
+import { isWalkable } from './tiles'
 
-export const RUN_KEY = 'space-text-rpg/run/v2'
-export const BROKEN_RUN_KEY = 'space-text-rpg/run/v2.broken'
-export const RECORDS_KEY = 'space-text-rpg/records/v2'
+// 第3版の保存。第2版の保存は形が違うので、別の場所に置いて読まない。
+export const RUN_KEY = 'starship-log/run/v3'
+export const BROKEN_RUN_KEY = 'starship-log/run/v3.broken'
+export const RECORDS_KEY = 'starship-log/records/v3'
 
 /** localStorage と同じ形の保存先（テストでは差し替える） */
 export interface KeyValueStore {
@@ -19,89 +20,80 @@ export interface KeyValueStore {
 }
 
 const int = z.number().int()
-const num = z.number().finite()
+const str = z.string()
+const PLACE = z.enum(['planet', 'station', 'wreck'])
 
 const ModeSchema = z.union([
   z.object({ kind: z.literal('explore') }),
-  z.object({ kind: z.literal('space') }),
-  z.object({ kind: z.literal('scene'), scene: z.string() }),
+  z.object({ kind: z.literal('route') }),
+  z.object({ kind: z.literal('scene'), scene: str }),
   z.object({ kind: z.literal('shop') }),
-  z.object({ kind: z.literal('ending'), ending: z.string() }),
+  z.object({ kind: z.literal('ending'), ending: str }),
 ])
 
-const PoiSchema = z.object({
-  id: z.string(),
-  kind: z.enum(['planet', 'station', 'wreck', 'signal']),
-  x: num,
-  y: num,
-  r: num,
-  name: z.string(),
-  area: z.string().nullable(),
+const NodeSchema = z.object({
+  id: str,
+  layer: int.nonnegative(),
+  system: str,
+  place: str,
+  kind: PLACE,
+  stop: str.nullable(),
+  event: str.nullable(),
 })
 
 const LogEntrySchema = z.object({
-  text: z.string(),
-  choice: z.string().nullable(),
-  quote: z.string().nullable(),
-  place: z.enum(['planet', 'station', 'wreck', 'signal', 'space']).nullable(),
-  area: z.string().nullable(),
+  text: str,
+  choice: str.nullable(),
+  quote: str.nullable(),
+  place: z.enum(['planet', 'station', 'wreck', 'space']).nullable(),
+  area: str.nullable(),
   side: z.boolean(),
 })
 
-/** 第2版の初めの保存（記録が文字列だけ、見た場面・去った人物なし）も読めるようにする */
 const RunStateSchema = z.object({
-  version: z.union([z.literal(2), z.literal(3)]),
+  version: z.literal(4),
   seed: int,
   nonce: int,
-  playerName: z.string().min(1),
+  playerName: str.min(1),
   setup: z.object({
-    story: z.string(),
-    picks: z.record(z.string(), z.string()),
-    companionName: z.string(),
-    shipName: z.string(),
-    sector: z.object({
-      width: num,
-      height: num,
-      pois: z.array(PoiSchema),
-      hazards: z.array(z.object({ kind: z.enum(['asteroid', 'storm']), x: num, y: num, r: num })),
-    }),
-    startPoi: z.string(),
-    beats: z.record(z.string(), z.object({ poi: z.string(), slot: z.enum(['a', 'b', 'c']).nullable() })),
-    /** 燃料の値段（前の保存には無いので、読み込む時に歴史から補う） */
-    fuelPrice: num.optional(),
+    job: str,
+    scenario: str,
+    picks: z.record(str, str),
+    shipName: str,
+    route: z.object({ nodes: z.array(NodeSchema).min(1), hazards: z.record(str, str) }),
+    fuelPrice: int.positive(),
   }),
-  chapter: z.string(),
-  poi: z.string().nullable(),
-  area: z.string(),
+  chapter: str,
+  node: str,
+  landed: z.boolean(),
+  arriving: z.boolean(),
   x: int,
   y: int,
-  ship: z.object({ x: num, y: num, vx: num, vy: num, angle: num }),
   stats: z.object({ hp: int, maxHp: int, oxygen: int, maxOxygen: int, fuel: int, maxFuel: int, money: int }),
-  items: z.record(z.string(), int),
-  flags: z.record(z.string(), z.boolean()),
-  counters: z.record(z.string(), int),
-  learned: z.array(z.string()),
-  discovered: z.array(z.string()),
-  met: z.array(z.string()),
-  left: z.array(z.string()).default([]),
-  seen: z.array(z.string()).default([]),
-  log: z.array(z.union([z.string(), LogEntrySchema])),
+  items: z.record(str, int),
+  flags: z.record(str, z.boolean()),
+  counters: z.record(str, int),
+  clock: z.object({ ship: int.nonnegative(), home: int.nonnegative() }),
+  notes: z.array(str),
+  resolved: z.record(str, str),
+  visited: z.array(str),
+  met: z.array(str),
+  left: z.array(str),
+  seen: z.array(str),
+  log: z.array(LogEntrySchema),
   mode: ModeSchema,
   steps: int,
-  fuelAcc: num,
-  hurtAcc: num,
-  message: z.string().nullable(),
+  message: str.nullable(),
 })
 
 const RecordsSchema = z.object({
-  version: z.literal(2),
+  version: z.literal(3),
   runs: int,
-  endings: z.record(z.string(), int),
-  stories: z.array(z.string()),
-  learned: z.array(z.string()),
-  aliens: z.array(z.string()),
-  histories: z.array(z.string()),
-  recent: z.array(z.object({ name: z.string(), story: z.string(), ending: z.string(), date: z.string() })),
+  endings: z.record(str, int),
+  scenarios: z.array(str),
+  outcomes: z.array(str),
+  systems: z.array(str),
+  recent: z.array(z.object({ name: str, scenario: str, job: str, ending: str, date: str })),
 })
 
 function readJson(store: KeyValueStore, key: string): unknown {
@@ -114,28 +106,39 @@ function readJson(store: KeyValueStore, key: string): unknown {
   }
 }
 
-/**
- * 物語の場面の置き場所が、今の物語と星域に合っているか。
- * 置かれた場面が物語にあり、出番がありうる場面がすべて置かれ、置き場所と今いる場所が星域にある。
- */
-function beatsFit(run: RunState, story: Story): boolean {
-  const pois = new Set(run.setup.sector.pois.map((p) => p.id))
-  const placed = Object.entries(run.setup.beats)
-  if (!placed.every(([id, b]) => story.beats.some((s) => s.id === id) && pois.has(b.poi))) return false
-  if (!activeBeats(story, run.setup.picks).every((b) => run.setup.beats[b.id] !== undefined)) return false
-  return run.poi === null || pois.has(run.poi)
+/** 航路図の寄港地・イベントが今のゲームデータにあり、通った寄港地と危険な航路が航路図の中を指しているか */
+function routeFits(run: RunState, data: GameData): boolean {
+  const { nodes, hazards } = run.setup.route
+  const ids = new Set(nodes.map((n) => n.id))
+  if (!ids.has(run.node) || !run.visited.every((id) => ids.has(id))) return false
+  if (!nodes.every((n) => data.places[n.place] && data.systems[n.system] && (n.event === null || data.events[n.event]))) return false
+  if (!Object.keys(hazards).every((key) => key.split('>').every((id) => ids.has(id)))) return false
+  return Object.values(hazards).every((h) => data.world.hazards.some((w) => w.id === h))
 }
 
-/** 今のゲームデータで続きを遊べるか（物語・場面・地図・抽選項目が消えていないか） */
+/** 地上を歩く遊び方なら地上に、航路図なら宇宙にいるはず */
+function modeFits(run: RunState): boolean {
+  if (run.mode.kind === 'explore') return run.landed
+  if (run.mode.kind === 'route') return !run.landed
+  return true
+}
+
+/** 地図の作り方が変わって立っている所が歩けなくなっていたら、降り立った所へ戻す */
+function standOnMap(run: RunState, data: GameData): RunState {
+  const area = currentArea(run, data)
+  if (!area) return run
+  const blocked = visibleObjects(run, data).some((o) => o.x === run.x && o.y === run.y)
+  return isWalkable(area.rows, run.x, run.y) && !blocked ? run : { ...run, x: area.start.x, y: area.start.y }
+}
+
+/** 今のゲームデータで続きを遊べるか（シナリオ・場面・場所・抽選項目が消えていないか） */
 function fitsData(run: RunState, data: GameData): boolean {
-  const story = data.stories[run.setup.story]
-  if (!story) return false
-  const options = pickOptions(data, story.id)
+  const scenario = data.scenarios[run.setup.scenario]
+  if (!scenario || !data.world.jobs.some((j) => j.id === run.setup.job)) return false
+  const options = pickOptions(data, scenario.id)
   const picksOk = Object.entries(run.setup.picks).every(([k, v]) => options[k]?.some((o) => o.id === v) ?? false)
-  if (!picksOk || !story.chapters.some((c) => c.id === run.chapter)) return false
-  if (!data.areas[run.area]) return false
-  if (!run.setup.sector.pois.every((p) => p.area === null || data.areas[p.area])) return false
-  if (!beatsFit(run, story)) return false
+  if (!picksOk || !scenario.chapters.some((c) => c.id === run.chapter)) return false
+  if (!routeFits(run, data) || !modeFits(run)) return false
   if (run.mode.kind === 'scene' && !data.scenes[run.mode.scene]) return false
   if (run.mode.kind === 'ending' && !data.endings[run.mode.ending]) return false
   return true
@@ -151,13 +154,8 @@ export function loadRun(store: KeyValueStore, data: GameData): LoadResult {
   if (raw === null) return { status: 'none' }
   const parsed = RunStateSchema.safeParse(raw)
   if (!parsed.success) return { status: 'broken' }
-  const log: LogEntry[] = parsed.data.log.map((l) =>
-    typeof l === 'string' ? { text: l, choice: null, quote: null, place: null, area: null, side: false } : l,
-  )
-  const base = parsed.data as Omit<RunState, 'version' | 'log' | 'setup'> & { setup: Omit<RunState['setup'], 'fuelPrice'> & { fuelPrice?: number } }
-  const fuelPrice = base.setup.fuelPrice ?? historyFuelPrice(data, base.setup.picks['history'])
-  const run: RunState = { ...base, setup: { ...base.setup, fuelPrice }, version: 3, log: trimLog(log) }
-  return fitsData(run, data) ? { status: 'ok', run } : { status: 'broken' }
+  const run = parsed.data as RunState
+  return fitsData(run, data) ? { status: 'ok', run: standOnMap(run, data) } : { status: 'broken' }
 }
 
 export function saveRun(store: KeyValueStore, run: RunState): void {

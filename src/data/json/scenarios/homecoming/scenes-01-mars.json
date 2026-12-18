@@ -1,0 +1,147 @@
+[
+  {
+    "id": "homecoming_start",
+    "text": [
+      { "t": "火星の町。赤い砂が、ドームの外を音もなく流れていく。" },
+      { "t": "{ship}の通信機に、短い便りが届いていた。" },
+      { "t": "『地球まで飛べる方を探しています』。震えるような字だった。" },
+      { "t": "差出人はチヨ。町はずれの、砂に埋もれた温室に住んでいるらしい。" },
+      { "t": "地球の記録なら、いくらでも読んできた。けれど、降りたことはない。", "when": { "job": "historian" } },
+      { "t": "運び屋への頼みにしては、行き先が珍しい。", "when": { "job": "courier" } },
+      { "t": "外交官に頼む用件ではなさそうだ。けれど、なぜか気になった。", "when": { "job": "diplomat" } }
+    ],
+    "choices": [{ "label": "温室を訪ねてみる" }]
+  },
+  {
+    "id": "homecoming_greenhouse",
+    "enter": [{ "meet": "homecoming_chiyo" }],
+    "text": [
+      { "t": "砂に半分埋もれた、古い温室だった。", "when": { "seen": "homecoming_greenhouse_tile", "is": false } },
+      { "t": "曇ったガラスの内側で、青い花がいくつも咲いている。", "when": { "seen": "homecoming_greenhouse_tile", "is": false } },
+      { "t": "土のついた手を拭きながら、小柄な老婦人が現れた。", "when": { "seen": "homecoming_greenhouse_tile", "is": false } },
+      { "t": "「朝顔よ。地球の種から、もう何代も咲かせているの」", "who": "チヨ", "when": { "seen": "homecoming_greenhouse_tile", "is": false } },
+      { "t": "「便りを読んでくれたのね。わたしはチヨ。どうぞ、座って」", "who": "チヨ", "when": { "seen": "homecoming_greenhouse_tile", "is": false } },
+      { "t": "「戻ってきてくれたのね。……決まった？」", "who": "チヨ", "when": { "seen": "homecoming_greenhouse_tile" } }
+    ],
+    "choices": [
+      { "label": "話を聞く", "when": { "seen": "homecoming_greenhouse_tile", "is": false }, "next": "homecoming_greenhouse_tile" },
+      { "label": "頼みを引き受ける", "when": { "seen": "homecoming_greenhouse_tile" }, "next": "homecoming_greenhouse_accept" },
+      { "label": "まだ決められない", "when": { "seen": "homecoming_greenhouse_tile" } }
+    ]
+  },
+  {
+    "id": "homecoming_greenhouse_tile",
+    "text": [
+      { "t": "チヨが布の包みを開くと、手のひらほどの青いかけらが現れた。" },
+      { "t": "「祖母のアオイが、子どものころ地球から持ってきたものよ」", "who": "チヨ" },
+      { "t": "「港を見下ろす丘の、青い壁から外してきたんですって」", "who": "チヨ" },
+      { "t": "「いつか返しにいく。祖母はそう言い続けて、行けないまま逝ったわ」", "who": "チヨ" },
+      { "t": "「わたしの体では、もう地球まで飛べない。これを、丘に返してきてほしいの」", "who": "チヨ" },
+      { "t": "「それから、祖母の町がどうなったか、見てきて聞かせてちょうだい」", "who": "チヨ" }
+    ],
+    "choices": [
+      { "label": "引き受ける", "next": "homecoming_greenhouse_accept" },
+      { "label": "その壁のことを尋ねる", "next": "homecoming_greenhouse_ask" },
+      { "label": "少し考えさせてほしい" }
+    ]
+  },
+  {
+    "id": "homecoming_greenhouse_ask",
+    "enter": [{ "note": "homecoming_note_wall" }],
+    "text": [
+      { "t": "「町を出る家が、自分の屋根の瓦を一枚ずつはめた壁なんですって」", "who": "チヨ" },
+      { "t": "「火星の年寄りたちは、青い墓標と呼んでいたわ」", "who": "チヨ" },
+      { "t": "その名は、{name}も古い論文で読んだことがあった。", "when": { "job": "historian" } },
+      { "t": "「祖母の家の瓦だけが、ずっと欠けたままなのよ」", "who": "チヨ" }
+    ],
+    "choices": [
+      { "label": "引き受ける", "next": "homecoming_greenhouse_accept" },
+      { "label": "少し考えさせてほしい" }
+    ]
+  },
+  {
+    "id": "homecoming_greenhouse_accept",
+    "text": [
+      { "t": "「ありがとう」", "who": "チヨ" },
+      { "t": "チヨは、かけらを包み直して、{name}の手にのせた。思ったより重い。" },
+      { "t": "預かった荷は、必ず届ける。それが運び屋の決まりだ。", "when": { "job": "courier" } },
+      { "t": "大切な頼みを受ける時の礼を、{name}は静かに返した。", "when": { "job": "diplomat" } },
+      { "t": "本の中でしか知らない星に、とうとう降りる日が来た。", "when": { "job": "historian" } },
+      { "t": "「わずかだけど、旅の足しにして」", "who": "チヨ" }
+    ],
+    "choices": [
+      {
+        "label": "礼金を受け取る（お金+40）",
+        "effects": [
+          { "stat": "money", "add": 40 },
+          { "give": "homecoming_tile" },
+          { "note": "homecoming_note_tile" },
+          { "done": "request" },
+          { "chapter": "go" },
+          { "log": "チヨの青いかけらを預かった" }
+        ]
+      },
+      {
+        "label": "礼はいらないと断る",
+        "effects": [
+          { "give": "homecoming_tile" },
+          { "note": "homecoming_note_tile" },
+          { "done": "request" },
+          { "chapter": "go" },
+          { "log": "チヨの青いかけらを預かった", "quote": "礼はいらない、と言うと、チヨは少し笑った。" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "homecoming_tower",
+    "enter": [{ "note": "homecoming_note_exodus" }],
+    "text": [
+      { "t": "赤錆びた鉄骨の塔が、砂の中に傾いて立っている。" },
+      { "t": "「最後の船団を迎えた塔さ。地球から来た船のな」", "who": "管理人" },
+      { "t": "「わしのひい婆さんも、その船で来た。港町の生まれだったそうだ」", "who": "管理人" },
+      { "t": "{name}は足もとの銘板の砂を払い、かすれた年号を読み取った。", "when": { "job": "historian" } },
+      { "t": "「地球はもう青くないそうだ。わしは、写真でしか知らんがね」", "who": "管理人" }
+    ],
+    "choices": [{ "label": "塔をあとにする" }]
+  },
+  {
+    "id": "homecoming_canyon",
+    "text": [
+      { "t": "峡谷の縁に立つと、町の灯りが背中のほうへ遠ざかった。" },
+      { "t": "暮れていく空に、小さな星がひとつ光っている。白っぽい、静かな点だ。" },
+      { "t": "隣で、町の子どもが同じ星を見上げていた。" },
+      { "t": "「あれ、地球だよ。昔は青かったんだって。ここからじゃ、分かんないけど」", "who": "町の子ども" },
+      { "t": "教科書の写真の地球は、どれも青かった。{name}は、その青しか知らない。", "when": { "job": "historian" } },
+      { "t": "子どもは砂を蹴って帰っていった。白い点は、まだそこで光っている。" }
+    ],
+    "choices": [
+      { "label": "星が沈むまで見ている" },
+      { "label": "町へ戻る" }
+    ]
+  },
+  {
+    "id": "homecoming_ship",
+    "text": [
+      { "t": "{ship}の操縦席。計器の灯りが、静かにまたたいている。" },
+      { "t": "棚の上で、青いかけらの包みが小さく揺れている。", "when": { "item": "homecoming_tile" } },
+      { "t": "ロクが、窓の外をじっと見ている。", "when": { "flag": "homecoming_rok_aboard" } }
+    ],
+    "choices": [
+      { "label": "出航する", "when": { "landed": true }, "effects": [{ "launch": true }] },
+      { "label": "航路図に戻る", "when": { "landed": false }, "effects": [{ "launch": true }] },
+      { "label": "ロクと話す", "when": { "flag": "homecoming_rok_aboard" }, "next": "homecoming_ship_rok" },
+      { "label": "船を降りる", "when": { "landed": true } }
+    ]
+  },
+  {
+    "id": "homecoming_ship_rok",
+    "text": [
+      { "t": "「火星には、どんな花が咲いていますか」", "who": "ロク", "when": { "seen": "homecoming_ship_rok", "is": false } },
+      { "t": "「わたしは百五十年、同じ丘しか見ていませんでした」", "who": "ロク", "when": { "seen": "homecoming_ship_rok", "is": false } },
+      { "t": "「窓の外の星が、毎日ちがいます」", "who": "ロク", "when": { "seen": "homecoming_ship_rok" } },
+      { "t": "「まだ慣れません。でも、悪くない、と思います」", "who": "ロク", "when": { "seen": "homecoming_ship_rok" } }
+    ],
+    "choices": [{ "label": "話を終える", "next": "homecoming_ship" }]
+  }
+]

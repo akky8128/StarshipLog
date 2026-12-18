@@ -1,0 +1,44 @@
+{
+  "id": "nyx",
+  "name": "ニュクス",
+  "desc": "恒星を持たずに漂う、二つの惑星。",
+  "star": "none",
+  "x": 9,
+  "y": -6,
+  "note": {
+    "id": "note_nyx",
+    "title": "ニュクス",
+    "text": [
+      "恒星を持たず、暗い宇宙をさまよう二つの惑星。",
+      "互いの重力で揉み合う熱だけで、氷の下に温かい海を保っている。",
+      "その海の底に、光を知らない者たちの都がある。"
+    ]
+  },
+  "places": [
+    {
+      "id": "nyx_city",
+      "name": "氷の下の都",
+      "kind": "station",
+      "desc": "温かい海の底の、異星の都。",
+      "orbit": 0.0,
+      "look": { "color": "#40344e", "accent": "#c8a8ff" },
+      "map": { "style": "indoor", "theme": "temple", "air": true },
+      "spots": ["歌の広間", "光る庭", "深みの門"],
+      "stopover": false,
+      "arrival": [{ "t": "氷の下の都に降り立った。壁がかすかに光り、遠くで何かが歌っている。" }]
+    },
+    {
+      "id": "nyx_twin",
+      "name": "双子の氷原",
+      "kind": "planet",
+      "desc": "もう一つの惑星。間欠泉が噴き上がる。",
+      "orbit": 0.4,
+      "look": { "color": "#9fb8d8", "accent": "#e8f6ff" },
+      "map": { "style": "outdoor", "theme": "ice", "air": false, "hazard": { "name": "間欠泉", "damage": 9 } },
+      "shop": ["oxygen"],
+      "spots": ["噴気の谷", "古い探査旗", "氷の洞"],
+      "people": [{ "id": "sh_nyx_lookout", "glyph": "人", "kind": "npc", "scene": "sh_nyx_lookout" }],
+      "arrival": [{ "t": "双子の氷原に降り立った。空には、もう一つの惑星が大きく浮かぶ。" }]
+    }
+  ]
+}

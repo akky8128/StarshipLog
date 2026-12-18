@@ -1,4 +1,4 @@
-/* スマホ・タッチ操作のための見た目（仮想スティック、地図の切り替え、縦画面の配置） */
+/* スマホ・タッチ操作のための見た目（地図の切り替え、縦画面の配置） */
 
 /* キーボードとタッチで違う案内（指で操作する画面ではタッチの案内を出す） */
 .for-touch {
@@ -31,43 +31,8 @@
   cursor: pointer;
 }
 
-/* 宇宙の仮想スティック：触れた所に出る */
-.space {
-  position: relative;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.stick-ring {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 112px;
-  height: 112px;
-  margin: -56px 0 0 -56px;
-  border: 2px solid rgba(244, 244, 244, 0.45);
-  border-radius: 50%;
-  pointer-events: none;
-  display: none;
-}
-
-.stick-ring.active {
-  display: block;
-}
-
-.stick-knob {
-  position: absolute;
-  left: 32px;
-  top: 32px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(255, 216, 74, 0.55);
-}
-
 /*
- * スマホの縦画面：上に状態、まん中に絵（地図・宇宙・船内）、下に文章と操作。
+ * スマホの縦画面：上に状態、まん中に絵（地図・航路図・船内）、下に文章と操作。
  * 画面の高さにぴったり収め、ページ全体はスクロールさせない。
  */
 @media (max-width: 600px) {
@@ -118,11 +83,28 @@
   }
 
   .game-screen .map,
-  .game-screen .space {
+  .game-screen .route {
     flex: 1 1 0;
     min-height: 0;
     height: auto;
     overflow: hidden;
+  }
+
+  /* 航路図：上に図、下の一覧だけをスクロールする */
+  .game-screen .route {
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .game-screen .route-panel {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .game-screen .clocks {
+    font-size: 0.8rem;
+    gap: 0 12px;
   }
 
   .game-screen .map {
@@ -176,24 +158,12 @@
     padding: 10px 12px;
   }
 
-  /* 宇宙では画面をなぞって飛ぶので、操縦ボタンの代わりに大きな「近づく」を出す */
-  .game-screen .controls.flying .flight-pad {
-    display: none;
-  }
-
-  .game-screen .controls.flying .menu-buttons {
+  /* 航路図では十字ボタンを畳み、横のボタンを1列に並べる */
+  .game-screen .controls.routing .menu-buttons {
     flex: 1;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
-  }
-
-  .game-screen .controls.flying .approach {
-    grid-column: 1 / -1;
-    padding: 14px;
-    font-size: 1.1rem;
-    border-color: var(--accent);
-    color: var(--accent);
   }
 
   /* 文章を読む間：上に小さめの絵、下に文章と選択肢。操作ボタンは隠す */
@@ -226,16 +196,19 @@
   .game-screen.mode-scene .controls,
   .game-screen.mode-shop .controls,
   .game-screen.mode-inventory .controls,
+  .game-screen.mode-journal .controls,
   .game-screen.mode-ending .controls,
   .game-screen.mode-scene .message,
   .game-screen.mode-ending .message,
-  .game-screen.mode-scene.in-space .space,
+  .game-screen.mode-scene.in-space .route,
   .game-screen.mode-shop .map,
-  .game-screen.mode-shop .space,
+  .game-screen.mode-shop .route,
   .game-screen.mode-inventory .map,
-  .game-screen.mode-inventory .space,
+  .game-screen.mode-inventory .route,
+  .game-screen.mode-journal .map,
+  .game-screen.mode-journal .route,
   .game-screen.mode-ending .map,
-  .game-screen.mode-ending .space {
+  .game-screen.mode-ending .route {
     display: none;
   }
 

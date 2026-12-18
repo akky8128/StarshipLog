@@ -1,0 +1,222 @@
+[
+  {
+    "id": "homecoming_transit_away",
+    "text": [
+      { "t": "{ship}は、灰色の空を突き抜けた。振り返ると、地球はもう、まだらの球に戻っていた。" },
+      { "t": "ロクが、小さくなっていく地球を、窓に張りつくように見ている。", "when": { "flag": "homecoming_rok_aboard" } },
+      { "t": "あの丘の上で、ロクは今も壁を拭いているだろう。", "when": { "flag": "homecoming_rok_running" } },
+      { "t": "あの丘の上で、ロクは壁にもたれて眠っている。", "when": { "flag": "homecoming_rok_sleep" } },
+      { "t": "{name}は、航海日誌を開いた。地球のことを、何か書き残しておきたい。" }
+    ],
+    "choices": [
+      {
+        "label": "崩れた町のことを書く",
+        "effects": [{ "flag": "homecoming_rec_ruin" }, { "log": "崩れた町を、ありのままに書き残した" }],
+        "next": "homecoming_transit_away_after"
+      },
+      {
+        "label": "青い壁のことを書く",
+        "effects": [{ "flag": "homecoming_rec_wall" }, { "log": "丘の青い壁のことを書き残した" }],
+        "next": "homecoming_transit_away_after"
+      },
+      {
+        "label": "ロクのことを書く",
+        "effects": [{ "flag": "homecoming_rec_rok" }, { "log": "丘の手入れ係のことを書き残した" }],
+        "next": "homecoming_transit_away_after"
+      }
+    ]
+  },
+  {
+    "id": "homecoming_transit_away_after",
+    "text": [
+      { "t": "干上がった海。砂に沈んだ船。屋根の落ちた図書館。見たものを、そのまま書いた。", "when": { "flag": "homecoming_rec_ruin" } },
+      { "t": "灰色の世界に、そこだけ青い壁。その青さを、できるだけ正確に書いた。", "when": { "flag": "homecoming_rec_wall" } },
+      { "t": "百五十年、ひとつの丘を拭き続けた機械のことを、丁寧に書いた。", "when": { "flag": "homecoming_rec_rok" } },
+      { "t": "いつか誰かが、この日誌を読むかもしれない。" },
+      { "t": "そのころの地球がどんな色をしているかは、誰にも分からない。" }
+    ],
+    "choices": [{ "label": "日誌を閉じる" }]
+  },
+  {
+    "id": "homecoming_transit_back",
+    "text": [
+      { "t": "窓の先に、赤い星が見えてきた。" },
+      { "t": "船の時計は、旅立ちから{shiptime}。火星の時計も、{hometime}。" },
+      { "t": "星の間を渡る人は、帰ると何十年も過ぎているという。この旅では、二つの時計は同じだ。" },
+      { "t": "チヨはきっと、あの温室で待っている。" },
+      { "t": "何を、どう話そう。{name}は、あの灰色の町を思い浮かべた。" }
+    ],
+    "choices": [{ "label": "着陸の支度をする" }]
+  },
+  {
+    "id": "homecoming_home_arrive",
+    "text": [
+      { "t": "{stop:home}に降り立った。赤い砂も、ドームの灯りも、出かけた日のままだ。" },
+      { "t": "温室へ向かうと、曇ったガラスの向こうで、朝顔が揺れていた。" },
+      { "t": "ロクが錆びた脚で、赤い砂をおそるおそる踏んでついてくる。", "when": { "flag": "homecoming_rok_aboard" } },
+      { "t": "扉を開けると、チヨが顔を上げた。" },
+      { "t": "「おかえりなさい」", "who": "チヨ" }
+    ],
+    "choices": [{ "label": "ただいま、と答える", "next": "homecoming_home_hub" }]
+  },
+  {
+    "id": "homecoming_home_hub",
+    "text": [
+      { "t": "チヨが、温かいお茶をいれてくれた。", "when": { "seen": "homecoming_home_hub", "is": false } },
+      { "t": "チヨは、{name}の言葉を静かに待っている。" }
+    ],
+    "choices": [
+      {
+        "label": "アオイの声を聞かせる",
+        "when": { "all": [{ "any": [{ "item": "homecoming_voice" }, { "item": "homecoming_core" }] }, { "seen": "homecoming_home_voice", "is": false }] },
+        "next": "homecoming_home_voice"
+      },
+      {
+        "label": "海の底の砂を渡す",
+        "when": { "all": [{ "item": "homecoming_sand" }, { "seen": "homecoming_home_sand", "is": false }] },
+        "next": "homecoming_home_sand"
+      },
+      {
+        "label": "朝顔の種を渡す",
+        "when": { "all": [{ "item": "homecoming_seeds" }, { "seen": "homecoming_home_seeds", "is": false }] },
+        "next": "homecoming_home_seeds"
+      },
+      {
+        "label": "ロクを紹介する",
+        "when": { "all": [{ "flag": "homecoming_rok_aboard" }, { "seen": "homecoming_home_rok", "is": false }] },
+        "next": "homecoming_home_rok"
+      },
+      {
+        "label": "丘の手入れ係のことを話す",
+        "when": { "all": [{ "flag": "homecoming_rok_aboard", "is": false }, { "seen": "homecoming_home_rok_tale", "is": false }] },
+        "next": "homecoming_home_rok_tale"
+      },
+      { "label": "地球のことを話す", "next": "homecoming_home_tell" }
+    ]
+  },
+  {
+    "id": "homecoming_home_voice",
+    "text": [
+      { "t": "記録片を再生すると、温室に、幼い声が流れた。", "when": { "item": "homecoming_voice" } },
+      { "t": "一万余りの声の中から、ひとつを呼び出した。温室に、幼い声が流れた。", "when": { "item": "homecoming_core" } },
+      { "t": "「わたしの名前はアオイ。九歳です」", "who": "アオイ" },
+      { "t": "チヨの手が、止まった。" },
+      { "t": "「……おばあちゃん。こんな声だったのね」", "who": "チヨ" },
+      { "t": "録音が終わっても、チヨはしばらく、何も言わなかった。" }
+    ],
+    "choices": [{ "label": "黙って待つ", "next": "homecoming_home_hub" }]
+  },
+  {
+    "id": "homecoming_home_sand",
+    "text": [
+      { "t": "港の海の底だった砂だ、と伝えて、小瓶をチヨの手のひらにのせた。" },
+      { "t": "「海の底……。祖母は、この上を船で渡ったのね」", "who": "チヨ" },
+      { "t": "「朝顔の鉢に、少しだけ混ぜてみるわ。地球の砂で咲く花なんて、何代ぶりかしら」", "who": "チヨ" }
+    ],
+    "choices": [{ "label": "うなずく", "next": "homecoming_home_hub" }]
+  },
+  {
+    "id": "homecoming_home_seeds",
+    "text": [
+      { "t": "アオイの家の戸口に、枯れた朝顔があった。そう話して、種の包みを渡した。" },
+      { "t": "チヨは包みを開き、黒い粒をひとつ、指先でつまんだ。" },
+      { "t": "「うちの朝顔の種と、そっくり。祖母は、自分の家の種を持ってきたのね」", "who": "チヨ" },
+      { "t": "「芽が出るか、試してみるわ。出なくても、いいの」", "who": "チヨ" }
+    ],
+    "choices": [{ "label": "うなずく", "next": "homecoming_home_hub" }]
+  },
+  {
+    "id": "homecoming_home_rok_tale",
+    "text": [
+      { "t": "丘の上に、百五十年、壁を拭き続けている機械がいた。燃料を分けて、置いてきた。", "when": { "flag": "homecoming_rok_running" } },
+      { "t": "丘の上に、百五十年、壁を拭き続けた機械がいた。最後は、壁のそばで眠らせた。", "when": { "flag": "homecoming_rok_sleep" } },
+      { "t": "「ロク……。祖母の話に、よく出てきた名前だわ」", "who": "チヨ" },
+      { "t": "「本当にいたのね。ずっと、待っていてくれたのね」", "who": "チヨ" }
+    ],
+    "choices": [{ "label": "うなずく", "next": "homecoming_home_hub" }]
+  },
+  {
+    "id": "homecoming_home_rok",
+    "text": [
+      { "t": "ロクが前に出て、チヨを見上げた。" },
+      { "t": "「はじめまして。丘の手入れ係の、ロクです。アオイの家の方に、会いたかった」", "who": "ロク" },
+      { "t": "チヨは目を丸くして、それから、声をあげて笑った。" },
+      { "t": "「祖母の話に出てきた機械ね。本当にいたなんて」", "who": "チヨ" }
+    ],
+    "choices": [{ "label": "ほほえむ", "next": "homecoming_home_hub" }]
+  },
+  {
+    "id": "homecoming_home_tell",
+    "text": [
+      { "t": "「それで、町はどうだった？　祖母の港は、きれいだった？」", "who": "チヨ" },
+      { "t": "{name}は、あの灰色の町を思い出した。" },
+      { "t": "言葉の選び方ひとつで、話は変わる。外交官の{name}は、それをよく知っている。", "when": { "job": "diplomat" } }
+    ],
+    "choices": [
+      {
+        "label": "ありのままを話す",
+        "effects": [{ "flag": "homecoming_truth" }, { "log": "チヨに、地球のありのままを話した" }],
+        "next": "homecoming_home_truth"
+      },
+      {
+        "label": "やさしい話をする",
+        "effects": [{ "flag": "homecoming_gentle" }, { "log": "チヨに、やさしい話をした" }],
+        "next": "homecoming_home_gentle"
+      }
+    ]
+  },
+  {
+    "id": "homecoming_home_truth",
+    "text": [
+      { "t": "熱い嵐。干上がった海。屋根の落ちた図書館。{name}は、見たものをひとつずつ話した。" },
+      { "t": "それから、丘の壁のこと。欠けていた場所に、かけらが収まったこと。", "when": { "flag": "homecoming_returned" } },
+      { "t": "それから、丘の壁のこと。欠けた場所を、機械が拭き続けていたこと。", "when": { "flag": "homecoming_kept" } },
+      { "t": "チヨは、一度も目をそらさずに聞いていた。" },
+      { "t": "「……ありがとう。本当は、本当のことが知りたかったの」", "who": "チヨ" }
+    ],
+    "choices": [
+      {
+        "label": "青いかけらを、チヨに返す",
+        "when": { "flag": "homecoming_kept" },
+        "effects": [
+          { "take": "homecoming_tile" },
+          { "if": { "flag": "homecoming_rok_aboard" }, "then": [{ "ending": "homecoming_end_keepers" }], "else": [{ "ending": "homecoming_end_palm" }] }
+        ]
+      },
+      {
+        "label": "チヨの手を取る",
+        "when": { "flag": "homecoming_kept", "is": false },
+        "effects": [
+          { "if": { "flag": "homecoming_rok_aboard" }, "then": [{ "ending": "homecoming_end_keepers" }], "else": [{ "ending": "homecoming_end_blue" }] }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "homecoming_home_gentle",
+    "text": [
+      { "t": "港には、まだ青い屋根が並んでいた。{name}は、そう話した。" },
+      { "t": "海は遠くへ退いていたけれど、丘の壁は、空の下で青く光っていた、と。" },
+      { "t": "嘘ではなかった。ただ、灰色のことを話さなかっただけだ。" },
+      { "t": "ロクは何も言わず、窓の外の赤い砂を見ていた。", "when": { "flag": "homecoming_rok_aboard" } },
+      { "t": "「……そう。きれいな町ね」", "who": "チヨ" }
+    ],
+    "choices": [
+      {
+        "label": "青いかけらを、チヨに返す",
+        "when": { "flag": "homecoming_kept" },
+        "effects": [
+          { "take": "homecoming_tile" },
+          { "if": { "flag": "homecoming_rok_aboard" }, "then": [{ "ending": "homecoming_end_keepers" }], "else": [{ "ending": "homecoming_end_kind" }] }
+        ]
+      },
+      {
+        "label": "チヨの手を取る",
+        "when": { "flag": "homecoming_kept", "is": false },
+        "effects": [
+          { "if": { "flag": "homecoming_rok_aboard" }, "then": [{ "ending": "homecoming_end_keepers" }], "else": [{ "ending": "homecoming_end_kind" }] }
+        ]
+      }
+    ]
+  }
+]

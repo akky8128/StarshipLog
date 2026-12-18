@@ -1,0 +1,77 @@
+[
+  {
+    "id": "sh_mishap_fuel",
+    "enter": [{ "note": "note_mishap" }],
+    "text": [
+      { "t": "燃料計の針が、ゼロで止まった。{ship}は、ただ慣性で漂っている。" },
+      { "t": "救難信号を出した。三日後、通りがかりの貨物船が応えた。", "when": { "counter": "mishap", "lte": 1 } },
+      { "t": "また救難信号を出した。前より長い沈黙のあと、古い補給船が応えた。", "when": { "counter": "mishap", "gte": 2 } },
+      { "t": "これが最後だと思ってくれ、と通信の向こうの声は言った。", "who": "補給船", "when": { "counter": "mishap", "gte": 2 } },
+      { "t": "燃料を分けてもらえる。だが、ただではない。", "who": "貨物船", "when": { "counter": "mishap", "lte": 1 } }
+    ],
+    "choices": [
+      {
+        "label": "お金を払って分けてもらう（60）",
+        "require": { "stat": "money", "gte": 60 },
+        "effects": [{ "stat": "money", "add": -60 }, { "stat": "fuel", "add": 45 }, { "log": "燃料を買い取って、危機を逃れた" }],
+        "next": "sh_mishap_fuel_paid"
+      },
+      {
+        "label": "曳航してもらう（長い時間がかかる）",
+        "effects": [{ "wait": 300 }, { "stat": "fuel", "add": 40 }, { "log": "曳航されて、長い時を失った" }],
+        "next": "sh_mishap_fuel_towed"
+      }
+    ]
+  },
+  {
+    "id": "sh_mishap_fuel_paid",
+    "text": [
+      { "t": "燃料が送り込まれる音が、船体に響いた。" },
+      { "t": "気をつけな。この辺りの宇宙は、思ったより広い。", "who": "貨物船" }
+    ],
+    "choices": [{ "label": "航路図に戻る" }]
+  },
+  {
+    "id": "sh_mishap_fuel_towed",
+    "text": [
+      { "t": "曳航の旅は、長く退屈だった。窓の外の星は、ほとんど動かない。" },
+      { "t": "近くの補給地点で燃料を分けてもらい、ようやく自分の足で飛べるようになった。" },
+      { "t": "船の時計も、故郷の時計も、一年近く進んでしまった。" }
+    ],
+    "choices": [{ "label": "航路図に戻る" }]
+  },
+  {
+    "id": "sh_mishap_wounds",
+    "enter": [{ "note": "note_mishap" }],
+    "text": [
+      { "t": "気がつくと、白い天井が見えた。どこかの船の医務室だ。" },
+      { "t": "救難信号を拾って、運び込んでくれたらしい。" },
+      { "t": "命は助かった。治療と酸素の代金は、払える分だけでいいそうだ。", "who": "船医" }
+    ],
+    "choices": [
+      {
+        "label": "治療費を払う（50）",
+        "require": { "stat": "money", "gte": 50 },
+        "effects": [{ "stat": "money", "add": -50 }, { "stat": "hp", "add": 70 }, { "stat": "oxygen", "add": 100 }, { "log": "見知らぬ船に命を救われた" }],
+        "next": "sh_mishap_wounds_after"
+      },
+      {
+        "label": "船で働いて返す（時間がかかる）",
+        "effects": [{ "wait": 120 }, { "stat": "hp", "add": 70 }, { "stat": "oxygen", "add": 100 }, { "log": "命の代金を、働いて返した" }],
+        "next": "sh_mishap_wounds_work"
+      }
+    ]
+  },
+  {
+    "id": "sh_mishap_wounds_after",
+    "text": [{ "t": "体の痛みは、もうほとんど残っていない。礼を言って、自分の船に戻った。" }],
+    "choices": [{ "label": "旅を続ける" }]
+  },
+  {
+    "id": "sh_mishap_wounds_work",
+    "text": [
+      { "t": "四か月、船の厨房と掃除を手伝った。乗組員たちは、最後には笑って送り出してくれた。" }
+    ],
+    "choices": [{ "label": "旅を続ける" }]
+  }
+]

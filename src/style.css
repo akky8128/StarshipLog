@@ -324,6 +324,11 @@ p {
   height: 100%;
 }
 
+/* 宇宙にいる間の場面：航路図の上に重ねる */
+.in-space .overlay.scene {
+  justify-content: flex-end;
+}
+
 /* 物語の文章：めくったページを残し、最後のページを1文字ずつ出す */
 .overlay.scene .dialog,
 .overlay.ending .dialog {
@@ -418,19 +423,124 @@ p {
   color: #555;
 }
 
-/* 宇宙：ドット絵をキャンバスに描く */
-.space {
-  padding: 0;
-  overflow: hidden;
-  height: var(--stage-h);
+/* 航路図：上に寄港地の図、下に行き先の一覧 */
+.route {
+  padding: 8px;
+  min-height: var(--stage-h);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.space-canvas {
+.route-canvas {
   display: block;
-  width: 100%;
-  height: 100%;
+  margin: 0 auto;
   image-rendering: pixelated;
-  background: #05060c;
+  background: #070a14;
+}
+
+.route-here {
+  margin: 0 0 6px;
+  color: var(--accent);
+}
+
+.route-block {
+  color: var(--warn);
+}
+
+.route-list .list-main {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: baseline;
+}
+
+/* 寄港地の名前は途中で折り返さない（狭い画面では、名前の後ろの説明が次の行へ回る） */
+.route-list .item-name {
+  white-space: nowrap;
+}
+
+.route-num {
+  color: var(--accent);
+  min-width: 1.2em;
+}
+
+.route-cost {
+  font-size: 0.9rem;
+}
+
+.route-hazard {
+  color: var(--warn);
+  font-size: 0.9rem;
+}
+
+.route-option .row {
+  margin-top: 4px;
+}
+
+.route-option.blocked .item-name {
+  color: var(--dim);
+}
+
+.route-actions {
+  margin-top: 6px;
+}
+
+/* 船の時間と故郷の時間 */
+.clocks {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  width: 100%;
+  font-size: 0.92rem;
+}
+
+/* 航海日誌 */
+.overlay.journal .dialog {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.journal-scroll {
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.journal-entry h3 {
+  font-weight: normal;
+  font-size: 1rem;
+  color: var(--accent);
+  margin: 10px 0 4px;
+}
+
+.journal-entry p {
+  margin: 0 0 4px;
+}
+
+/* 職業と依頼の選択 */
+.job-screen {
+  padding-top: 6vh;
+}
+
+.job-name {
+  color: var(--accent);
+  font-size: 1.6rem;
+  margin: 4px 0;
+}
+
+.job-box h3 {
+  font-weight: normal;
+  margin: 14px 0 6px;
+}
+
+.offer-list .list-main {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.offer .btn {
+  margin-top: 6px;
 }
 
 .choices {

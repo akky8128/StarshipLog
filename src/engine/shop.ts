@@ -19,15 +19,16 @@ function supply(state: RunState, id: string, name: string, desc: string, price: 
   return { id, name, desc, price, canBuy: !full && !poor, reason: full ? '満タン' : poor ? 'お金が足りない' : null }
 }
 
-/** その周の歴史で決まる燃料の値段 */
+/** 燃料1回分の値段 */
 export function fuelPrice(state: RunState): number {
   return state.setup.fuelPrice
 }
 
 export function shopProducts(state: RunState, data: GameData): Product[] {
-  const area = data.areas[state.area]
+  const node = state.setup.route.nodes.find((n) => n.id === state.node)
+  const place = node ? data.places[node.place] : undefined
   const { fuel, oxygen } = data.world.products
-  return (area?.shop ?? []).map((id) => {
+  return (place?.shop ?? []).map((id) => {
     if (id === FUEL_PRODUCT) {
       return supply(state, id, fuel.name, fuel.desc, fuelPrice(state), state.stats.fuel >= state.stats.maxFuel)
     }
@@ -66,7 +67,7 @@ export function closeShop(state: RunState): RunState {
 /** 消耗品を使う（地上か宇宙で、場面の途中でないとき） */
 export function useItem(state: RunState, itemId: string, data: GameData): RunState {
   const item = data.items[itemId]
-  const free = state.mode.kind === 'explore' || state.mode.kind === 'space'
+  const free = state.mode.kind === 'explore' || state.mode.kind === 'route'
   if (!free || !item || item.kind !== 'consumable') return state
   if ((state.items[itemId] ?? 0) <= 0) return state
   const used = applyEffects(addItem(state, itemId, -1), item.use, data)

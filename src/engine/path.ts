@@ -1,4 +1,5 @@
 import type { GameData } from '../data/schema'
+import { currentArea } from './area'
 import { tileAt, visibleObjects } from './map'
 import type { Dir, RunState } from './state'
 
@@ -28,7 +29,7 @@ function trace(prev: ReadonlyMap<string, readonly [string, Dir] | null>, from: s
 }
 
 function search(state: RunState, data: GameData, target: Cell, avoidHazard: boolean): Dir[] | null {
-  const area = data.areas[state.area]
+  const area = currentArea(state, data)
   if (!area) return null
   const blocked = new Set(visibleObjects(state, data).map((o) => keyOf(o.x, o.y)))
   const prev = new Map<string, readonly [string, Dir] | null>([[keyOf(state.x, state.y), null]])
@@ -55,7 +56,7 @@ function search(state: RunState, data: GameData, target: Cell, avoidHazard: bool
  * 危険な地形は回り道できるなら避ける。行けない所（壁・地図の外）なら null、今いる所なら空。
  */
 export function walkPath(state: RunState, data: GameData, target: Cell): Dir[] | null {
-  const area = data.areas[state.area]
+  const area = currentArea(state, data)
   if (!area) return null
   if (target.x === state.x && target.y === state.y) return []
   const isObject = visibleObjects(state, data).some((o) => o.x === target.x && o.y === target.y)

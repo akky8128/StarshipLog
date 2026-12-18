@@ -3,10 +3,16 @@ import { finishRunRecord, syncRecords, type Records } from '../engine/records'
 import { clearRun, loadRecords, saveRecords, saveRun, type LoadResult } from '../engine/save'
 import type { Cell } from '../engine/path'
 import type { Action, Dir, RunState } from '../engine/state'
-import type { StickVector } from './stick'
 import type { SafeStore } from './storage'
 
-export type Screen = 'title' | 'name' | 'game' | 'records'
+export type Screen = 'title' | 'name' | 'job' | 'game' | 'records'
+
+/** 名前を決めてから、シナリオを選ぶまでの間に決まっていること */
+export interface Pending {
+  readonly name: string
+  readonly seed: number
+  readonly job: string
+}
 
 export interface UiState {
   readonly screen: Screen
@@ -14,6 +20,10 @@ export interface UiState {
   readonly records: Records
   readonly nameDraft: string
   readonly inventoryOpen: boolean
+  /** 航海日誌を開いているか */
+  readonly journalOpen: boolean
+  /** 職業が決まり、シナリオを選んでいるところ */
+  readonly pending: Pending | null
   readonly confirm: 'newGame' | 'clearRecords' | null
   readonly notice: string | null
   /** 場面・結末の文章を何ページ目までめくったか */
@@ -33,16 +43,18 @@ export interface UiActions {
   askConfirm(kind: UiState['confirm']): void
   setNameDraft(name: string): void
   rollName(): void
+  /** 名前を決めて、職業とシナリオの選択へ進む */
   startRun(): void
+  /** シナリオを選んで旅を始める */
+  pickScenario(id: string): void
   continueRun(): void
   dispatch(action: Action): void
   advance(): void
   showSummary(): void
   toggleInventory(open: boolean): void
+  toggleJournal(open: boolean): void
   backToTitle(): void
   clearRecords(): void
-  /** 宇宙の操縦ボタン（画面のボタン用） */
-  hold(key: string, down: boolean): void
   /** 地上で1歩動き、押し続けている間は歩き続ける（十字ボタン用）。離したら stopWalking */
   walkHold(dir: Dir): void
   /** タップした所まで自動で歩く（人や物なら、ぶつかって話す・調べる） */
@@ -51,8 +63,6 @@ export interface UiActions {
   stopWalking(): void
   /** スマホの地図の、拡大と全体の切り替え */
   toggleWholeMap(): void
-  /** 仮想スティックの倒し（離したら null） */
-  stick(vector: StickVector | null): void
 }
 
 export interface UiContext {
@@ -84,6 +94,8 @@ export function initialState(loaded: LoadResult['status'], store: SafeStore): Ui
     records: loadRecords(store),
     nameDraft: '',
     inventoryOpen: false,
+    journalOpen: false,
+    pending: null,
     confirm: null,
     wholeMap: false,
     ...FRESH_PAGER,
@@ -110,6 +122,11 @@ function persist(store: SafeStore, run: RunState, records: Records): Records {
   return finished
 }
 
+/** 地上を歩いているか、航路図を見ている（場面や店の途中でない）か */
+export function isFree(run: RunState): boolean {
+  return run.mode.kind === 'explore' || run.mode.kind === 'route'
+}
+
 /** 新しい周の状態を確定した時の、画面の状態の変化（保存もする） */
 export function commitPatch(state: UiState, prev: RunState, run: RunState, store: SafeStore): Partial<UiState> {
   const records = persist(store, run, state.records)
@@ -118,7 +135,8 @@ export function commitPatch(state: UiState, prev: RunState, run: RunState, store
     run,
     records,
     notice: store.unavailable() ? SAVE_FAILED : state.notice,
-    inventoryOpen: run.mode.kind === 'explore' || run.mode.kind === 'space' ? state.inventoryOpen : false,
+    inventoryOpen: isFree(run) ? state.inventoryOpen : false,
+    journalOpen: isFree(run) ? state.journalOpen : false,
     ...(newText ? FRESH_PAGER : {}),
   }
 }

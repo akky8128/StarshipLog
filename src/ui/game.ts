@@ -1,14 +1,19 @@
 import type { GameData } from '../data/schema'
+import { currentArea } from '../engine/area'
+import { formatDays } from '../engine/clock'
 import { currentGoal } from '../engine/text'
+import { nodePlace } from '../engine/travel'
 import type { RunState } from '../engine/state'
 import type { UiContext } from './app'
+import { isFree } from './appState'
 import { renderControls } from './controls'
 import { byInput } from './device'
 import { button, h, windowBox } from './dom'
-import { attachStick } from './stickPad'
 import { groundCanvas } from './art/ground'
 import { renderEnding } from './ending'
+import { renderJournal } from './journal'
 import { renderInventory, renderScene, renderShop } from './overlays'
+import { renderRoute } from './route'
 
 interface StatView {
   readonly key: string
@@ -27,20 +32,22 @@ function statViews(run: RunState): StatView[] {
   ]
 }
 
-/** 宇宙を飛んでいる間、画面全体を描き直さずに数値だけ更新する */
-export function updateStatus(root: HTMLElement, run: RunState): void {
-  statViews(run).forEach((v) => {
-    const el = root.querySelector<HTMLElement>(`[data-stat="${v.key}"]`)
-    if (!el) return
-    const value = el.querySelector('.stat-value')
-    if (value && value.textContent !== v.value) value.textContent = v.value
-    el.classList.toggle('warn', v.warn)
-  })
+/** どこにいるか（地上なら寄港地の名前、宇宙なら船の名前も） */
+function placeName(run: RunState, data: GameData): string {
+  const place = nodePlace(run, data)
+  const system = place ? data.systems[place.system] : undefined
+  const where = `${system?.name ?? ''}・${place?.name ?? ''}`
+  return run.landed ? where : `${where}　─　${run.setup.shipName}`
 }
 
-function placeName(run: RunState, data: GameData): string {
-  if (run.poi === null) return `宇宙　─　${run.setup.shipName}`
-  return data.areas[run.area]?.name ?? ''
+/** 船の時間と故郷の時間。光の速さに近い旅で、二つの時計がずれていく。 */
+function renderClocks(run: RunState): HTMLElement {
+  return h(
+    'div',
+    { class: 'clocks' },
+    h('span', { class: 'clock' }, h('span', { class: 'stat-label' }, '船の時間'), h('span', { class: 'stat-value' }, formatDays(run.clock.ship))),
+    h('span', { class: 'clock' }, h('span', { class: 'stat-label' }, '故郷の時間'), h('span', { class: 'stat-value' }, formatDays(run.clock.home))),
+  )
 }
 
 function renderStatus(run: RunState, data: GameData): HTMLElement {
@@ -55,13 +62,14 @@ function renderStatus(run: RunState, data: GameData): HTMLElement {
         h('div', { class: v.warn ? 'stat warn' : 'stat', attrs: { 'data-stat': v.key } }, h('span', { class: 'stat-label' }, v.label), h('span', { class: 'stat-value' }, v.value)),
       ),
     ),
+    renderClocks(run),
     goal ? h('div', { class: 'status-goal' }, `目的：${goal}`) : null,
   )
 }
 
 /** 地上の地図。スマホでは主人公の周りを拡大し、「全体」ボタンで地図全体と切り替える。タップした所へ歩く */
 function renderMap(ctx: UiContext, run: RunState): HTMLElement {
-  const area = ctx.data.areas[run.area]
+  const area = currentArea(run, ctx.data)
   if (!area) return windowBox('map')
   const toggle = button('', () => ctx.actions.toggleWholeMap(), { class: 'btn tiny map-toggle' })
   toggle.hidden = true
@@ -76,20 +84,14 @@ function renderMap(ctx: UiContext, run: RunState): HTMLElement {
   return windowBox(`map theme-${area.theme}`, canvas, toggle)
 }
 
-function renderSpace(ctx: UiContext): HTMLElement {
-  const box = windowBox('space', h('canvas', { class: 'space-canvas', attrs: { 'data-space': '', role: 'img', 'aria-label': '宇宙の様子' } }))
-  attachStick(box, (vector) => ctx.actions.stick(vector))
-  return box
-}
-
 const HINTS: Readonly<Record<string, [string, string]>> = {
   explore: [
     '矢印キーで歩く。人や物にぶつかると、話す・調べる。光る枠の場所が物語の続き。船に戻ると酸素を補給し、出航できる。',
     '十字ボタンか、地図をタップして歩く。人や物をタップすると、話す・調べる。光る枠の場所が物語の続き。',
   ],
-  space: [
-    '↑で噴射、↓で逆噴射、←→で向きを変える。「！」の場所が目的地。近づいて Enter。M で船内へ。',
-    '画面をなぞった向きへ船が進む。「！」の場所が目的地。近づいたら「近づく」。',
+  route: [
+    '数字キーか行き先のボタンで、次の寄港地へ。燃料と、かかる時間を見比べて。L で降りる、M で船内へ。',
+    '次の寄港地を選ぶ。燃料と、かかる時間を見比べて。',
   ],
 }
 
@@ -110,6 +112,7 @@ function renderOverlay(ctx: UiContext, run: RunState): HTMLElement | null {
     case 'ending':
       return renderEnding(ctx, run)
     default:
+      if (ctx.state.journalOpen) return renderJournal(ctx, run)
       return ctx.state.inventoryOpen ? renderInventory(ctx, run) : null
   }
 }
@@ -117,13 +120,13 @@ function renderOverlay(ctx: UiContext, run: RunState): HTMLElement | null {
 export function renderGame(ctx: UiContext): HTMLElement {
   const run = ctx.state.run
   if (!run) return h('div', { class: 'screen' }, button('タイトルへ', () => ctx.actions.backToTitle()))
-  const inSpace = run.poi === null
-  const overlayKind = ctx.state.inventoryOpen && (run.mode.kind === 'explore' || run.mode.kind === 'space') ? 'inventory' : run.mode.kind
+  const free = isFree(run)
+  const overlayKind = free && ctx.state.journalOpen ? 'journal' : free && ctx.state.inventoryOpen ? 'inventory' : run.mode.kind
   return h(
     'div',
-    { class: `screen game-screen mode-${overlayKind} ${inSpace ? 'in-space' : 'on-ground'}` },
+    { class: `screen game-screen mode-${overlayKind} ${run.landed ? 'on-ground' : 'in-space'}` },
     renderStatus(run, ctx.data),
-    h('div', { class: 'stage' }, inSpace ? renderSpace(ctx) : renderMap(ctx, run), renderOverlay(ctx, run)),
+    h('div', { class: 'stage' }, run.landed ? renderMap(ctx, run) : renderRoute(ctx, run), renderOverlay(ctx, run)),
     renderMessage(run, ctx.state.notice),
     renderControls(ctx, run),
   )

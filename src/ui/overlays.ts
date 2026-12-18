@@ -52,7 +52,7 @@ export function renderScene(ctx: UiContext, run: RunState): HTMLElement {
   const done = pagerDone(ctx.state, view.pages.length)
   return overlay(
     'scene',
-    run.poi === null ? cabinCanvas(run, ctx.data) : null,
+    run.landed ? null : cabinCanvas(run, ctx.data),
     renderPagesBox(ctx, view.pages),
     done
       ? h(
@@ -99,7 +99,8 @@ export function renderInventory(ctx: UiContext, run: RunState): HTMLElement {
   const entries = Object.entries(run.items)
     .filter(([, n]) => n > 0)
     .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
-  const story = ctx.data.stories[run.setup.story]
+  const scenario = ctx.data.scenarios[run.setup.scenario]
+  const job = ctx.data.world.jobs.find((j) => j.id === run.setup.job)
   return overlay(
     'inventory',
     h('h2', {}, '持ち物'),
@@ -119,7 +120,7 @@ export function renderInventory(ctx: UiContext, run: RunState): HTMLElement {
             )
           }),
         ),
-    h('p', { class: 'hint' }, `物語：${story?.name ?? ''}　／　船：${run.setup.shipName}　／　仲間：${run.setup.companionName}`),
+    h('p', { class: 'hint' }, `依頼：${scenario?.name ?? ''}　／　職業：${job?.name ?? ''}　／　船：${run.setup.shipName}`),
     button('閉じる', () => ctx.actions.toggleInventory(false), { class: 'btn choice' }),
   )
 }

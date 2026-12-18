@@ -4,32 +4,33 @@ export const MAX_RECENT = 10
 
 export interface RecentRun {
   readonly name: string
-  readonly story: string
+  readonly scenario: string
+  readonly job: string
   readonly ending: string
   readonly date: string
 }
 
 /** 周をまたいで残る記録。強さは引き継がない。 */
 export interface Records {
-  readonly version: 2
+  readonly version: 3
   readonly runs: number
+  /** 見た結末と、その回数 */
   readonly endings: Readonly<Record<string, number>>
-  readonly stories: readonly string[]
-  /** 判明した抽選項目。「identity:clone」のように持つ */
-  readonly learned: readonly string[]
-  readonly aliens: readonly string[]
-  readonly histories: readonly string[]
+  readonly scenarios: readonly string[]
+  /** 見たイベントの結び */
+  readonly outcomes: readonly string[]
+  /** 訪れた星系 */
+  readonly systems: readonly string[]
   readonly recent: readonly RecentRun[]
 }
 
 export const EMPTY_RECORDS: Records = {
-  version: 2,
+  version: 3,
   runs: 0,
   endings: {},
-  stories: [],
-  learned: [],
-  aliens: [],
-  histories: [],
+  scenarios: [],
+  outcomes: [],
+  systems: [],
   recent: [],
 }
 
@@ -38,32 +39,27 @@ function union(list: readonly string[], add: readonly string[]): readonly string
   return fresh.length === 0 ? list : [...list, ...fresh]
 }
 
-export function learnedKeys(run: RunState): string[] {
-  return run.learned.flatMap((key) => {
-    const value = run.setup.picks[key]
-    return value === undefined ? [] : [`${key}:${value}`]
+function visitedSystems(run: RunState): string[] {
+  return run.visited.flatMap((id) => {
+    const node = run.setup.route.nodes.find((n) => n.id === id)
+    return node ? [node.system] : []
   })
 }
 
 export function startRunRecord(records: Records, run: RunState): Records {
-  return {
-    ...records,
-    runs: records.runs + 1,
-    stories: union(records.stories, [run.setup.story]),
-    histories: union(records.histories, [run.setup.picks['history'] ?? '']),
-  }
+  return { ...records, runs: records.runs + 1, scenarios: union(records.scenarios, [run.setup.scenario]) }
 }
 
-/** 周の途中で分かったこと（正体・出会った存在）を記録に足す。何も増えなければ同じ記録を返す。 */
+/** 周の途中で分かったこと（イベントの結び・訪れた星系）を記録に足す。何も増えなければ同じ記録を返す。 */
 export function syncRecords(records: Records, run: RunState): Records {
-  const learned = union(records.learned, learnedKeys(run))
-  const aliens = union(records.aliens, run.discovered)
-  return learned === records.learned && aliens === records.aliens ? records : { ...records, learned, aliens }
+  const outcomes = union(records.outcomes, Object.values(run.resolved))
+  const systems = union(records.systems, visitedSystems(run))
+  return outcomes === records.outcomes && systems === records.systems ? records : { ...records, outcomes, systems }
 }
 
 export function finishRunRecord(records: Records, run: RunState, ending: string, date: string): Records {
   const synced = syncRecords(records, run)
-  const entry: RecentRun = { name: run.playerName, story: run.setup.story, ending, date }
+  const entry: RecentRun = { name: run.playerName, scenario: run.setup.scenario, job: run.setup.job, ending, date }
   return {
     ...synced,
     endings: { ...synced.endings, [ending]: (synced.endings[ending] ?? 0) + 1 },
@@ -71,7 +67,7 @@ export function finishRunRecord(records: Records, run: RunState, ending: string,
   }
 }
 
-/** 直前の周の物語（次の周で同じ物語を避けるため） */
-export function lastStory(records: Records): string | null {
-  return records.recent[0]?.story ?? null
+/** 直前の周のシナリオ（次の周で同じシナリオを後ろに回すため） */
+export function lastScenario(records: Records): string | null {
+  return records.recent[0]?.scenario ?? null
 }

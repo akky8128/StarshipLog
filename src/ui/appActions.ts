@@ -1,12 +1,11 @@
 import type { GameData } from '../data/schema'
 import { reduce } from '../engine/game'
-import { lastStory, startRunRecord, EMPTY_RECORDS } from '../engine/records'
+import { startRunRecord, EMPTY_RECORDS } from '../engine/records'
 import { createRng } from '../engine/rng'
-import { createRun, randomName, sanitizeName } from '../engine/run'
+import { createRun, randomName, rollJob, sanitizeName } from '../engine/run'
 import { clearRun, loadRun, saveRecords, saveRun } from '../engine/save'
 import type { Action, RunState } from '../engine/state'
 import { FRESH_PAGER, PLAY_FAILED, newSeed, type UiActions, type UiState } from './appState'
-import type { Flight } from './flight'
 import type { Walker } from './walker'
 import { advancePager, currentPages, inRecall } from './pager'
 import type { SafeStore } from './storage'
@@ -15,7 +14,6 @@ export interface ActionDeps {
   readonly root: HTMLElement
   readonly data: GameData
   readonly store: SafeStore
-  readonly flight: Flight
   readonly walker: Walker
   getState(): UiState
   set(patch: Partial<UiState>): void
@@ -34,16 +32,34 @@ export function safeReduce(prev: RunState, action: Parameters<typeof reduce>[1],
   }
 }
 
+/** 名前を決めたら、周のシードで職業を決めて、シナリオの選択へ進む */
 function startRun(d: ActionDeps): void {
   const state = d.getState()
   const name = sanitizeName(state.nameDraft)
   if (name.length === 0) return
+  const seed = newSeed()
+  d.set({ screen: 'job', pending: { name, seed, job: rollJob(seed, d.data).id }, confirm: null, notice: null })
+}
+
+function pickScenario(d: ActionDeps, scenarioId: string): void {
+  const { pending, records } = d.getState()
+  if (!pending) return
+  const run = safeCreate(d, pending.name, pending.seed, scenarioId, pending.job)
+  if (!run) return d.set({ notice: 'この旅を始められませんでした。別の依頼を選んでください。' })
   clearRun(d.store)
-  const run = createRun(name, newSeed(), d.data, lastStory(state.records))
-  const records = startRunRecord(state.records, run)
-  saveRecords(d.store, records)
+  const started = startRunRecord(records, run)
+  saveRecords(d.store, started)
   saveRun(d.store, run)
-  d.set({ screen: 'game', run, records, inventoryOpen: false, confirm: null, notice: null, nameDraft: '', ...FRESH_PAGER })
+  d.set({ screen: 'game', run, records: started, pending: null, inventoryOpen: false, journalOpen: false, notice: null, nameDraft: '', ...FRESH_PAGER })
+}
+
+function safeCreate(d: ActionDeps, name: string, seed: number, scenarioId: string, job: string): RunState | null {
+  try {
+    return createRun(name, seed, d.data, scenarioId, job)
+  } catch (error: unknown) {
+    console.error('旅を始められませんでした', scenarioId, error)
+    return null
+  }
 }
 
 function advance(d: ActionDeps): void {
@@ -76,10 +92,11 @@ export function createActions(d: ActionDeps): UiActions {
     },
     rollName: () => set({ nameDraft: randomName(data, createRng(newSeed())) }),
     startRun: () => startRun(d),
+    pickScenario: (id) => pickScenario(d, id),
     continueRun: () => {
       const result = loadRun(store, data)
       if (result.status !== 'ok') return set({ notice: '続きのデータが見つかりませんでした。' })
-      set({ screen: 'game', run: result.run, inventoryOpen: false, notice: null, ...FRESH_PAGER })
+      set({ screen: 'game', run: result.run, inventoryOpen: false, journalOpen: false, notice: null, ...FRESH_PAGER })
     },
     dispatch: (action) => {
       // 自分で動かしたら、タップで始めた自動の歩きはやめる
@@ -88,17 +105,16 @@ export function createActions(d: ActionDeps): UiActions {
     },
     advance: () => advance(d),
     showSummary: () => set({ endingSummary: true }),
-    toggleInventory: (inventoryOpen) => set({ inventoryOpen }),
-    backToTitle: () => set({ screen: 'title', run: null, inventoryOpen: false, confirm: null, ...FRESH_PAGER }),
+    toggleInventory: (inventoryOpen) => set({ inventoryOpen, journalOpen: false }),
+    toggleJournal: (journalOpen) => set({ journalOpen, inventoryOpen: false }),
+    backToTitle: () => set({ screen: 'title', run: null, pending: null, inventoryOpen: false, journalOpen: false, confirm: null, ...FRESH_PAGER }),
     clearRecords: () => {
       saveRecords(store, EMPTY_RECORDS)
       set({ records: EMPTY_RECORDS, confirm: null })
     },
-    hold: (key, down) => d.flight.hold(key, down),
     walkHold: (dir) => d.walker.hold(dir),
     walkTo: (cell) => d.walker.to(cell),
     stopWalking: () => d.walker.stop(),
     toggleWholeMap: () => set({ wholeMap: !d.getState().wholeMap }),
-    stick: (vector) => d.flight.stick(vector),
   }
 }

@@ -1,0 +1,205 @@
+[
+  {
+    "id": "sh_luna_clerk",
+    "text": [
+      { "t": "発着係の女が、出航の札に一枚ずつ判を押している。" },
+      { "t": "ここを出た船の札は、全部とってあるよ。帰ってきた船の札も、帰らない船のもね。", "who": "発着係" },
+      { "t": "あんたの船の登録、ずいぶん古い型だね。長い旅だったんだ。", "who": "発着係", "when": { "clock": "home", "gteYears": 20 } },
+      { "t": "帰りに寄ったら、あんたの札にも判を押してあげる。", "who": "発着係", "when": { "not": { "clock": "home", "gteYears": 20 } } }
+    ],
+    "choices": [{ "label": "礼を言って離れる" }]
+  },
+  {
+    "id": "sh_mars_kid",
+    "text": [
+      { "t": "ドームの壁ぎわで、子どもが外の砂嵐を眺めている。" },
+      { "t": "ねえ、雨って見たことある？　空から水が落ちてくるって、ほんと？", "who": "子ども" }
+    ],
+    "choices": [
+      { "label": "本当だと教える", "next": "sh_mars_kid_rain" },
+      { "label": "さあ、どうだろうと笑う" }
+    ]
+  },
+  {
+    "id": "sh_mars_kid_rain",
+    "text": [{ "t": "やっぱり！　じゃあ、大きくなったら、雨の降る星に行くんだ。", "who": "子ども" }],
+    "choices": [{ "label": "手を振って離れる" }]
+  },
+  {
+    "id": "sh_ceres_miner",
+    "text": [
+      { "t": "休憩所の隅で、坑夫が苦そうな飲み物をすすっている。" },
+      { "t": "床が揺れてるうちは平気さ。揺れが止まったら、走って逃げな。", "who": "坑夫" },
+      { "t": "酸素なら、氷を掘れば出てくる。少し持ってくか。ここじゃ余るほどある。", "who": "坑夫", "when": { "flag": "sh_ceres_miner_gift", "is": false } },
+      { "t": "酸素は足りてるか。足りなくなったら、また来な。", "who": "坑夫", "when": { "flag": "sh_ceres_miner_gift" } }
+    ],
+    "choices": [
+      {
+        "label": "酸素を分けてもらう",
+        "when": { "flag": "sh_ceres_miner_gift", "is": false },
+        "effects": [{ "stat": "oxygen", "add": 10 }, { "flag": "sh_ceres_miner_gift" }]
+      },
+      { "label": "礼を言って離れる" }
+    ]
+  },
+  {
+    "id": "sh_europa_listener",
+    "text": [
+      { "t": "観測坑のそばで、研究員が氷に耳あてを押しつけている。" },
+      { "t": "聞こえるかい。氷の下の海が、ときどき鳴くんだ。もう二十年、聞いている。", "who": "研究員" }
+    ],
+    "choices": [
+      { "label": "耳をすませてみる", "next": "sh_europa_listen" },
+      { "label": "離れる" }
+    ]
+  },
+  {
+    "id": "sh_europa_listen",
+    "text": [
+      { "t": "耳をすますと、低く長い音が、足もとの深いところから響いてきた。" },
+      { "t": "生き物の声かどうかは、分からない。それでも、しばらく聞いていたくなる音だった。" }
+    ],
+    "choices": [{ "label": "礼を言って離れる" }]
+  },
+  {
+    "id": "sh_titan_painter",
+    "text": [
+      { "t": "窓ぎわで、画家が外の霧を描いている。この霧は毎日ちがう色なのだと、画家は言う。" }
+    ],
+    "choices": [
+      { "label": "絵を見比べる", "next": "sh_titan_painter_colors" },
+      { "label": "離れる" }
+    ]
+  },
+  {
+    "id": "sh_titan_painter_colors",
+    "text": [
+      { "t": "並んだ絵を見比べると、たしかに一枚ずつ、橙の色合いが違っていた。" },
+      { "t": "分かってくれたね。今日の色は、{name}色と呼ぼう。", "who": "画家" }
+    ],
+    "choices": [{ "label": "笑って離れる" }]
+  },
+  {
+    "id": "sh_earth_sign",
+    "text": [
+      { "t": "傾いた道しるべが立っている。かすれた文字は、「港まで2キロ」と読めた。" },
+      { "t": "柱には、ここを訪れた人たちが刻んだ名前と年が、びっしりと並んでいる。" },
+      { "t": "いちばん新しい刻みは、まだ角がとがっていた。", "when": { "flag": "sh_earth_sign_carved", "is": false } },
+      { "t": "いちばん新しい刻みは、{name}と読める。さっき自分で刻んだ名前だ。", "when": { "flag": "sh_earth_sign_carved" } }
+    ],
+    "choices": [
+      { "label": "名前を刻む", "when": { "flag": "sh_earth_sign_carved", "is": false }, "effects": [{ "flag": "sh_earth_sign_carved" }] },
+      { "label": "そのまま離れる" }
+    ]
+  },
+  {
+    "id": "sh_nyx_lookout",
+    "text": [
+      { "t": "氷原を見渡す小屋で、見張り番が古い時計をにらんでいる。" },
+      { "t": "次の噴き上げまで、あと四十秒。……三十九。外を歩くなら、間を読みな。", "who": "見張り番" }
+    ],
+    "choices": [
+      { "label": "噴き上げを待つ", "next": "sh_nyx_geyser" },
+      { "label": "離れる" }
+    ]
+  },
+  {
+    "id": "sh_nyx_geyser",
+    "text": [
+      { "t": "窓の外で、白い柱が音もなく噴き上がった。空に浮かぶもう一つの星が、霞んで揺れる。" }
+    ],
+    "choices": [{ "label": "小屋を出る" }]
+  },
+  {
+    "id": "sh_hespera_farmer",
+    "text": [
+      { "t": "町はずれの畑で、農夫が土を指でほぐしている。" },
+      { "t": "ここじゃ朝も夜も来ない。だから野菜が、いつ眠ればいいか迷うんだよ。", "who": "農夫" },
+      { "t": "ひとつ食べていきな。迷いながら育った割には、甘いんだ。", "who": "農夫", "when": { "flag": "sh_hespera_farmer_gift", "is": false } },
+      { "t": "うまかったろ。次に来るころには、もっと甘くなってるさ。", "who": "農夫", "when": { "flag": "sh_hespera_farmer_gift" } }
+    ],
+    "choices": [
+      {
+        "label": "ひとつもらう",
+        "when": { "flag": "sh_hespera_farmer_gift", "is": false },
+        "effects": [{ "stat": "hp", "add": 5 }, { "flag": "sh_hespera_farmer_gift" }]
+      },
+      { "label": "礼を言って離れる" }
+    ]
+  },
+  {
+    "id": "sh_hespera_night_guard",
+    "text": [
+      { "t": "通路の暖房のそばで、夜番が湯気の立つ杯を両手で包んでいる。" },
+      { "t": "ここに来て十年、まだ一度も、昼の面へ行ったことがないんだ。", "who": "夜番" }
+    ],
+    "choices": [
+      { "label": "行ってみないのかと尋ねる", "next": "sh_hespera_night_why" },
+      { "label": "離れる" }
+    ]
+  },
+  {
+    "id": "sh_hespera_night_why",
+    "text": [{ "t": "見たら、ここが寒く思えてしまいそうでね。夜のままで、いいんだ。", "who": "夜番" }],
+    "choices": [{ "label": "うなずいて離れる" }]
+  },
+  {
+    "id": "sh_lux_tech",
+    "text": [
+      { "t": "若い整備員が、壁の計器を退屈そうに眺めている。" },
+      { "t": "昔は灯を手で数えてたらしいけど、今は機械さ。船乗りは、ここで時計を合わせていくよ。", "who": "整備員" }
+    ],
+    "choices": [
+      { "label": "時計を合わせる", "next": "sh_lux_tech_clock" },
+      { "label": "離れる" }
+    ]
+  },
+  {
+    "id": "sh_lux_tech_clock",
+    "text": [{ "t": "船の時計を、窓の外の瞬きに合わせた。秒の刻みが、ぴたりとそろう。" }],
+    "choices": [{ "label": "礼を言って離れる" }]
+  },
+  {
+    "id": "sh_lux_rover",
+    "text": [
+      { "t": "黒く焼けた地面に、古い探査車が一台、止まったままになっている。" },
+      { "t": "計器盤には、最後の書き置きが表示されたままだ。「すぐ戻る」" },
+      { "t": "車体の脇の酸素槽に、まだ少し残っているようだ。", "when": { "flag": "sh_lux_rover_oxygen", "is": false } },
+      { "t": "酸素槽のふたは、閉じておいた。もう空っぽだ。", "when": { "flag": "sh_lux_rover_oxygen" } }
+    ],
+    "choices": [
+      {
+        "label": "残りの酸素をもらう",
+        "when": { "flag": "sh_lux_rover_oxygen", "is": false },
+        "effects": [{ "stat": "oxygen", "add": 10 }, { "flag": "sh_lux_rover_oxygen" }]
+      },
+      { "label": "そのまま離れる" }
+    ]
+  },
+  {
+    "id": "sh_erebus_timekeeper",
+    "text": [
+      { "t": "入口の机で、時計係が客の時計を一つずつ見比べている。" },
+      { "t": "お客さんの時計、外の時刻に合わせ直しましょうか。旅に出てから、故郷では{hometime}です。", "who": "時計係" },
+      { "t": "……合わせないほうが楽な人も、多いんですがね。", "who": "時計係" }
+    ],
+    "choices": [{ "label": "合わせてもらう" }, { "label": "そのままにしておく" }]
+  },
+  {
+    "id": "sh_erebus_plate",
+    "text": [
+      { "t": "残骸の山の中に、船の銘板が一枚、斜めに突き刺さっている。" },
+      { "t": "船の名は削れて読めない。その下に、誰かが工具で刻んだ字がある。「見つけてくれて、ありがとう」" },
+      { "t": "銘板の裏に、燃料の残った細い管が一本、つながったままだ。", "when": { "flag": "sh_erebus_plate_fuel", "is": false } },
+      { "t": "銘板の裏の管は、もう空っぽだ。", "when": { "flag": "sh_erebus_plate_fuel" } }
+    ],
+    "choices": [
+      {
+        "label": "管から燃料を抜く",
+        "when": { "flag": "sh_erebus_plate_fuel", "is": false },
+        "effects": [{ "stat": "fuel", "add": 5 }, { "flag": "sh_erebus_plate_fuel" }]
+      },
+      { "label": "そっと離れる" }
+    ]
+  }
+]

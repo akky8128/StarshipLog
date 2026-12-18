@@ -1,0 +1,44 @@
+{
+  "id": "erebus",
+  "name": "エレボス",
+  "desc": "光をのみこむ、黒い井戸。",
+  "star": "blackhole",
+  "x": 12,
+  "y": 8,
+  "note": {
+    "id": "note_erebus",
+    "title": "エレボス",
+    "text": [
+      "光さえ抜け出せない重力の井戸、ブラックホール。",
+      "そのまわりを、ちぎれた星の名残が光の円盤になってめぐる。",
+      "井戸の縁に近づくほど時間は遅れ、外の世界だけが先へ進む。"
+    ]
+  },
+  "places": [
+    {
+      "id": "erebus_observatory",
+      "name": "円盤観測所",
+      "kind": "station",
+      "desc": "井戸の縁に近い観測所。時が遅れる。",
+      "orbit": 0.5,
+      "look": { "color": "#2a3440", "accent": "#ffb347" },
+      "map": { "style": "indoor", "theme": "ship", "air": true },
+      "shop": ["fuel", "oxygen", "medpack"],
+      "spots": ["観測窓", "計算室", "閉ざされた区画"],
+      "people": [{ "id": "sh_erebus_timekeeper", "glyph": "人", "kind": "npc", "scene": "sh_erebus_timekeeper" }],
+      "timeWarp": { "homeDays": 2922, "text": "円盤観測所に降り立った。井戸の縁では時が遅れる。故郷では、この間に8年が過ぎる。" }
+    },
+    {
+      "id": "erebus_graveyard",
+      "name": "船の墓場",
+      "kind": "wreck",
+      "desc": "井戸に引かれて集まった、古い船の残骸。",
+      "orbit": 3.0,
+      "look": { "color": "#5a4e44", "accent": "#e0b040" },
+      "map": { "style": "indoor", "theme": "wreck", "air": false, "hazard": { "name": "漏電", "damage": 7 } },
+      "spots": ["裂けた艦橋", "冷えた機関室", "積荷の山"],
+      "people": [{ "id": "sh_erebus_plate", "glyph": "銘", "kind": "thing", "scene": "sh_erebus_plate" }],
+      "arrival": [{ "t": "船の墓場に降り立った。誰のものとも知れない船が、いくつも重なり合っている。" }]
+    }
+  ]
+}

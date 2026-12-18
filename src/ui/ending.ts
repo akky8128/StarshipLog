@@ -1,6 +1,6 @@
 import type { GameData } from '../data/schema'
-import { pickName, pickOptions } from '../engine/picks'
-import { recallCards, type ChoiceCard, type PersonCard, type RecallCard } from '../engine/recall'
+import { formatDays } from '../engine/clock'
+import { castOfRun, recallCards, type ChoiceCard, type PersonCard, type RecallCard } from '../engine/recall'
 import { buildContext, fill, renderPages } from '../engine/text'
 import type { RunState } from '../engine/state'
 import type { UiContext } from './app'
@@ -10,27 +10,9 @@ import { byInput } from './device'
 import { overlay, renderPagesBox } from './overlays'
 import { currentPages, pagerDone } from './pager'
 
-const PICK_LABELS: Readonly<Record<string, string>> = {
-  history: '時代',
-  alien: '異星の存在',
-  persona: '仲間の気質',
-}
-
-/** その周で抽選されたもの。分かったものだけ名前を出す。 */
-function pickRows(run: RunState, data: GameData): HTMLElement[] {
-  const story = run.setup.story
-  return Object.keys(pickOptions(data, story)).flatMap((key) => {
-    const value = run.setup.picks[key]
-    if (value === undefined) return []
-    const known = key === 'history' || key === 'persona' || run.learned.includes(key) || (key === 'alien' && run.discovered.includes(value))
-    return [h('dt', {}, PICK_LABELS[key] ?? key), h('dd', { class: known ? '' : 'unknown' }, known ? pickName(data, story, key, value) : '？？？')]
-  })
-}
-
 function castRows(run: RunState, data: GameData): HTMLElement[] {
-  const cast = data.stories[run.setup.story]?.cast ?? []
   const ctx = buildContext(run, data)
-  return cast
+  return castOfRun(run, data)
     .filter((c) => run.met.includes(c.id))
     .map((c) => {
       const line = renderPages(c.epilogue, run, data)[0]
@@ -43,31 +25,53 @@ function castRows(run: RunState, data: GameData): HTMLElement[] {
     })
 }
 
+/** 道中で寄り道した出来事と、その結び */
+function detourRows(run: RunState, data: GameData): HTMLElement[] {
+  return Object.entries(run.resolved).map(([eventId, outcomeId]) =>
+    h('li', {}, h('span', { class: 'item-name' }, data.events[eventId]?.name ?? eventId), `　─　${data.outcomes[outcomeId]?.title ?? ''}`),
+  )
+}
+
+/** 旅の記録の、船と時間の欄 */
+function tripRows(run: RunState, data: GameData): HTMLElement[] {
+  const pair = (label: string, value: string) => [h('dt', {}, label), h('dd', {}, value)]
+  return [
+    ...pair('職業', data.world.jobs.find((j) => j.id === run.setup.job)?.name ?? run.setup.job),
+    ...pair('船', run.setup.shipName),
+    ...pair('船の時間', formatDays(run.clock.ship)),
+    ...pair('故郷の時間', formatDays(run.clock.home)),
+  ]
+}
+
 function section(title: string, body: HTMLElement): HTMLElement {
   return h('section', { class: 'summary-section' }, h('h3', {}, title), body)
 }
 
 function renderSummary(ctx: UiContext, run: RunState, endingId: string): HTMLElement {
   const { data, state } = ctx
-  const story = data.stories[run.setup.story]
+  const scenario = data.scenarios[run.setup.scenario]
   const ending = data.endings[endingId]
-  const storyEndings = story?.endings.map((e) => e.id) ?? []
-  const seen = storyEndings.filter((id) => state.records.endings[id]).length
+  const own = scenario?.endings.map((e) => e.id) ?? []
+  const seen = own.filter((id) => state.records.endings[id]).length
   const people = castRows(run, data)
+  const detours = detourRows(run, data)
   return overlay(
     'ending ending-summary',
     h('h2', { class: 'ending-title' }, `― ${ending?.title ?? ''} ―`),
-    h('p', { class: 'hint' }, `${run.playerName}の旅　／　物語「${story?.name ?? ''}」`),
-    h('div', { class: 'summary-scroll' },
+    h('p', { class: 'hint' }, `${run.playerName}の旅　／　「${scenario?.name ?? ''}」`),
+    h(
+      'div',
+      { class: 'summary-scroll' },
       section(
         'あなたが選んだこと',
         run.log.length === 0 ? h('p', { class: 'hint' }, '（記すほどの選択はなかった）') : h('ol', { class: 'log-list' }, run.log.map((l) => h('li', {}, l.text))),
       ),
       section('出会った人々', people.length === 0 ? h('p', { class: 'hint' }, '（誰とも深く関わらなかった）') : h('ul', { class: 'list' }, people)),
-      section('この旅の世界', h('dl', { class: 'summary' }, pickRows(run, data), h('dt', {}, '仲間'), h('dd', {}, run.setup.companionName), h('dt', {}, '船'), h('dd', {}, run.setup.shipName))),
+      section('道中の寄り道', detours.length === 0 ? h('p', { class: 'hint' }, '（寄り道はしなかった）') : h('ul', { class: 'list' }, detours)),
+      section('この旅', h('dl', { class: 'summary' }, tripRows(run, data))),
     ),
-    h('p', { class: 'hint' }, `この物語で見た結末：${seen} / ${storyEndings.length}`),
-    button('タイトルへ', () => ctx.actions.backToTitle(), { class: 'btn choice', }),
+    h('p', { class: 'hint' }, `この依頼で見た結末：${seen} / ${own.length}`),
+    button('タイトルへ', () => ctx.actions.backToTitle(), { class: 'btn choice' }),
   )
 }
 
@@ -80,7 +84,7 @@ function choiceCard(ctx: UiContext, run: RunState, card: ChoiceCard): HTMLElemen
     entry.quote ? h('p', { class: 'recall-quote' }, entry.quote) : null,
     entry.choice ? h('p', { class: 'recall-choice' }, `▶ ${entry.choice}`) : null,
     h('p', { class: 'recall-text' }, entry.text),
-    entry.side ? h('p', { class: 'recall-tag' }, '― 旅の寄り道 ―') : null,
+    entry.side ? h('p', { class: 'recall-tag' }, '― 道中の寄り道 ―') : null,
   )
 }
 

@@ -1,0 +1,237 @@
+[
+  {
+    "id": "exodus_start",
+    "enter": [{ "meet": "exodus_kin" }],
+    "text": [
+      { "t": "出発の朝。ドームの外を、赤い砂が流れていく。" },
+      { "t": "着陸場には{ship}が待っている。境目の町へ向かう、片道の船だ。" },
+      { "t": "「ねえ、ヘスペラって、ずっと夕方なんでしょ。ほんと？」", "who": "{kinwho}", "when": { "pick": "kin", "is": "daughter" } },
+      { "t": "「荷物、これで全部だから。……別に、たいした物ないけど」", "who": "{kinwho}", "when": { "pick": "kin", "is": "son" } },
+      { "t": "「いい朝だね。最後の火星の朝にしては、上出来だよ」", "who": "{kinwho}", "when": { "pick": "kin", "is": "mother" } },
+      { "t": "出航は今日の終わり。それまでに、済ませておくことが三つある。" },
+      { "t": "姉のサエへの別れ。温室での荷造り。{kinref}と峡谷へ行く約束。" }
+    ],
+    "choices": [{ "label": "支度にかかる" }]
+  },
+  {
+    "id": "exodus_tower",
+    "enter": [{ "meet": "exodus_sae" }],
+    "text": [
+      { "t": "古い着陸塔の階段を上ると、管制席に姉のサエがいた。" },
+      { "t": "もう使われていない塔だ。それでもサエは、毎日ここから空を見ている。" },
+      { "t": "管制席の脇に、湯気の立つカップが二つ置いてあった。" },
+      { "t": "「来たね。{ship}の出航は、ここから見送らせてもらうよ」", "who": "サエ" },
+      { "t": "「荷物は積んだ？ {kincall}の酔い止めは？ ……ごめん、つい」", "who": "サエ" },
+      { "t": "サエは笑ったが、その目は窓の外の{ship}から離れなかった。" }
+    ],
+    "choices": [{ "label": "姉の隣に座る", "next": "exodus_tower2" }]
+  },
+  {
+    "id": "exodus_tower2",
+    "text": [
+      { "t": "「ねえ。向こうに着くころ、こっちでは何年たってるの」", "who": "サエ" },
+      { "t": "二十年か、三十年か。航路しだいでは、もっとかもしれない。" },
+      { "t": "「そっか。じゃあ、わたしはおばあちゃんだ」", "who": "サエ" },
+      { "t": "「あんたが整えた船なら、きっと無事に着くね」", "who": "サエ", "when": { "job": "engineer" } },
+      { "t": "「向こうの人たち、お医者が来るって喜んでるだろうね」", "who": "サエ", "when": { "job": "doctor" } },
+      { "t": "「飛び回ってばかりのあんたが、とうとう帰らない旅か」", "who": "サエ", "when": { "job": "courier" } },
+      { "t": "サエは窓に目を戻した。何か言わなければ、と思う。" }
+    ],
+    "choices": [
+      {
+        "label": "手紙を書くと約束する",
+        "effects": [{ "flag": "exodus_promise" }, { "counter": "exodus_past", "add": 1 }, { "log": "必ず手紙を書くと、姉に約束した" }],
+        "next": "exodus_tower_end"
+      },
+      { "label": "待たなくていい、と告げる", "effects": [{ "flag": "exodus_release" }, { "log": "待たなくていい、と姉に告げた" }], "next": "exodus_tower_end" },
+      { "label": "何も言えず、抱きしめる", "effects": [{ "flag": "exodus_hug" }, { "log": "言葉のかわりに、姉を抱きしめた" }], "next": "exodus_tower_end" }
+    ]
+  },
+  {
+    "id": "exodus_tower_end",
+    "text": [
+      { "t": "「約束だよ。わたしも書く。返事が来なくても書く」", "who": "サエ", "when": { "flag": "exodus_promise" } },
+      { "t": "「……うん。待たない。ちゃんと、こっちで生きる」", "who": "サエ", "when": { "flag": "exodus_release" } },
+      { "t": "サエの背中は、思っていたより細かった。しばらく、どちらも動かなかった。", "when": { "flag": "exodus_hug" } },
+      { "t": "「{kincall}のこと、頼んだよ。……って、言うまでもないか」", "who": "サエ" },
+      { "t": "別れぎわ、サエが古い予備の燃料を一本、押しつけてきた。" },
+      { "t": "「塔から見てるから。ちゃんと飛びなよ」", "who": "サエ" },
+      { "t": "火星での支度は、これで全部済んだ。船へ戻ろう。", "when": { "counter": "exodus_prep", "gte": 2 } }
+    ],
+    "choices": [
+      {
+        "label": "塔を降りる",
+        "effects": [
+          { "give": "fuel_cell" },
+          { "counter": "exodus_prep", "add": 1 },
+          { "if": { "counter": "exodus_prep", "gte": 3 }, "then": [{ "chapter": "voyage" }] }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exodus_greenhouse",
+    "enter": [{ "note": "exodus_note_greenhouse" }],
+    "text": [
+      { "t": "砂に半分埋もれた温室。曇ったガラスの奥で、豆の葉が揺れている。" },
+      { "t": "子どものころ、姉と二人で育てた豆の、何代目かの子孫だ。" },
+      { "t": "船に積める私物は、小さな箱ひとつ分だけ。" },
+      { "t": "「この豆、向こうでも育つかな。持っていこうよ」", "who": "{kinwho}", "when": { "pick": "kin", "is": "daughter" } },
+      { "t": "「全部置いてけばいいじゃん。どうせ戻らないんだし」", "who": "{kinwho}", "when": { "pick": "kin", "is": "son" } },
+      { "t": "「写真帳を持っておいき。顔は、だんだん忘れるものだから」", "who": "{kinwho}", "when": { "pick": "kin", "is": "mother" } },
+      { "t": "箱に入るのは、ひとつだけだ。" }
+    ],
+    "choices": [
+      {
+        "label": "豆の種を持っていく",
+        "effects": [
+          { "flag": "exodus_seeds" },
+          { "if": { "pick": "kin", "is": "daughter" }, "then": [{ "counter": "exodus_bond", "add": 1 }] },
+          { "log": "温室の豆の種を、箱に詰めた" }
+        ],
+        "next": "exodus_greenhouse_end"
+      },
+      {
+        "label": "古い写真帳を持っていく",
+        "effects": [
+          { "flag": "exodus_album" },
+          { "counter": "exodus_past", "add": 1 },
+          { "if": { "pick": "kin", "is": "mother" }, "then": [{ "counter": "exodus_bond", "add": 1 }] },
+          { "log": "古い写真帳を、一冊だけ持った" }
+        ],
+        "next": "exodus_greenhouse_end"
+      },
+      {
+        "label": "何も持たず、鍵を姉に残す",
+        "effects": [
+          { "flag": "exodus_key" },
+          { "if": { "pick": "kin", "is": "son" }, "then": [{ "counter": "exodus_bond", "add": 1 }] },
+          { "log": "何も持たず、温室を姉に託した" }
+        ],
+        "next": "exodus_greenhouse_end"
+      }
+    ]
+  },
+  {
+    "id": "exodus_greenhouse_end",
+    "text": [
+      { "t": "乾いた豆を、小さな袋に詰めた。手のひらに乗るほどの重さだ。", "when": { "flag": "exodus_seeds" } },
+      { "t": "写真帳をめくると、幼い姉と自分が、この温室の前で笑っていた。", "when": { "flag": "exodus_album" } },
+      { "t": "合い鍵を、棚の上に置いた。サエなら、きっと見つける。", "when": { "flag": "exodus_key" } },
+      {
+        "t": "{kinref}が、少しだけうれしそうな顔をした。",
+        "when": {
+          "any": [
+            { "all": [{ "flag": "exodus_seeds" }, { "pick": "kin", "is": "daughter" }] },
+            { "all": [{ "flag": "exodus_album" }, { "pick": "kin", "is": "mother" }] },
+            { "all": [{ "flag": "exodus_key" }, { "pick": "kin", "is": "son" }] }
+          ]
+        }
+      },
+      {
+        "t": "{kinref}は何も言わず、箱のふたを閉めるのを手伝ってくれた。",
+        "when": {
+          "not": {
+            "any": [
+              { "all": [{ "flag": "exodus_seeds" }, { "pick": "kin", "is": "daughter" }] },
+              { "all": [{ "flag": "exodus_album" }, { "pick": "kin", "is": "mother" }] },
+              { "all": [{ "flag": "exodus_key" }, { "pick": "kin", "is": "son" }] }
+            ]
+          }
+        }
+      },
+      { "t": "温室の扉を閉める。ガラス越しの緑が、砂の色ににじんだ。" },
+      { "t": "火星での支度は、これで全部済んだ。船へ戻ろう。", "when": { "counter": "exodus_prep", "gte": 2 } }
+    ],
+    "choices": [
+      {
+        "label": "温室を出る",
+        "effects": [{ "counter": "exodus_prep", "add": 1 }, { "if": { "counter": "exodus_prep", "gte": 3 }, "then": [{ "chapter": "voyage" }] }]
+      }
+    ]
+  },
+  {
+    "id": "exodus_canyon",
+    "text": [
+      { "t": "町の外れ、峡谷の縁。赤い大地が、深く裂けて続いている。" },
+      { "t": "{kinref}とは、ここへよく来た。風よけの岩に、並んで腰をおろす。" },
+      { "t": "ヘルメット越しに、さらさらと砂の流れる音がする。" },
+      { "t": "谷の向こうで、小さな太陽が傾きはじめている。" },
+      { "t": "遠くで、町のドームの灯りが、ひとつ、またひとつとともりはじめた。" },
+      { "t": "{kinref}は、しばらく黙って谷を見ていた。" }
+    ],
+    "choices": [{ "label": "言葉を待つ", "next": "exodus_canyon_{kin}" }]
+  },
+  {
+    "id": "exodus_canyon_daughter",
+    "text": [
+      { "t": "「ねえ。冷たいところで眠るの、こわくない？」", "who": "{kinwho}" },
+      { "t": "「起きたら、サエおばさん、おばあちゃんになってるんでしょ」", "who": "{kinwho}" },
+      { "t": "「サエおばさんの豆も、もう食べられないんだね」", "who": "{kinwho}" },
+      { "t": "「わたしのこと、忘れちゃわないかな」", "who": "{kinwho}" },
+      { "t": "小さな手が、宇宙服の袖をぎゅっとつかんでいる。" }
+    ],
+    "choices": [
+      {
+        "label": "黙って、最後まで聞く",
+        "effects": [{ "flag": "exodus_listened" }, { "counter": "exodus_bond", "add": 1 }, { "log": "{kin}の不安を、黙って聞いた" }],
+        "next": "exodus_canyon_end"
+      },
+      { "label": "大丈夫だと言い聞かせる", "effects": [{ "flag": "exodus_hushed" }, { "log": "大丈夫だと、{kin}に言い聞かせた" }], "next": "exodus_canyon_end" }
+    ]
+  },
+  {
+    "id": "exodus_canyon_son",
+    "text": [
+      { "t": "「なんで俺に聞かなかったんだよ。行くかどうか」", "who": "{kinwho}" },
+      { "t": "「友だちも学校も、全部こっちにあるのに」", "who": "{kinwho}" },
+      { "t": "「向こうに着くころには、あいつら、みんな大人だぜ」", "who": "{kinwho}" },
+      { "t": "「……別に、恨んでるとかじゃないけどさ」", "who": "{kinwho}" },
+      { "t": "イツキは石を拾って、谷へ投げた。落ちる音は、返ってこなかった。" }
+    ],
+    "choices": [
+      {
+        "label": "黙って、最後まで聞く",
+        "effects": [{ "flag": "exodus_listened" }, { "counter": "exodus_bond", "add": 1 }, { "log": "{kin}の不満を、黙って聞いた" }],
+        "next": "exodus_canyon_end"
+      },
+      { "label": "もう決めたことだ、と言う", "effects": [{ "flag": "exodus_hushed" }, { "log": "もう決めたことだと、{kin}に告げた" }], "next": "exodus_canyon_end" }
+    ]
+  },
+  {
+    "id": "exodus_canyon_mother",
+    "text": [
+      { "t": "「父さんとね、ここで初めて夕陽を見たんだよ」", "who": "{kinwho}" },
+      { "t": "「火星の夕陽は青いだろう。あの色、向こうでも見られるかねえ」", "who": "{kinwho}" },
+      { "t": "「サエを置いていくなんて、ひどい母親だね」", "who": "{kinwho}" },
+      { "t": "「でも、あんたをひとりで行かせるのも、いやだった」", "who": "{kinwho}" },
+      { "t": "母の声は、砂の音にまぎれそうなほど小さかった。" }
+    ],
+    "choices": [
+      {
+        "label": "黙って、最後まで聞く",
+        "effects": [{ "flag": "exodus_listened" }, { "counter": "exodus_bond", "add": 1 }, { "log": "{kin}の迷いを、黙って聞いた" }],
+        "next": "exodus_canyon_end"
+      },
+      { "label": "サエなら大丈夫だ、と言う", "effects": [{ "flag": "exodus_hushed" }, { "log": "サエなら大丈夫だと、{kin}に言った" }], "next": "exodus_canyon_end" }
+    ]
+  },
+  {
+    "id": "exodus_canyon_end",
+    "text": [
+      { "t": "話し終えた{kinref}は、少しだけ肩の力を抜いた。", "when": { "flag": "exodus_listened" } },
+      { "t": "「……話したら、ちょっとすっきりした」", "who": "{kinwho}", "when": { "all": [{ "flag": "exodus_listened" }, { "pick": "kin", "is": "daughter" }] } },
+      { "t": "「……言いたかったの、それだけ」", "who": "{kinwho}", "when": { "all": [{ "flag": "exodus_listened" }, { "pick": "kin", "is": "son" }] } },
+      { "t": "「年をとると、愚痴っぽくなっていけないね」", "who": "{kinwho}", "when": { "all": [{ "flag": "exodus_listened" }, { "pick": "kin", "is": "mother" }] } },
+      { "t": "{kinref}はうなずいた。けれど、それきり何も言わなかった。", "when": { "flag": "exodus_hushed" } },
+      { "t": "太陽が谷の向こうに沈みかけ、赤い大地が青く翳っていく。" },
+      { "t": "火星での支度は、これで全部済んだ。船へ戻ろう。", "when": { "counter": "exodus_prep", "gte": 2 } }
+    ],
+    "choices": [
+      {
+        "label": "町へ戻る",
+        "effects": [{ "counter": "exodus_prep", "add": 1 }, { "if": { "counter": "exodus_prep", "gte": 3 }, "then": [{ "chapter": "voyage" }] }]
+      }
+    ]
+  }
+]

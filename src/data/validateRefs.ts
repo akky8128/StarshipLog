@@ -1,26 +1,41 @@
 import { pickOptions } from '../engine/picks'
 import { MAX_NAME_LENGTH } from '../engine/run'
-import type { Condition, Effect, GameData, Segment, Story, Variant } from './schema'
+import type { GameData } from './gameData'
+import type { Cast, Condition, Effect, Segment, Variant } from './schema'
+import type { GameEvent, Scenario } from './schemaStory'
 import { checkPage, placeholderSizes, type PlaceholderSizes } from './validateText'
 
-/** 選択肢の文字数の上限 */
+/** 選択肢・記録の文字数の上限 */
 export const LABEL_LIMIT = 30
 
-/** 検査の文脈。story が null なら共通の場面。 */
+/** 場面の持ち主（シナリオかイベント）。共通の場面なら null。 */
+export type Owner = { readonly kind: 'scenario'; readonly def: Scenario } | { readonly kind: 'event'; readonly def: GameEvent }
+
+/** 検査の文脈 */
 export interface Ctx {
   readonly data: GameData
-  readonly story: Story | null
+  readonly owner: Owner | null
   readonly sizes: PlaceholderSizes
   readonly out: string[]
 }
 
-export function ctxFor(data: GameData, story: Story | null, out: string[]): Ctx {
-  return { data, story, sizes: placeholderSizes(data, story, MAX_NAME_LENGTH), out }
+export function ctxFor(data: GameData, owner: Owner | null, out: string[]): Ctx {
+  return { data, owner, sizes: placeholderSizes(data, owner?.kind === 'scenario' ? owner.def : null, MAX_NAME_LENGTH), out }
 }
 
-/** {identity} などを、ありうる全ての値に展開する */
-export function expandId(id: string, data: GameData, story: Story | null): string[] {
-  const options = pickOptions(data, story?.id ?? '')
+/** 場面の持ち主（シナリオかイベント。場面のIDは持ち主のID_で始まる） */
+export function ownerOf(sceneId: string, data: GameData): Owner | null {
+  const scenario = Object.values(data.scenarios).find((s) => sceneId.startsWith(`${s.id}_`))
+  if (scenario) return { kind: 'scenario', def: scenario }
+  const event = Object.values(data.events).find((e) => sceneId.startsWith(`${e.id}_`))
+  return event ? { kind: 'event', def: event } : null
+}
+
+const scenarioOf = (c: Ctx): Scenario | null => (c.owner?.kind === 'scenario' ? c.owner.def : null)
+
+/** {identity} などを、ありうる全ての値に展開する（シナリオの抽選だけ） */
+export function expandId(id: string, data: GameData, owner: Owner | null): string[] {
+  const options = owner?.kind === 'scenario' ? pickOptions(data, owner.def.id) : {}
   return [...id.matchAll(/\{([a-z]+)\}/g)].reduce<string[]>((ids, m) => {
     const key = m[1] as string
     const values = (options[key] ?? []).map((o) => o.id)
@@ -28,14 +43,8 @@ export function expandId(id: string, data: GameData, story: Story | null): strin
   }, [id])
 }
 
-/** 場面の持ち主の物語（共通の場面なら null） */
-export function ownerOf(sceneId: string, data: GameData): Story | null {
-  return Object.values(data.stories).find((s) => sceneId.startsWith(`${s.id}_`)) ?? null
-}
-
-/** ID が（抽選結果で展開したうえで）すべて存在するか調べる */
 function checkIds(raw: string, exists: (id: string) => boolean, c: Ctx, message: string): void {
-  expandId(raw, c.data, c.story).forEach((id) => {
+  expandId(raw, c.data, c.owner).forEach((id) => {
     if (!exists(id)) c.out.push(`${message} ${id}`)
   })
 }
@@ -44,58 +53,87 @@ export function checkSceneRef(id: string, c: Ctx, where: string): void {
   checkIds(id, (s) => Boolean(c.data.scenes[s]), c, `${where}: 存在しない場面`)
 }
 
-/** カウンターのID。{counter:x} で文に出せる字だけ（抽選の {identity} などは使える） */
+/** カウンターのID。{counter:x} で文に出せる字だけ */
 const COUNTER_ID = /^[A-Za-z0-9_{}]+$/
 
 function checkCounterId(id: string, c: Ctx, where: string): void {
   if (!COUNTER_ID.test(id)) c.out.push(`${where}: カウンター ${id} のIDは英数字と _ だけにしてください`)
 }
 
-const hasCast = (c: Ctx) => (id: string) => c.story?.cast.some((m) => m.id === id) ?? false
+/** 持ち主の人物（共通の場面なら、どの人物でもよい） */
+function castOf(c: Ctx): readonly Cast[] {
+  if (c.owner) return c.owner.def.cast
+  return [...Object.values(c.data.scenarios).flatMap((s) => s.cast), ...Object.values(c.data.events).flatMap((e) => e.cast)]
+}
+
+const hasCast = (c: Ctx) => (id: string) => castOf(c).some((m) => m.id === id)
+
+function checkPlaceCond(cond: Condition, c: Ctx, where: string): void {
+  const { data, out } = c
+  if ('at' in cond && !data.places[cond.at]) out.push(`${where}: 存在しない場所 ${cond.at}`)
+  if ('system' in cond && !data.systems[cond.system]) out.push(`${where}: 存在しない星系 ${cond.system}`)
+  if ('stop' in cond) {
+    const scenario = scenarioOf(c)
+    if (!scenario) out.push(`${where}: 寄港地の条件 stop はシナリオの場面でだけ使えます`)
+    else if (!scenario.route.some((r) => 'stop' in r && r.stop === cond.stop)) out.push(`${where}: 存在しない寄港地 ${cond.stop}`)
+  }
+  if ('job' in cond && !data.world.jobs.some((j) => j.id === cond.job)) out.push(`${where}: 存在しない職業 ${cond.job}`)
+  if ('resolved' in cond) {
+    const event = data.events[cond.resolved]
+    if (!event) out.push(`${where}: 存在しないイベント ${cond.resolved}`)
+    else if (cond.is !== undefined && !event.outcomes.some((o) => o.id === cond.is)) out.push(`${where}: ${cond.resolved} に結び ${cond.is} はありません`)
+  }
+}
 
 export function checkCondition(cond: Condition | undefined, c: Ctx, where: string): void {
   if (!cond) return
   if ('all' in cond) return cond.all.forEach((x) => checkCondition(x, c, where))
   if ('any' in cond) return cond.any.forEach((x) => checkCondition(x, c, where))
   if ('not' in cond) return checkCondition(cond.not, c, where)
-  const { data, story, out } = c
+  const { data, out } = c
+  const scenario = scenarioOf(c)
   if ('item' in cond) checkIds(cond.item, (id) => Boolean(data.items[id]), c, `${where}: 存在しない道具`)
   if ('pick' in cond) {
-    const options = pickOptions(data, story?.id ?? '')[cond.pick]
+    const options = scenario ? pickOptions(data, scenario.id)[cond.pick] : undefined
     if (!options) out.push(`${where}: 存在しない抽選項目 ${cond.pick}`)
     else if (!options.some((o) => o.id === cond.is)) out.push(`${where}: ${cond.pick} に ${cond.is} はありません`)
   }
-  if ('chapter' in cond && story && !story.chapters.some((ch) => ch.id === cond.chapter)) {
-    out.push(`${where}: 存在しない章 ${cond.chapter}`)
-  }
-  if ('met' in cond && story) checkIds(cond.met, hasCast(c), c, `${where}: 存在しない人物`)
-  if ('left' in cond && story) checkIds(cond.left, hasCast(c), c, `${where}: 存在しない人物`)
+  if ('chapter' in cond && !scenario?.chapters.some((ch) => ch.id === cond.chapter)) out.push(`${where}: 存在しない章 ${cond.chapter}`)
+  if ('met' in cond) checkIds(cond.met, hasCast(c), c, `${where}: 存在しない人物`)
+  if ('left' in cond) checkIds(cond.left, hasCast(c), c, `${where}: 存在しない人物`)
   if ('seen' in cond) checkSceneRef(cond.seen, c, where)
-  if ('area' in cond && !data.areas[cond.area]) out.push(`${where}: 存在しない地図 ${cond.area}`)
   if ('counter' in cond) checkCounterId(cond.counter, c, where)
+  checkPlaceCond(cond, c, where)
+}
+
+function checkStoryEffect(e: Effect, c: Ctx, where: string): void {
+  const scenario = scenarioOf(c)
+  const ids = (raw: string, exists: (id: string) => boolean, what: string) => checkIds(raw, exists, c, `${where}: 存在しない${what}`)
+  if ('chapter' in e) ids(e.chapter, (id) => scenario?.chapters.some((ch) => ch.id === id) ?? false, '章')
+  if ('done' in e) ids(e.done, (id) => scenario?.beats.some((b) => b.id === id) ?? false, '物語の場面')
+  if ('resolve' in e) {
+    const outcome = c.data.outcomes[e.resolve]
+    if (!outcome) c.out.push(`${where}: 存在しないイベントの結び ${e.resolve}`)
+    else if (c.owner?.kind === 'event' && outcome.event !== c.owner.def.id) c.out.push(`${where}: 結び ${e.resolve} は別のイベントのものです`)
+  }
 }
 
 export function checkEffect(e: Effect, c: Ctx, where: string): void {
-  const { data, story } = c
-  const beatIds = new Set(story?.beats.map((b) => b.id) ?? [])
+  const { data } = c
   const ids = (raw: string, exists: (id: string) => boolean, what: string) => checkIds(raw, exists, c, `${where}: 存在しない${what}`)
   if ('give' in e) ids(e.give, (id) => Boolean(data.items[id]), '道具')
   if ('take' in e) ids(e.take, (id) => Boolean(data.items[id]), '道具')
   if ('ending' in e) ids(e.ending, (id) => Boolean(data.endings[id]), '結末')
-  if ('discover' in e) ids(e.discover, (id) => data.world.aliens.some((a) => a.id === id), '異星の存在')
-  if ('learn' in e) ids(e.learn, (id) => Boolean(pickOptions(data, story?.id ?? '')[id]), '抽選項目')
-  if ('chapter' in e) ids(e.chapter, (id) => story?.chapters.some((ch) => ch.id === id) ?? false, '章')
-  if ('done' in e) ids(e.done, (id) => beatIds.has(id), '物語の場面')
-  if ('land' in e) ids(e.land, (id) => beatIds.has(id), '物語の場面')
   if ('meet' in e) ids(e.meet, hasCast(c), '人物')
   if ('leave' in e) ids(e.leave, hasCast(c), '人物')
   if ('rejoin' in e) ids(e.rejoin, hasCast(c), '人物')
+  if ('note' in e) ids(e.note, (id) => Boolean(data.notes[id]), '日誌の項目')
   if ('goto' in e) checkSceneRef(e.goto, c, where)
+  checkStoryEffect(e, c, where)
   if ('counter' in e) {
     checkCounterId(e.counter, c, where)
     if (e.min !== undefined && e.max !== undefined && e.min > e.max) c.out.push(`${where}: カウンター ${e.counter} の min が max より大きい`)
   }
-  if ('event' in e) checkSceneRef(e.else, c, `${where}（出来事が無いとき）`)
   if ('log' in e) {
     checkPage(e.log, c.sizes, `${where}（選択の記録）`, c.out, LABEL_LIMIT)
     if (e.quote) checkPage(e.quote, c.sizes, `${where}（記録に添える一文）`, c.out)

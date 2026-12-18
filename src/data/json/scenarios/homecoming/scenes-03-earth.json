@@ -1,0 +1,144 @@
+[
+  {
+    "id": "homecoming_earth_arrive",
+    "text": [
+      { "t": "熱い風が、船体を叩いている。窓の外は、砂と灰で白くかすんでいる。" },
+      { "t": "着陸場の古い明かりが、ひとつだけ灯っていた。" },
+      { "t": "その明かりの下から、錆びた脚で砂を踏み、背の低い機械が近づいてくる。" },
+      { "t": "「おかえりなさい」", "who": "古い機械" }
+    ],
+    "choices": [
+      {
+        "label": "ハッチを開ける",
+        "effects": [{ "chapter": "earth" }, { "meet": "homecoming_rok" }],
+        "next": "homecoming_earth_rok"
+      }
+    ]
+  },
+  {
+    "id": "homecoming_earth_rok",
+    "text": [
+      { "t": "「わたしはロク。この町の、最後の手入れ係です」", "who": "ロク" },
+      { "t": "「降りてくる方には、みな、おかえりなさいと言います。ここは、帰る場所でしたから」", "who": "ロク" },
+      { "t": "ロクの目の灯りが、{name}の抱えた包みの上で、ふと止まった。" },
+      { "t": "「……その青を、覚えています。続きは、丘の上の壁の前で、お話しします」", "who": "ロク" },
+      { "t": "「外は熱い嵐です。空気は吸えません。どうか、お気をつけて」", "who": "ロク" },
+      { "t": "ロクは向きを変え、砂嵐の中へゆっくりと戻っていった。" }
+    ],
+    "choices": [{ "label": "丘へ向かう支度をする" }]
+  },
+  {
+    "id": "homecoming_library",
+    "enter": [{ "note": "homecoming_note_library" }],
+    "text": [
+      { "t": "崩れた図書館。屋根は落ち、書架は砂に埋もれている。紙の本は一冊もない。", "when": { "seen": "homecoming_library", "is": false } },
+      { "t": "崩れた図書館に戻ってきた。", "when": { "seen": "homecoming_library" } },
+      { "t": "瓦礫の奥に、地下へ下りる階段が口を開けている。" },
+      { "t": "階段の底で、小さな緑の灯がひとつ、点滅している。" }
+    ],
+    "choices": [
+      { "label": "階段を下りる", "next": "homecoming_library_search" },
+      { "label": "いったん引き返す" }
+    ]
+  },
+  {
+    "id": "homecoming_library_search",
+    "text": [
+      { "t": "地下の記憶庫は、まだ生きていた。弱い電気が、低くうなっている。" },
+      { "t": "端末に触れると、ひび割れた画面に文字が浮かんだ。声の記録、一万二千四百十一件。" },
+      { "t": "{name}は、港町の住所と年代から、記録を手早く絞り込んだ。", "when": { "job": "historian" } },
+      { "t": "港町の名で探していくうち、ひとつの名前が目に留まった。", "when": { "not": { "job": "historian" } } },
+      { "t": "アオイ。登録した日は、最後の船団が発つ前の晩だ。" }
+    ],
+    "choices": [{ "label": "記録を再生する", "next": "homecoming_library_voice" }]
+  },
+  {
+    "id": "homecoming_library_voice",
+    "enter": [{ "meet": "homecoming_aoi" }],
+    "text": [
+      { "t": "「わたしの名前はアオイ。九歳です。あした、船に乗ります」", "who": "アオイ" },
+      { "t": "「丘の壁から、うちの瓦をはずしました。ごめんなさい」", "who": "アオイ" },
+      { "t": "「でも、いつか返しにきます。ぜったい、返しにきます」", "who": "アオイ" },
+      { "t": "「だから、ロクも待っててね」", "who": "アオイ" },
+      { "t": "録音は、そこで途切れた。記憶庫のうなりだけが残った。" }
+    ],
+    "choices": [
+      {
+        "label": "アオイの声だけを写し取る",
+        "effects": [{ "give": "homecoming_voice" }, { "done": "library" }, { "log": "アオイの声を写し取った" }],
+        "next": "homecoming_library_after"
+      },
+      {
+        "label": "記憶核ごと持ち帰る",
+        "effects": [{ "give": "homecoming_core" }, { "done": "library" }, { "log": "図書館の声を、記憶核ごと持ち帰った" }],
+        "next": "homecoming_library_after"
+      },
+      {
+        "label": "聞くだけにして、残していく",
+        "effects": [{ "done": "library" }, { "log": "声を図書館に残していった" }],
+        "next": "homecoming_library_after"
+      }
+    ]
+  },
+  {
+    "id": "homecoming_library_after",
+    "text": [
+      { "t": "記憶核を引き抜くと、緑の灯が消えた。一万余りの声が、腕の中で眠っている。", "when": { "item": "homecoming_core" } },
+      { "t": "アオイの声を、小さな記録片に写した。記憶庫は、変わらずうなっている。", "when": { "item": "homecoming_voice" } },
+      { "t": "{name}は、端末から手を離した。声は、ここで眠り続ける。", "when": { "all": [{ "item": "homecoming_core", "has": false }, { "item": "homecoming_voice", "has": false }] } },
+      { "t": "階段を上ると、熱い風がまた吹きつけてきた。" }
+    ],
+    "choices": [{ "label": "地上に戻る" }]
+  },
+  {
+    "id": "homecoming_port",
+    "enter": [{ "note": "homecoming_note_port" }],
+    "text": [
+      { "t": "干上がった港。桟橋が、乾いた海底の上に長く突き出している。" },
+      { "t": "錆びた船が何隻も、傾いたまま砂に沈んでいる。海の跡は、地平の先まで続いていた。" },
+      { "t": "運び屋の古い航路図では、ここにはまだ海がある。", "when": { "job": "courier" } }
+    ],
+    "choices": [
+      { "label": "海の跡へ下りてみる", "next": "homecoming_port_walk" },
+      { "label": "いったん引き返す" }
+    ]
+  },
+  {
+    "id": "homecoming_port_walk",
+    "text": [
+      { "t": "海の底だった砂は、白く細かい。踏むと、かすかに鳴る。" },
+      { "t": "振り返ると、港町の家並みが見えた。崩れた屋根に、青い瓦がわずかに残っている。" },
+      { "t": "チヨのかけらと、同じ青だった。" },
+      { "t": "足もとの砂をすくうと、指のあいだから、さらさらとこぼれていった。" }
+    ],
+    "choices": [
+      {
+        "label": "砂を小瓶に詰めて持ち帰る",
+        "effects": [{ "give": "homecoming_sand" }, { "done": "port" }, { "log": "海の底の砂を持ち帰った" }]
+      },
+      {
+        "label": "何も持たずに戻る",
+        "effects": [{ "done": "port" }, { "log": "港からは何も持ち帰らなかった" }]
+      }
+    ]
+  },
+  {
+    "id": "homecoming_house",
+    "text": [
+      { "t": "港の家並みへ足を向けた。崩れた屋根には、どれも瓦一枚ぶんの穴があいている。" },
+      { "t": "丘の壁にはめるために、一枚ずつ外した跡だ。", "when": { "seen": "homecoming_hill_rok" } },
+      { "t": "何のための穴だろう。{name}は、丘のほうを見上げた。", "when": { "seen": "homecoming_hill_rok", "is": false } },
+      { "t": "一軒の家の柱に、背丈を刻んだ印が並んでいた。いちばん上に、幼い字。『アオイ　九さい』。" },
+      { "t": "戸口の脇では、枯れた朝顔の蔓が、支柱に絡みついたまま乾いていた。" },
+      { "t": "根もとの土を探ると、黒く小さな種がいくつも出てきた。百五十年前の種だ。" },
+      { "t": "チヨの温室の朝顔も、地球の種から咲かせたものだと聞いた。" }
+    ],
+    "choices": [
+      {
+        "label": "種を包んで持ち帰る",
+        "effects": [{ "give": "homecoming_seeds" }, { "log": "アオイの家の朝顔の種を持ち帰った" }]
+      },
+      { "label": "種を土に戻し、そっと家を出る" }
+    ]
+  }
+]

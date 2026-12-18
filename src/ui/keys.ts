@@ -1,5 +1,5 @@
 import { currentScene } from '../engine/scene'
-import { nearbyPoi } from '../engine/space'
+import { leaveBlock, travelOptions } from '../engine/travel'
 import type { Dir } from '../engine/state'
 import type { UiContext, UiState } from './app'
 import { currentPages, inRecall, pagerDone } from './pager'
@@ -21,7 +21,7 @@ const ADVANCE_KEYS = new Set(['Enter', ' '])
 export function isHeldKeyBlocked(event: KeyboardEvent, state: UiState): boolean {
   if (!event.repeat || isTyping(event)) return false
   const mode = state.screen === 'game' && !state.inventoryOpen ? state.run?.mode.kind : undefined
-  return !((mode === 'explore' || mode === 'space') && MOVE_KEYS[event.key] !== undefined)
+  return !(mode === 'explore' && MOVE_KEYS[event.key] !== undefined)
 }
 
 function isTyping(event: KeyboardEvent): boolean {
@@ -29,10 +29,10 @@ function isTyping(event: KeyboardEvent): boolean {
   return target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA'
 }
 
-/** 窓の中のボタンを上下キーで選べるようにする */
-function moveFocus(event: KeyboardEvent): boolean {
+/** 窓（または航路図）の中のボタンを上下キーで選べるようにする */
+function moveFocus(event: KeyboardEvent, scope = '.overlay'): boolean {
   if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return false
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.overlay button:not([disabled])')]
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>(`${scope} button:not([disabled])`)]
   if (buttons.length === 0) return false
   const current = buttons.indexOf(document.activeElement as HTMLButtonElement)
   const step = event.key === 'ArrowDown' ? 1 : -1
@@ -77,36 +77,57 @@ function readingKey(event: KeyboardEvent, ctx: UiContext): boolean {
   return moveFocus(event)
 }
 
+/** 地上と航路図で共通のキー（持ち物・日誌） */
+function menuKey(event: KeyboardEvent, ctx: UiContext): boolean {
+  if (event.key === 'i') {
+    ctx.actions.toggleInventory(true)
+    return true
+  }
+  if (event.key === 'j') {
+    ctx.actions.toggleJournal(true)
+    return true
+  }
+  return false
+}
+
 function exploreKey(event: KeyboardEvent, ctx: UiContext): boolean {
   const dir = MOVE_KEYS[event.key]
   if (dir) {
     ctx.actions.dispatch({ type: 'move', dir })
     return true
   }
-  if (event.key === 'i') {
-    ctx.actions.toggleInventory(true)
-    return true
-  }
-  return false
+  return menuKey(event, ctx)
 }
 
-function spaceKey(event: KeyboardEvent, ctx: UiContext): boolean {
+/**
+ * 数字キーで、航路図の番号の行き先を選ぶ。危険のない航路ならすぐ向かい、
+ * 危険な航路や行けない行き先なら、その行き先のボタンにカーソルを置く（迂回か突っ切るかを選ぶ）。
+ */
+function routeNumber(event: KeyboardEvent, ctx: UiContext): boolean {
   const run = ctx.state.run
-  if (!run) return false
-  if (ADVANCE_KEYS.has(event.key)) {
-    if (nearbyPoi(run, ctx.data)) ctx.actions.dispatch({ type: 'approach' })
+  const n = Number(event.key)
+  if (!run || !Number.isInteger(n) || n < 1 || leaveBlock(run, ctx.data) !== null) return false
+  const option = travelOptions(run, ctx.data)[n - 1]
+  if (!option) return false
+  if (option.hazard === null && option.blocked === null) {
+    ctx.actions.dispatch({ type: 'travel', to: option.node.id, through: false })
+    return true
+  }
+  document.querySelectorAll('.route-option')[n - 1]?.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus()
+  return true
+}
+
+function routeKey(event: KeyboardEvent, ctx: UiContext): boolean {
+  if (routeNumber(event, ctx)) return true
+  if (event.key === 'l') {
+    ctx.actions.dispatch({ type: 'land' })
     return true
   }
   if (event.key === 'm') {
     ctx.actions.dispatch({ type: 'shipMenu' })
     return true
   }
-  if (event.key === 'i') {
-    ctx.actions.toggleInventory(true)
-    return true
-  }
-  // 操縦キーは flight が受け持つ。ここではページがずれないよう止めるだけ
-  return MOVE_KEYS[event.key] !== undefined
+  return menuKey(event, ctx) || moveFocus(event, '.route-panel')
 }
 
 /** キーボード操作。処理したら true を返す。 */
@@ -114,9 +135,10 @@ export function handleKey(event: KeyboardEvent, ctx: UiContext): boolean {
   const { state } = ctx
   const run = state.run
   if (state.screen !== 'game' || !run || isTyping(event) || event.metaKey || event.ctrlKey || event.altKey) return false
-  if (state.inventoryOpen) {
-    if (event.key === 'Escape' || event.key === 'i') {
+  if (state.inventoryOpen || state.journalOpen) {
+    if (event.key === 'Escape' || event.key === 'i' || event.key === 'j') {
       ctx.actions.toggleInventory(false)
+      ctx.actions.toggleJournal(false)
       return true
     }
     return moveFocus(event)
@@ -127,8 +149,8 @@ export function handleKey(event: KeyboardEvent, ctx: UiContext): boolean {
       return readingKey(event, ctx)
     case 'explore':
       return exploreKey(event, ctx)
-    case 'space':
-      return spaceKey(event, ctx)
+    case 'route':
+      return routeKey(event, ctx)
     case 'shop':
       if (event.key === 'Escape') {
         ctx.actions.dispatch({ type: 'close' })

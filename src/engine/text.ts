@@ -1,39 +1,45 @@
 import type { GameData, Segment, Variant } from '../data/schema'
+import { formatDays, yearsOf } from './clock'
 import { check } from './conditions'
 import { pickName } from './picks'
 import type { RunState } from './state'
 
-/** 文章中で使える差し込み語。{name} や {place:beatId} のように書く。 */
+/** 固定の寄港地の場所と星系の名前（{stop:goal}・{sys:goal}） */
+function stopWords(state: RunState, data: GameData): Record<string, string> {
+  const words: Record<string, string> = {}
+  state.setup.route.nodes.forEach((n) => {
+    if (n.stop === null) return
+    words[`stop:${n.stop}`] = data.places[n.place]?.name ?? ''
+    words[`sys:${n.stop}`] = data.systems[n.system]?.name ?? ''
+  })
+  return words
+}
+
+/** 文章中で使える差し込み語。{name} や {stop:goal} のように書く。 */
 export function buildContext(state: RunState, data: GameData): Record<string, string> {
   const { setup } = state
-  const history = data.world.histories.find((h) => h.id === setup.picks['history'])
-  const alien = data.world.aliens.find((a) => a.id === setup.picks['alien'])
-  const here = state.poi === null ? '宇宙' : (data.areas[state.area]?.name ?? '')
+  const node = setup.route.nodes.find((n) => n.id === state.node)
   const ctx: Record<string, string> = {
     name: state.playerName,
-    companion: setup.companionName,
     ship: setup.shipName,
-    here,
-    'a:name': alien?.name ?? '',
+    here: node ? (data.places[node.place]?.name ?? '') : '',
+    system: node ? (data.systems[node.system]?.name ?? '') : '',
+    job: data.world.jobs.find((j) => j.id === setup.job)?.name ?? '',
+    shiptime: formatDays(state.clock.ship),
+    hometime: formatDays(state.clock.home),
+    shipyears: String(yearsOf(state.clock.ship)),
+    homeyears: String(yearsOf(state.clock.home)),
+    ...stopWords(state, data),
   }
   Object.entries(setup.picks).forEach(([key, value]) => {
-    ctx[`pick:${key}`] = pickName(data, setup.story, key, value)
-  })
-  Object.entries(setup.beats).forEach(([beat, placement]) => {
-    const poi = setup.sector.pois.find((p) => p.id === placement.poi)
-    ctx[`place:${beat}`] = poi?.name ?? ''
-    const area = poi?.area ? data.areas[poi.area] : undefined
-    ctx[`site:${beat}`] = placement.slot && area ? area.slots[placement.slot].name : (poi?.name ?? '')
-  })
-  Object.entries(history?.vars ?? {}).forEach(([k, v]) => {
-    ctx[`v:${k}`] = v
+    ctx[`pick:${key}`] = pickName(data, setup.scenario, key, value)
   })
   Object.entries(state.counters).forEach(([k, v]) => {
     ctx[`counter:${k}`] = String(v)
   })
-  // 物語の言葉（{kin} など）は、ほかの差し込み語を埋めてから足す
+  // シナリオの言葉（{kin} など）は、ほかの差し込み語を埋めてから足す
   const base = { ...ctx }
-  Object.entries(data.stories[setup.story]?.words ?? {}).forEach(([word, variants]) => {
+  Object.entries(data.scenarios[setup.scenario]?.words ?? {}).forEach(([word, variants]) => {
     ctx[word] = fill(pickVariant(variants, state) ?? '', base)
   })
   return ctx
@@ -52,7 +58,7 @@ export function fill(template: string, ctx: Readonly<Record<string, string>>): s
 
 /** 今の章の目的（差し込み語を埋めたもの） */
 export function currentGoal(state: RunState, data: GameData): string {
-  const goal = data.stories[state.setup.story]?.chapters.find((c) => c.id === state.chapter)?.goal
+  const goal = data.scenarios[state.setup.scenario]?.chapters.find((c) => c.id === state.chapter)?.goal
   if (goal === undefined) return ''
   const text = typeof goal === 'string' ? goal : pickVariant(goal, state)
   return text === null ? '' : fill(text, buildContext(state, data))

@@ -1,0 +1,59 @@
+[
+  {
+    "id": "ev_captain_search",
+    "text": [
+      { "t": "三十年前の記録が、この駅のどこかに残っているかもしれない。" },
+      { "t": "「頼むよ。あたしの目じゃ、もう細かい字が読めなくてね」", "who": "ハルヴァ" }
+    ],
+    "choices": [
+      { "label": "古い入港記録を読み解く", "when": { "job": "historian" }, "next": "ev_captain_clue" },
+      { "label": "管理局に、記録を出してもらう", "when": { "job": "diplomat" }, "next": "ev_captain_clue" },
+      { "label": "古株の運び屋たちに聞いて回る", "when": { "job": "courier" }, "next": "ev_captain_clue" },
+      { "label": "医務室の古いカルテを調べる", "when": { "job": "doctor" }, "next": "ev_captain_clue" },
+      { "label": "ポッドの型番から回収記録をたどる", "when": { "job": "engineer" }, "next": "ev_captain_clue" },
+      { "label": "桟橋の人々に聞いて回る（数日かかる）", "effects": [{ "wait": 4 }], "next": "ev_captain_clue" }
+    ]
+  },
+  {
+    "id": "ev_captain_clue",
+    "text": [
+      { "t": "三十年前の記録に、短い一行が残っていた。" },
+      { "t": "『救命ポッドを回収。五歳ほどの男児。手首に赤い札の切れ端』" },
+      { "t": "『身寄りなし。当駅の整備班が引き取る。呼び名、トビ』" },
+      { "t": "「整備班……。生きてたんだ。あの子は、生きてた」", "who": "ハルヴァ" }
+    ],
+    "choices": [{ "label": "桟橋の整備士のもとへ急ぐ", "next": "ev_captain_meet" }]
+  },
+  {
+    "id": "ev_captain_meet",
+    "enter": [{ "meet": "ev_captain_tobi" }],
+    "text": [
+      { "t": "古い船の機関室で、若い整備士が機関に話しかけていた。" },
+      { "t": "「よしよし。最後まで、よく頑張ったな」", "who": "若い整備士" },
+      { "t": "ハルヴァが、震える手で赤い札の切れ端を差し出した。" },
+      { "t": "整備士はそれを見つめ、襟の中から細い紐を引き出した。" },
+      { "t": "紐の先で、色あせた赤い札が揺れていた。ちぎれ目が、ぴたりと合う。" }
+    ],
+    "choices": [{ "label": "黙って見守る", "next": "ev_captain_meet2" }]
+  },
+  {
+    "id": "ev_captain_meet2",
+    "text": [
+      { "t": "「顔は覚えてないんです。こわい声と、温かい手だけ」", "who": "トビ" },
+      { "t": "「だから整備士になった。あの船に、もう一度会いたくて」", "who": "トビ" },
+      { "t": "「解体の届け、まだ出してないんです。出せなくて」", "who": "トビ" },
+      { "t": "「最後の荷は、届いたよ。あんたのおかげだ」", "who": "ハルヴァ" },
+      { "t": "「この船の装甲板を一枚、持っていきな。お守りさ」", "who": "ハルヴァ" }
+    ],
+    "choices": [
+      {
+        "label": "装甲板を受け取る",
+        "effects": [{ "give": "hull_plate" }, { "resolve": "ev_captain_found" }, { "log": "老船長の最後の荷を届けた" }]
+      },
+      {
+        "label": "受け取らずに、ふたりを残して去る",
+        "effects": [{ "resolve": "ev_captain_found" }, { "log": "老船長の最後の荷を届けた" }]
+      }
+    ]
+  }
+]

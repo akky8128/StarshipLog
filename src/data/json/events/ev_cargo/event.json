@@ -1,0 +1,65 @@
+{
+  "id": "ev_cargo",
+  "name": "積荷の中身",
+  "glyph": "荷",
+  "where": { "shop": true },
+  "scene": "ev_cargo_start",
+  "cast": [
+    {
+      "id": "ev_cargo_rin",
+      "name": "リン",
+      "role": "荷を預ける女",
+      "look": { "kind": "human", "color": "#5f8fb4" },
+      "epilogue": [
+        { "t": "リンは今も、妹を探して港から港へ渡り歩いている。", "when": { "resolved": "ev_cargo", "is": "ev_cargo_sold" } },
+        { "t": "リンとミリは、星図の端の小さな町で暮らしているという。", "when": { "resolved": "ev_cargo" } },
+        { "t": "リンは今も、迎えの船を待っているのかもしれない。" }
+      ]
+    },
+    {
+      "id": "ev_cargo_miri",
+      "name": "ミリ",
+      "role": "箱の中の少女",
+      "look": { "kind": "human", "color": "#e98aa3" },
+      "epilogue": [
+        { "t": "ミリは鉱区の学校にいる。姉からの手紙は、まだ届かない。", "when": { "resolved": "ev_cargo", "is": "ev_cargo_sold" } },
+        { "t": "ミリは、遠くの星の学校で、よく笑う子に育ったという。" }
+      ]
+    },
+    {
+      "id": "ev_cargo_magda",
+      "name": "マグダ",
+      "role": "賞金稼ぎ",
+      "look": { "kind": "human", "color": "#a04048" },
+      "epilogue": [
+        { "t": "マグダは賞金稼ぎをやめ、眠る娘の病室に通っているという。", "when": { "flag": "ev_cargo_moved" } },
+        { "t": "マグダは受け取った金で、娘の治療費をひと月分払ったという。", "when": { "resolved": "ev_cargo", "is": "ev_cargo_sold" } },
+        { "t": "マグダは今も、獲物の匂いを追って星々を渡っている。" }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "ev_cargo_note_box",
+      "title": "眠りの箱",
+      "text": [
+        "子どもや病人を運ぶための、小さな冷凍睡眠の箱。",
+        "生命維持の電池は長くもたない。予定より遅れると、中の者が目を覚ましかける。"
+      ]
+    },
+    {
+      "id": "ev_cargo_note_contract",
+      "title": "年季の子",
+      "text": [
+        "遠い開拓地は、いつも人手が足りない。",
+        "借金を負った家の子どもが、働き手として契約で送られることがある。",
+        "子どもたちは眠りの箱で運ばれ、着いた先の鉱区で目を覚ます。"
+      ]
+    }
+  ],
+  "outcomes": [
+    { "id": "ev_cargo_delivered", "title": "開けずに届けた" },
+    { "id": "ev_cargo_freed", "title": "姉妹を送り出した" },
+    { "id": "ev_cargo_sold", "title": "箱を引き渡した" }
+  ]
+}

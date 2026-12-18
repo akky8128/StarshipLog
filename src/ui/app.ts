@@ -2,11 +2,9 @@ import type { GameData } from '../data/schema'
 import { discardBrokenRun, loadRun, saveRun } from '../engine/save'
 import type { RunState } from '../engine/state'
 import { createActions, playStep, type ActionDeps } from './appActions'
-import { PLAY_FAILED, commitPatch, initialState, type UiState } from './appState'
+import { commitPatch, initialState, isFree, type UiState } from './appState'
 import { createRenderer, listenToPage } from './appView'
-import { createFlight } from './flight'
 import { createWalker } from './walker'
-import { updateStatus } from './game'
 import type { SafeStore } from './storage'
 
 export type { Screen, UiActions, UiContext, UiState } from './appState'
@@ -26,27 +24,15 @@ export function startApp(root: HTMLElement, data: GameData, store: SafeStore): v
     render()
   }
   const commit = (prev: RunState, run: RunState): void => set(commitPatch(state, prev, run, store))
-  const playable = (): RunState | null => (state.screen === 'game' && !state.inventoryOpen ? state.run : null)
-  const flight = createFlight({
-    root,
-    data,
-    getRun: () => playable(),
-    onFrame: (run) => {
-      setQuiet({ run })
-      updateStatus(root, run)
-    },
-    onChange: commit,
-    onError: () => set({ notice: PLAY_FAILED }),
-    save: (run) => saveRun(store, run),
-  })
+  const playable = (): RunState | null => (state.screen === 'game' && !state.inventoryOpen && !state.journalOpen && state.run && isFree(state.run) ? state.run : null)
   const walker = createWalker({
     data,
     getRun: playable,
     move: (dir) => playStep(deps, { type: 'move', dir }),
   })
-  const deps: ActionDeps = { root, data, store, flight, walker, getState, set, setQuiet, commit }
+  const deps: ActionDeps = { root, data, store, walker, getState, set, setQuiet, commit }
   const actions = createActions(deps)
-  const view = { root, data, store, actions, flight, getState, set }
+  const view = { root, data, store, actions, getState, set }
   render = createRenderer(view)
   listenToPage(view, () => {
     if (state.run && state.run.mode.kind !== 'ending') saveRun(store, state.run)

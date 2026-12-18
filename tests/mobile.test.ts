@@ -1,77 +1,97 @@
 import { describe, expect, it, vi } from 'vitest'
+import { currentArea, type Area } from '../src/engine/area'
 import { reduce } from '../src/engine/game'
-import { createRun } from '../src/engine/run'
+import { delta, visibleObjects } from '../src/engine/map'
+import { walkPath, type Cell } from '../src/engine/path'
 import type { Dir, RunState } from '../src/engine/state'
-import { walkPath } from '../src/engine/path'
+import { tileOf } from '../src/engine/tiles'
 import { cameraWindow, chooseView, edgeMarker } from '../src/ui/art/camera'
-import { stickInput } from '../src/ui/stick'
-import { vectorOf } from '../src/ui/stickPad'
 import { createWalker } from '../src/ui/walker'
-import { fixtureData } from './fixture'
+import { fixtureData, startRun } from './fixture'
 
 const data = fixtureData()
+const base = startRun(data)
+const area = currentArea(base, data) as Area
+const DIRS: readonly Dir[] = ['up', 'down', 'left', 'right']
+const taken = new Set(visibleObjects(base, data).map((o) => `${o.x},${o.y}`))
 
-/** 始まりの地図（7×5、(2,2) が危険な地形、(1,3) が船）で、(x, y) に立たせる */
-function standAt(x: number, y: number): RunState {
-  const run = createRun('ソラ', 1, data)
-  return { ...run, mode: { kind: 'explore' }, x, y }
+/** 人も物も置かれていない、危なくない床か */
+function safeFloor(x: number, y: number): boolean {
+  const tile = tileOf(area.rows, x, y)
+  return !!tile && tile.walkable && !tile.hazard && !taken.has(`${x},${y}`)
 }
 
-function walk(from: RunState, path: readonly Dir[]): [number, number][] {
-  const step: Record<Dir, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }
+function blocked(x: number, y: number): boolean {
+  return !(tileOf(area.rows, x, y)?.walkable ?? false) && !taken.has(`${x},${y}`)
+}
+
+/** 地図の (x, y) に立たせる */
+function standAt(x: number, y: number): RunState {
+  return { ...base, mode: { kind: 'explore' }, x, y }
+}
+
+function walk(from: Cell, path: readonly Dir[]): [number, number][] {
   let [x, y] = [from.x, from.y]
   return path.map((d) => {
-    x += step[d][0]
-    y += step[d][1]
+    const [dx, dy] = delta(d)
+    x += dx
+    y += dy
     return [x, y]
   })
 }
 
+/** 始まりの場所から、危なくない床だけを通って行ける所（近い順） */
+function reachable(from: Cell, ok: (x: number, y: number) => boolean): Cell[] {
+  const seen = new Set([`${from.x},${from.y}`])
+  const out: Cell[] = [from]
+  for (let i = 0; i < out.length; i++) {
+    const c = out[i] as Cell
+    DIRS.forEach((d) => {
+      const [dx, dy] = delta(d)
+      const n = { x: c.x + dx, y: c.y + dy }
+      if (seen.has(`${n.x},${n.y}`) || !ok(n.x, n.y)) return
+      seen.add(`${n.x},${n.y}`)
+      out.push(n)
+    })
+  }
+  return out
+}
+
+const floors = reachable(area.start, safeFloor)
+const far = floors[floors.length - 1] as Cell
+const ship = visibleObjects(base, data).find((o) => o.kind === 'ship')
+
+/** 右へ2マス歩けて、3マス目が壁になっている床 */
+const corridor = floors.find((c) => safeFloor(c.x + 1, c.y) && safeFloor(c.x + 2, c.y) && blocked(c.x + 3, c.y)) as Cell
+
 describe('タップした所まで歩く道', () => {
-  it('床をタップすると、そこまでの最短の道を返す', () => {
-    const s = standAt(3, 3)
-    const path = walkPath(s, data, { x: 5, y: 1 })
-    expect(path).toHaveLength(4)
-    expect(walk(s, path ?? []).at(-1)).toEqual([5, 1])
+  it('床をタップすると、そこまでの道を返し、最後にその床に着く', () => {
+    const path = walkPath(standAt(area.start.x, area.start.y), data, far) ?? []
+    expect(path.length).toBeGreaterThan(0)
+    expect(walk(area.start, path).at(-1)).toEqual([far.x, far.y])
   })
 
   it('人や物をタップすると、隣まで歩いて最後の一歩でぶつかる（話す・調べる）', () => {
-    const s = standAt(3, 3)
-    expect(walkPath(s, data, { x: 1, y: 3 })).toEqual(['left', 'left'])
+    expect(ship).toBeDefined()
+    const target = { x: ship?.x ?? 0, y: ship?.y ?? 0 }
+    const path = walkPath(standAt(area.start.x, area.start.y), data, target) ?? []
+    expect(walk(area.start, path).at(-1)).toEqual([target.x, target.y])
   })
 
-  it('危険な地形は回り道できるなら避ける。危険な地形そのものをタップしたら入る', () => {
-    const s = standAt(2, 3)
-    const path = walkPath(s, data, { x: 2, y: 1 }) ?? []
-    expect(walk(s, path)).not.toContainEqual([2, 2])
-    expect(walkPath(s, data, { x: 2, y: 2 })).toEqual(['up'])
+  it('危険な地形は、避けて行けるなら避ける', () => {
+    const s = standAt(area.start.x, area.start.y)
+    floors.forEach((c) => {
+      const steps = walk(area.start, walkPath(s, data, c) ?? [])
+      expect(steps.some(([x, y]) => tileOf(area.rows, x, y)?.hazard)).toBe(false)
+    })
   })
 
   it('壁や地図の外は行けない。今いる所は空の道', () => {
-    const s = standAt(3, 3)
-    expect(walkPath(s, data, { x: 0, y: 0 })).toBeNull()
-    expect(walkPath(s, data, { x: 40, y: 3 })).toBeNull()
-    expect(walkPath(s, data, { x: 3, y: 3 })).toEqual([])
-  })
-})
-
-describe('仮想スティック', () => {
-  it('倒しが浅ければ何もしない', () => {
-    expect(stickInput({ dx: 0.1, dy: 0 }, 0)).toEqual({ thrust: 0, turn: 0 })
-  })
-
-  it('船の向きとスティックの向きが揃っていれば噴射する', () => {
-    expect(stickInput({ dx: 1, dy: 0 }, 0)).toEqual({ thrust: 1, turn: 0 })
-  })
-
-  it('向きが違えば、近い回り方で向きを変える（揃うまで噴射しない）', () => {
-    expect(stickInput({ dx: 0, dy: -1 }, 0)).toEqual({ thrust: 0, turn: -1 })
-    expect(stickInput({ dx: 0, dy: 1 }, 0)).toEqual({ thrust: 0, turn: 1 })
-    expect(stickInput({ dx: -1, dy: 0.01 }, 0).thrust).toBe(0)
-  })
-
-  it('少しのずれなら、向きを直しながら噴射する', () => {
-    expect(stickInput({ dx: 1, dy: 0.3 }, 0)).toEqual({ thrust: 1, turn: 1 })
+    const s = standAt(area.start.x, area.start.y)
+    const wall = { x: corridor.x + 3, y: corridor.y }
+    expect(walkPath(s, data, wall)).toBeNull()
+    expect(walkPath(s, data, { x: 400, y: 3 })).toBeNull()
+    expect(walkPath(s, data, area.start)).toEqual([])
   })
 })
 
@@ -130,55 +150,52 @@ describe('歩き続ける・タップした所へ歩く', () => {
 
   it('十字ボタンを押すとすぐ1歩、押し続けると歩き続け、壁で止まる', () => {
     vi.useFakeTimers()
-    const t = setup(standAt(2, 1))
+    const t = setup(standAt(corridor.x, corridor.y))
     t.walker.hold('right')
-    expect(t.get()).toMatchObject({ x: 3, y: 1 })
+    expect(t.get()).toMatchObject({ x: corridor.x + 1, y: corridor.y })
     vi.advanceTimersByTime(2000)
-    expect(t.get()).toMatchObject({ x: 5, y: 1 })
-    expect(t.moves).toHaveLength(4)
+    expect(t.get()).toMatchObject({ x: corridor.x + 2, y: corridor.y })
+    expect(t.moves).toHaveLength(3)
     vi.useRealTimers()
   })
 
-  it('人や物にぶつかって場面が始まったら止まる', () => {
+  it('船にぶつかって場面が始まったら止まる', () => {
     vi.useFakeTimers()
-    const t = setup(standAt(3, 3))
-    t.walker.hold('right')
+    const beside = DIRS.flatMap((d) => {
+      const [dx, dy] = delta(d)
+      const at = { x: (ship?.x ?? 0) - dx, y: (ship?.y ?? 0) - dy }
+      return safeFloor(at.x, at.y) ? [{ at, d }] : []
+    })[0]
+    expect(beside).toBeDefined()
+    const t = setup(standAt(beside?.at.x ?? 0, beside?.at.y ?? 0))
+    t.walker.hold(beside?.d ?? 'up')
     vi.advanceTimersByTime(2000)
     expect(t.get()?.mode.kind).toBe('scene')
-    expect(t.moves).toHaveLength(2)
+    expect(t.moves).toHaveLength(1)
     vi.useRealTimers()
   })
 
   it('離すと止まる', () => {
     vi.useFakeTimers()
-    const t = setup(standAt(1, 1))
+    const t = setup(standAt(corridor.x, corridor.y))
     t.walker.hold('right')
     t.walker.stop()
     vi.advanceTimersByTime(2000)
-    expect(t.get()).toMatchObject({ x: 2, y: 1 })
+    expect(t.get()).toMatchObject({ x: corridor.x + 1, y: corridor.y })
     vi.useRealTimers()
   })
 
   it('タップした所まで歩いて止まる。途中で歩けなくなったら止まる', () => {
     vi.useFakeTimers()
-    const t = setup(standAt(3, 3))
-    t.walker.to({ x: 5, y: 1 })
-    vi.advanceTimersByTime(3000)
-    expect(t.get()).toMatchObject({ x: 5, y: 1 })
-    const u = setup(standAt(3, 3))
-    u.walker.to({ x: 5, y: 1 })
+    const t = setup(standAt(area.start.x, area.start.y))
+    t.walker.to(far)
+    vi.advanceTimersByTime(60000)
+    expect(t.get()).toMatchObject({ x: far.x, y: far.y })
+    const u = setup(standAt(area.start.x, area.start.y))
+    u.walker.to(far)
     u.close()
-    vi.advanceTimersByTime(3000)
+    vi.advanceTimersByTime(60000)
     expect(u.moves).toHaveLength(1)
     vi.useRealTimers()
-  })
-})
-
-describe('指の動きとスティックの倒し', () => {
-  it('円の中なら比例し、外なら縁に揃える', () => {
-    expect(vectorOf(28, 0, 56)).toEqual({ dx: 0.5, dy: 0 })
-    const far = vectorOf(0, 300, 56)
-    expect(far.dx).toBeCloseTo(0)
-    expect(far.dy).toBeCloseTo(1)
   })
 })

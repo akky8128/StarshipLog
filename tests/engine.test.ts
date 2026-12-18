@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { validateData } from '../src/data/validate'
+import { lorentz, formatDays, jumpTime } from '../src/engine/clock'
 import { reduce } from '../src/engine/game'
+import { buildGameData } from '../src/data/load'
 import { visibleObjects } from '../src/engine/map'
-import { finishRunRecord, lastStory, startRunRecord, syncRecords, EMPTY_RECORDS } from '../src/engine/records'
-import { chooseStory, createRun, createSetup, sanitizeName } from '../src/engine/run'
+import { createRoute, edgeKey, layerCount, nextNodes } from '../src/engine/route'
 import { createRng } from '../src/engine/rng'
-import { currentScene } from '../src/engine/scene'
-import { shopProducts } from '../src/engine/shop'
+import { createRun, offerScenarios, rollJob, sanitizeName } from '../src/engine/run'
+import { enterScene } from '../src/engine/scene'
+import { currentGoal, renderPages } from '../src/engine/text'
+import { isStranded, legCost, travelOptions } from '../src/engine/travel'
 import type { Action, RunState } from '../src/engine/state'
-import { fixtureData, withPicks } from './fixture'
+import { addScenes, editScenario, fixtureData, fixtureRaw, startRun } from './fixture'
 
 const data = fixtureData()
 
@@ -16,217 +18,250 @@ function play(state: RunState, ...actions: Action[]): RunState {
   return actions.reduce((s, a) => reduce(s, a, data), state)
 }
 
-const choose = (index: number): Action => ({ type: 'choose', index })
-
-/** 開始場面を抜けて、漂流船の上に立った状態 */
-function awake(identity = 'clone'): RunState {
-  return play(withPicks(createRun('ソラ', 1, data), { identity }), choose(0))
+/** 出発の支度を済ませ、船に乗って航路図へ出た状態 */
+function launched(seed = 1): RunState {
+  const run = { ...startRun(data, seed), chapter: 'go' }
+  return { ...run, landed: false, mode: { kind: 'route' } }
 }
 
-/** 地上で、ある場所の隣まで瞬間移動する（テスト用） */
-function standBeside(state: RunState, x: number, y: number): RunState {
-  return { ...state, x, y: y + 1 }
-}
+describe('周の始まり', () => {
+  it('職業はシードで決まり、特典が数値と道具に足される', () => {
+    expect(['pilot', 'cook']).toContain(rollJob(3, data).id)
+    const run = createRun('ソラ', 1, data, 'trip', 'pilot')
+    expect(run.stats.fuel).toBe(70)
+    expect(run.stats.money).toBe(105)
+    expect(run.items['medpack']).toBe(1)
+    expect(run.mode).toEqual({ kind: 'scene', scene: 'trip_start' })
+    expect(run.notes).toEqual(['note_world', 'note_alpha'])
+    expect(renderPages(data.scenes['trip_start']?.text ?? [], run, data)[0]?.text).toBe('ソラは操縦士として旅に出る。')
+  })
 
-describe('テスト用データ', () => {
-  it('検証で問題が出ない', () => {
-    expect(validateData(data)).toEqual([])
+  it('職業に合うシナリオを先に、3つまで示す', () => {
+    expect(offerScenarios(1, data, 'pilot').map((s) => s.id)).toEqual(['trip'])
+  })
+
+  it('名前は制御文字を取り除いて8文字までにする。空なら始められない', () => {
+    expect(sanitizeName(' ア\u0007イウエオカキクケコ ')).toBe('アイウエオカキク')
+    expect(() => createRun('  ', 1, data, 'trip', 'pilot')).toThrow()
   })
 })
 
-describe('名前と周の作成', () => {
-  it('名前は空白と制御文字を除き、8文字までにする', () => {
-    expect(sanitizeName('  ソラ\u0000  ')).toBe('ソラ')
-    expect(sanitizeName('あいうえおかきくけこ')).toBe('あいうえおかきく')
+describe('航路図', () => {
+  it('固定の寄港地と、候補の並ぶ自由な寄港地の段でできている', () => {
+    const scenario = data.scenarios['trip']
+    if (!scenario) throw new Error('no scenario')
+    const route = createRoute(createRng(5), scenario, data)
+    expect(layerCount(route)).toBe(3)
+    expect(route.nodes.filter((n) => n.layer === 0).map((n) => n.place)).toEqual(['a_port'])
+    expect(route.nodes.filter((n) => n.layer === 1).map((n) => n.place).sort()).toEqual(['b_base', 'b_wreck'])
+    expect(route.nodes.filter((n) => n.layer === 2).map((n) => n.stop)).toEqual(['goal'])
+    expect(nextNodes(route, 'n0a')).toHaveLength(2)
   })
 
-  it('名前がないと始められない', () => {
-    expect(() => createRun('   ', 1, data)).toThrow()
-  })
-
-  it('同じシードなら同じ星域と配置になる', () => {
-    expect(createSetup(99, data)).toEqual(createSetup(99, data))
-  })
-
-  it('物語の場面は指定どおりの場所に置かれる', () => {
-    for (let seed = 0; seed < 50; seed++) {
-      const setup = createSetup(seed, data)
-      const kindOf = (id: string) => setup.sector.pois.find((p) => p.id === id)?.kind
-      expect(setup.beats['b_start']?.poi).toBe('hulk')
-      expect(kindOf(setup.beats['b_planet']?.poi ?? '')).toBe('planet')
-      expect(setup.beats['b_near']?.poi).toBe(setup.beats['b_planet']?.poi)
-      expect(setup.beats['b_near']?.slot).not.toBe(setup.beats['b_planet']?.slot)
-      expect(kindOf(setup.beats['b_signal']?.poi ?? '')).toBe('signal')
-      expect(setup.beats['b_signal']?.slot).toBeNull()
-    }
-  })
-
-  it('星域には開始地点・惑星・駅・信号・危険地帯が入る', () => {
-    const { sector } = createSetup(3, data)
-    const kinds = sector.pois.map((p) => p.kind).sort()
-    // 信号は、物語の場面を置くぶん（1つ）＋ふつうの信号2つ
-    expect(kinds).toEqual(['planet', 'signal', 'signal', 'signal', 'station', 'wreck'])
-    expect(sector.hazards.map((h) => h.kind).sort()).toEqual(['asteroid', 'storm'])
-  })
-
-  it('最初は物語の開始場面から、開始地点の地上で始まる', () => {
-    const run = createRun('ソラ', 1, data)
-    expect(run.mode).toEqual({ kind: 'scene', scene: 'test_intro' })
-    expect(run.poi).toBe('hulk')
-    expect(run.chapter).toBe('c1')
-    expect(run.items).toEqual({ tank: 1 })
-    expect(run.stats.maxOxygen).toBe(50)
-  })
-
-  it('直前の物語は、他に物語があれば避ける', () => {
-    const story = data.stories['test']
-    const two = { ...data, stories: { ...data.stories, other: { ...(story as NonNullable<typeof story>), id: 'other' } } }
+  it('道中のイベントは置ける場所に1周1度だけ置かれる', () => {
+    const scenario = data.scenarios['trip']
+    if (!scenario) throw new Error('no scenario')
     for (let seed = 0; seed < 20; seed++) {
-      expect(chooseStory(createRng(seed), two, 'test').id).toBe('other')
+      const route = createRoute(createRng(seed), scenario, data)
+      const events = route.nodes.filter((n) => n.event !== null)
+      expect(events).toHaveLength(1)
+      expect(events[0]?.system).toBe('beta')
     }
-    expect(chooseStory(createRng(1), data, 'test').id).toBe('test')
+  })
+
+  it('危険のある航路は、確率で選ばれる', () => {
+    const always = fixtureData((raw) => ({ ...raw, world: { ...(raw.world as object), hazardChance: 1 } }))
+    const route = createRoute(createRng(1), always.scenarios['trip'] as never, always)
+    expect(route.hazards[edgeKey('n0a', 'n1a')]).toBe('storm')
   })
 })
 
-describe('場面', () => {
-  it('条件に合うページだけが、話し手つきで見える', () => {
-    const clone = withPicks(createRun('ソラ', 1, data), { identity: 'clone' })
-    const android = withPicks(clone, { identity: 'android' })
-    expect(currentScene(clone, data)?.pages).toEqual([{ who: null, text: '目覚めた。' }])
-    expect(currentScene(android, data)?.pages[1]).toEqual({ who: 'AI', text: '機械の声がする。' })
-    expect(currentScene(clone, data)?.choices.map((c) => c.label)).toEqual(['起きる'])
+describe('移動と二つの時計', () => {
+  it('星系の中は少しの燃料と日数、星系の間は多くの燃料と年単位の時間がかかる', () => {
+    const port = data.places['a_port']
+    const rock = data.places['a_rock']
+    const base = data.places['b_base']
+    if (!port || !rock || !base) throw new Error('no place')
+    expect(legCost(port, rock, data)).toEqual({ fuel: 7, shipDays: 22, homeDays: 22, jump: false, ly: 0 })
+    const jump = legCost(port, base, data)
+    expect(jump.fuel).toBe(20)
+    expect(jump.ly).toBe(5)
+    expect(jump.shipDays).toBeLessThan(jump.homeDays)
+    expect(jumpTime(5, data.world.travel).homeDays).toBe(Math.round((5 / 0.9 + 0.5) * 365.25))
+    expect(lorentz(0.9)).toBeCloseTo(2.294, 3)
   })
 
-  it('選択肢を選ぶと効果が反映され、地上に戻る', () => {
-    const run = awake()
-    expect(run.mode).toEqual({ kind: 'explore' })
-    expect(run.met).toEqual(['rio'])
+  it('日数は短ければ日で、長ければ年と月で書く', () => {
+    expect(formatDays(45)).toBe('45日')
+    expect(formatDays(100)).toBe('3か月')
+    expect(formatDays(365.25 * 3 + 70)).toBe('3年2か月')
+    expect(formatDays(365.25 * 12)).toBe('12年')
   })
 
-  it('条件が足りない選択肢は見えるが選べない', () => {
-    const run = play({ ...awake(), mode: { kind: 'scene', scene: 'test_planet' } })
-    const view = currentScene(run, data)
-    expect(view?.choices[0]).toMatchObject({ label: '賄賂（お金100）', locked: true })
-    expect(play(run, choose(0))).toBe(run)
+  it('支度が済むまで出発地を出られない', () => {
+    const run = { ...startRun(data), landed: false, mode: { kind: 'route' as const } }
+    expect(travelOptions(run, data).every((o) => o.blocked === 'まだ支度が済んでいない。')).toBe(true)
+    expect(play(run, { type: 'travel', to: 'n1a' })).toEqual(run)
   })
 
-  it('鍵となった選択が記録に残る', () => {
-    const run = play({ ...awake(), mode: { kind: 'scene', scene: 'test_bridge' } }, choose(0))
-    expect(run.log.map((l) => l.text)).toEqual(['日誌を持ち出した'])
-    expect(run.items['log']).toBe(1)
+  it('星系の間を渡ると、旅の途中の場面のあとで降り立ち、時計がずれる', () => {
+    const run = launched()
+    const target = run.setup.route.nodes.find((n) => n.place === 'b_wreck')
+    if (!target) throw new Error('no node')
+    const flying = play(run, { type: 'travel', to: target.id })
+    expect(flying.mode).toEqual({ kind: 'scene', scene: 'trip_sleep' })
+    expect(flying.stats.fuel).toBe(run.stats.fuel - 20)
+    expect(flying.clock.home).toBeGreaterThan(flying.clock.ship * 2)
+    const landed = play(flying, { type: 'choose', index: 0 })
+    expect(landed.landed).toBe(true)
+    expect(landed.node).toBe(target.id)
+    expect(landed.mode.kind).toBe('explore')
+    expect(landed.notes).toContain('note_beta')
+    expect(landed.message).toContain('日誌に「ベータ」を記した')
+  })
+
+  it('時の歪む場所に降り立つと、故郷の時計だけが進む（同じ寄港地では1度だけ）', () => {
+    const run = launched()
+    const target = run.setup.route.nodes.find((n) => n.place === 'b_base')
+    if (!target) throw new Error('no node')
+    const landed = play(run, { type: 'travel', to: target.id }, { type: 'choose', index: 0 })
+    const before = play(run, { type: 'travel', to: target.id })
+    expect(landed.clock.home - before.clock.home).toBe(730)
+    expect(landed.message).toContain('故郷では2年が過ぎる')
+    const again = play({ ...landed, landed: false, mode: { kind: 'route' } }, { type: 'land' })
+    expect(again.clock.home).toBe(landed.clock.home)
+  })
+
+  it('危険のある航路は、迂回すると燃料と時間、突っ切ると傷がかかる', () => {
+    const stormy = fixtureData((raw) => ({ ...raw, world: { ...(raw.world as object), hazardChance: 1 } }))
+    const run = { ...createRun('ソラ', 1, stormy, 'trip', 'cook'), chapter: 'go', landed: false, mode: { kind: 'route' as const } }
+    const detour = reduce(run, { type: 'travel', to: 'n1a' }, stormy)
+    const through = reduce(run, { type: 'travel', to: 'n1a', through: true }, stormy)
+    expect(run.stats.fuel - detour.stats.fuel).toBe(25)
+    expect(run.stats.fuel - through.stats.fuel).toBe(20)
+    expect(through.stats.hp).toBe(80)
+    expect(detour.clock.home - through.clock.home).toBe(10)
   })
 })
 
-describe('地上の物語の場面', () => {
-  it('今の章の場面だけが地図に現れ、入ると済む', () => {
-    const run = awake()
-    const site = visibleObjects(run, data).find((o) => o.id === 'beat_b_start')
+describe('地上と物語の場面', () => {
+  it('固定の寄港地に物語の目印が出る。入ると済んで、章が進む', () => {
+    const run = startRun(data)
+    const site = visibleObjects(run, data).find((o) => o.beat?.id === 'brief')
+    expect(site?.label).toBe('北の塔')
+    expect(currentGoal(run, data)).toBe('支度をする')
+  })
+
+  it('寄港地の道中のイベントに入って結ぶと、目印が消え、その周の結びに残る', () => {
+    const run = launched()
+    const node = run.setup.route.nodes.find((n) => n.event === 'ev_test')
+    if (!node) throw new Error('no event node')
+    const landed = play(run, { type: 'travel', to: node.id }, { type: 'choose', index: 0 })
+    const site = visibleObjects(landed, data).find((o) => o.event?.id === 'ev_test')
     expect(site).toBeDefined()
-    const entered = play(standBeside(run, site?.x ?? 0, site?.y ?? 0), { type: 'move', dir: 'up' })
-    expect(entered.mode).toEqual({ kind: 'scene', scene: 'test_bridge' })
-    expect(visibleObjects(entered, data).some((o) => o.id === 'beat_b_start')).toBe(false)
+    const inEvent = { ...landed, mode: { kind: 'scene' as const, scene: 'ev_test_meet' } }
+    const later = play(inEvent, { type: 'choose', index: 2 })
+    expect(visibleObjects(later, data).some((o) => o.event)).toBe(true)
+    const done = play(inEvent, { type: 'choose', index: 0 })
+    expect(done.resolved).toEqual({ ev_test: 'ev_test_ok' })
+    expect(done.log.at(-1)?.side).toBe(true)
+    expect(visibleObjects(done, data).some((o) => o.event)).toBe(false)
   })
 
-  it('keep の場面は、done されるまで残る。章が進むと次の場面が現れる', () => {
-    const placement = createRun('ソラ', 1, data).setup.beats['b_planet']
-    const run = { ...awake(), poi: placement?.poi ?? '', area: placement?.poi ?? '' }
-    const site = visibleObjects(run, data).find((o) => o.id === 'beat_b_planet')
-    const entered = play(standBeside(run, site?.x ?? 0, site?.y ?? 0), { type: 'move', dir: 'up' })
-    const left = play(entered, choose(2))
-    expect(visibleObjects(left, data).some((o) => o.id === 'beat_b_planet')).toBe(true)
-    const done = play(entered, choose(1))
-    expect(done.chapter).toBe('c2')
-    expect(currentScene(done, data)?.pages[0]?.text).toMatch(/^次は正体不明の信号だ。$/)
-    const after = play(done, choose(0))
-    const ids = visibleObjects(after, data).map((o) => o.id)
-    expect(ids).toContain('beat_b_near')
-    expect(ids).not.toContain('beat_b_planet')
+  it('終点に降り立つと、すぐ始まる場面から結末へ進む', () => {
+    const run = launched()
+    const mid = play(run, { type: 'travel', to: 'n1a' }, { type: 'choose', index: 0 })
+    const off = { ...mid, landed: false, mode: { kind: 'route' as const } }
+    const goal = play(off, { type: 'travel', to: 'n2a' })
+    expect(goal.mode).toEqual({ kind: 'scene', scene: 'trip_finale' })
+    expect(play(goal, { type: 'choose', index: 0 }).mode).toEqual({ kind: 'ending', ending: 'trip_end' })
   })
 
-  it('抽選に応じた場面に入り、判明した項目が記録される', () => {
-    const base = withPicks({ ...awake(), chapter: 'c2' }, { identity: 'android' })
-    const placement = base.setup.beats['b_near']
-    const run = { ...base, poi: placement?.poi ?? '', area: placement?.poi ?? '' }
-    const site = visibleObjects(run, data).find((o) => o.id === 'beat_b_near')
-    const entered = play(standBeside(run, site?.x ?? 0, site?.y ?? 0), { type: 'move', dir: 'up' })
-    expect(entered.mode).toEqual({ kind: 'scene', scene: 'test_truth_android' })
-    expect(currentScene(entered, data)?.pages[0]?.text).toBe('あなたはアンドロイドだ。')
-    expect(play(entered, choose(0)).learned).toEqual(['identity'])
-  })
-})
-
-describe('地上の移動', () => {
-  it('外を歩くと酸素が減り、危険な地形では傷を負う', () => {
-    const run = { ...awake(), x: 3, y: 3 }
-    const left = play(run, { type: 'move', dir: 'left' })
-    expect(left.stats.oxygen).toBe(19)
-    const hurt = play({ ...run, x: 2, y: 3 }, { type: 'move', dir: 'up' })
-    expect(hurt.stats.hp).toBe(90)
-    expect(hurt.message).toContain('毒ガス')
-  })
-
-  it('酸素が尽きると傷を負い、HPが尽きると酸素切れの結末', () => {
-    const run = { ...awake(), x: 3, y: 3, stats: { ...awake().stats, oxygen: 0, hp: 5 } }
-    const dead = play(run, { type: 'move', dir: 'left' })
-    expect(dead.mode).toEqual({ kind: 'ending', ending: 'death_oxygen' })
-  })
-
-  it('船にぶつかると船内の場面、そこから宇宙へ飛び立てる', () => {
-    const run = play({ ...awake(), x: 2, y: 3 }, { type: 'move', dir: 'left' })
-    expect(run.mode).toEqual({ kind: 'scene', scene: 'test_ship' })
-    const flown = play(run, choose(0))
-    expect(flown.mode).toEqual({ kind: 'space' })
-    expect(flown.poi).toBeNull()
-    expect(flown.message).toContain('飛び立った')
+  it('船に乗ると船内の場面が開き、出航すると航路図へ出る', () => {
+    const run = startRun(data)
+    const ship = visibleObjects(run, data).find((o) => o.kind === 'ship')
+    if (!ship) throw new Error('no ship')
+    const dir = ship.x < run.x ? 'left' : ship.x > run.x ? 'right' : ship.y < run.y ? 'up' : 'down'
+    const inShip = play(run, { type: 'move', dir })
+    expect(inShip.mode).toEqual({ kind: 'scene', scene: 'trip_ship' })
+    const out = play(inShip, { type: 'choose', index: 0 })
+    expect(out.landed).toBe(false)
+    expect(out.mode).toEqual({ kind: 'route' })
+    expect(play(out, { type: 'shipMenu' }).mode).toEqual({ kind: 'scene', scene: 'trip_ship' })
+    expect(play(out, { type: 'land' }).landed).toBe(true)
   })
 })
 
-describe('船内の会話', () => {
-  it('優先度の高い会話から引き、尽きたら静かな場面になる', () => {
-    const run = play({ ...awake(), x: 2, y: 3 }, { type: 'move', dir: 'left' })
-    const first = play(run, choose(1))
-    expect(first.mode).toEqual({ kind: 'scene', scene: 'test_talk1' })
-    const second = play(play(first, choose(0)), { type: 'move', dir: 'left' }, choose(1))
-    expect(second.mode).toEqual({ kind: 'scene', scene: 'test_talk2' })
-    const third = play(play(second, choose(0)), { type: 'move', dir: 'left' }, choose(1))
-    expect(third.mode).toEqual({ kind: 'scene', scene: 'test_quiet' })
+describe('回り道', () => {
+  it('燃料が尽きてどこへも行けず、ここで燃料も買えなければ救難の場面になる', () => {
+    const run = launched()
+    const node = run.setup.route.nodes.find((n) => n.place === 'b_wreck')
+    if (!node) throw new Error('no node')
+    const there = { ...run, node: node.id, stats: { ...run.stats, fuel: 0 } }
+    expect(isStranded(there, data)).toBe(true)
+    const rescued = play(there, { type: 'shipMenu' }, { type: 'choose', index: 1 })
+    expect(rescued.mode).toEqual({ kind: 'scene', scene: 'sh_fuel' })
+    expect(rescued.counters['mishap']).toBe(1)
+    expect(play(rescued, { type: 'choose', index: 0 }).stats.fuel).toBe(40)
+  })
+
+  it('燃料を売る場所でお金があれば、まだ救難にはならない', () => {
+    const run = { ...launched(), stats: { ...launched().stats, fuel: 0 } }
+    expect(isStranded({ ...run, chapter: 'go' }, data)).toBe(false)
+  })
+
+  it('HPが尽きると手当ての場面になり、決まった回数を超えると悲しい結末', () => {
+    const run = startRun(data)
+    const last = { ...run, counters: { mishap: 2 }, stats: { ...run.stats, hp: 0 } }
+    expect(play(last, { type: 'move', dir: 'down' }).mode).toEqual({ kind: 'ending', ending: 'end_lost' })
+    const first = { ...run, stats: { ...run.stats, hp: 0 } }
+    const healed = play(first, { type: 'move', dir: 'down' })
+    expect(healed.mode).toEqual({ kind: 'scene', scene: 'sh_wounds' })
+    expect(healed.stats.hp).toBe(1)
   })
 })
 
-describe('店と道具', () => {
-  const inShop = (): RunState => ({ ...awake(), area: 'p1', poi: 'p1', mode: { kind: 'shop' } })
-
-  it('燃料と酸素と道具を売り、お金が減る', () => {
-    const products = shopProducts(inShop(), data)
-    expect(products.map((p) => p.id)).toEqual(['tank', 'suit', 'fuel', 'oxygen'])
-    const bought = play(inShop(), { type: 'buy', product: 'oxygen' }, { type: 'buy', product: 'fuel' })
-    expect(bought.stats.oxygen).toBe(50)
-    expect(bought.stats.fuel).toBe(50)
-    expect(bought.stats.money).toBe(0)
-    expect(shopProducts(bought, data).find((p) => p.id === 'tank')?.reason).toBe('お金が足りない')
-  })
-
-  it('閉じると地上に戻り、消耗品を使える', () => {
-    const closed = play(inShop(), { type: 'close' })
-    expect(closed.mode).toEqual({ kind: 'explore' })
-    const used = play(closed, { type: 'use', item: 'tank' })
-    expect(used.stats.oxygen).toBe(50)
-    expect(used.items['tank']).toBeUndefined()
+describe('シナリオの書き換え', () => {
+  it('職業の条件と時計の条件で分岐できる', () => {
+    const raw = editScenario(fixtureRaw(), (def) => ({ ...def, chapters: [{ id: 'prep', goal: [{ t: '料理する', when: { job: 'cook' } }, { t: '年月が過ぎた', when: { clock: 'home', gteYears: 3 } }, { t: '支度をする' }] }, { id: 'go', goal: '行く' }] }))
+    const d = fixtureData(() => raw)
+    const cook = createRun('ソラ', 1, d, 'trip', 'cook')
+    expect(currentGoal(cook, d)).toBe('料理する')
+    const pilot = createRun('ソラ', 1, d, 'trip', 'pilot')
+    expect(currentGoal({ ...pilot, clock: { ship: 0, home: 365.25 * 3 } }, d)).toBe('年月が過ぎた')
+    expect(currentGoal(pilot, d)).toBe('支度をする')
   })
 })
 
-describe('記録', () => {
-  it('物語・判明した項目・結末・直前の物語を残す', () => {
-    const run = { ...awake(), learned: ['identity'], discovered: ['swarm'] }
-    const started = startRunRecord(EMPTY_RECORDS, run)
-    expect(started.runs).toBe(1)
-    expect(started.stories).toEqual(['test'])
-    const synced = syncRecords(started, run)
-    expect(synced.learned).toEqual(['identity:clone'])
-    expect(syncRecords(synced, run)).toBe(synced)
-    const finished = finishRunRecord(synced, run, 'test_good', '2026-12-16')
-    expect(finished.endings).toEqual({ test_good: 1 })
-    expect(lastStory(finished)).toBe('test')
-    expect(lastStory(EMPTY_RECORDS)).toBeNull()
+describe('航路の自由な段', () => {
+  it('後の段が選べるよう、前の段は候補を使い切らない', () => {
+    const raw = editScenario(fixtureRaw(), (def) => {
+      const route = def['route'] as object[]
+      return { ...def, route: [route[0], { stops: 1, systems: ['beta', 'alpha'] }, { stops: 1, systems: ['beta'] }, route[route.length - 1]] }
+    })
+    const data = buildGameData({ ...raw, world: { ...(raw.world as object), branches: { min: 1, max: 2 } } })
+    const scenario = data.scenarios['trip']
+    if (!scenario) throw new Error('no scenario')
+    for (let seed = 0; seed < 40; seed++) {
+      const route = createRoute(createRng(seed), scenario, data)
+      expect(route.nodes.filter((n) => n.layer === 2).length, `seed ${seed}`).toBeGreaterThanOrEqual(1)
+    }
+  })
+})
+
+describe('場面に入った時の効果', () => {
+  const looped = buildGameData(
+    addScenes(fixtureRaw(), [
+      { id: 'trip_loop', enter: [{ counter: 'trip_loops', add: 1 }], text: [{ t: '同じ所を回っている。' }], choices: [{ label: 'もう一度', effects: [{ goto: 'trip_loop' }] }] },
+    ]),
+  )
+
+  it('同じ場面にもう一度入れば、もう一度効く。何も起きない操作では効かない', () => {
+    const first = enterScene(null, { ...startRun(looped), mode: { kind: 'scene', scene: 'trip_loop' } }, looped)
+    expect(first.counters['trip_loops']).toBe(1)
+    const again = reduce(first, { type: 'choose', index: 0 }, looped)
+    expect(again.counters['trip_loops']).toBe(2)
+    const nothing = reduce(again, { type: 'choose', index: 9 }, looped)
+    expect(nothing.counters['trip_loops']).toBe(2)
   })
 })

@@ -1,12 +1,13 @@
-import { TILES } from '../engine/map'
-import { MAX_NAME_LENGTH } from '../engine/run'
-import { flattenEffects, type Choice, type Condition, type Effect, type GameData, type Scene, type Story } from './schema'
-import { validateArea } from './validateArea'
-import { checkCondition, checkEffect, checkSceneRef, checkSegments, ctxFor, expandId, LABEL_LIMIT, ownerOf, type Ctx } from './validateRefs'
-import { checkStory } from './validateStory'
-import { checkPage, placeholderSizes } from './validateText'
+import type { GameData } from './gameData'
+import { flattenEffects, type Choice, type Condition, type Effect, type Scene } from './schema'
+import { checkCondition, checkEffect, checkSceneRef, checkSegments, ctxFor, expandId, LABEL_LIMIT, ownerOf, type Ctx, type Owner } from './validateRefs'
+import { checkEvent, checkScenario } from './validateStory'
+import { checkPage } from './validateText'
 
 export { expandId, LABEL_LIMIT, ownerOf } from './validateRefs'
+
+/** 1つの場面に書けるページの数 */
+export const MAX_SCENE_PAGES = 7
 
 /** 「X でない」の書き方をそろえる（{flag, is:false} と {not:{flag}} を同じに扱う） */
 export function normalize(cond: Condition): Condition {
@@ -17,7 +18,7 @@ export function normalize(cond: Condition): Condition {
   if ('flag' in cond) return cond.is === false ? { not: { flag: cond.flag } } : { flag: cond.flag }
   if ('item' in cond) return cond.has === false ? { not: { item: cond.item } } : { item: cond.item }
   if ('seen' in cond) return cond.is === false ? { not: { seen: cond.seen } } : { seen: cond.seen }
-  if ('docked' in cond) return cond.docked ? { docked: true } : { not: { docked: true } }
+  if ('landed' in cond) return cond.landed ? { landed: true } : { not: { landed: true } }
   return cond
 }
 
@@ -33,7 +34,7 @@ function hasFallback(choices: readonly Choice[]): boolean {
 }
 
 /** 入った時の効果で使えない、場面や場所を動かす効果 */
-const MOVE_KEYS = ['ending', 'launch', 'land', 'shop', 'goto', 'event'] as const
+const MOVE_KEYS = ['ending', 'launch', 'shop', 'goto'] as const
 
 function checkEnter(scene: Scene, c: Ctx, at: string): void {
   ;(scene.enter ?? []).forEach((e) => checkEffect(e, c, `${at} 入った時の効果`))
@@ -46,6 +47,7 @@ function checkEnter(scene: Scene, c: Ctx, at: string): void {
 function checkScene(scene: Scene, c: Ctx): void {
   const at = `場面 ${scene.id}`
   checkSegments(scene.text, c, at)
+  if (scene.text.length > MAX_SCENE_PAGES) c.out.push(`${at}: ページが多すぎます（${scene.text.length}ページ。${MAX_SCENE_PAGES}ページまで）`)
   if (!hasFallback(scene.choices)) c.out.push(`${at}: 必ず選べる選択肢がありません`)
   checkEnter(scene, c, at)
   scene.choices.forEach((ch, i) => {
@@ -58,39 +60,40 @@ function checkScene(scene: Scene, c: Ctx): void {
   })
 }
 
-/** 効果から行ける先の場面（goto、出来事が無いときの場面） */
-function effectLinks(effects: readonly Effect[] | undefined, data: GameData, story: Story | null): string[] {
-  return flattenEffects(effects).flatMap((e) => {
-    if ('event' in e) return expandId(e.else, data, story)
-    if ('goto' in e) return expandId(e.goto, data, story)
-    return []
-  })
+function effectLinks(effects: readonly Effect[] | undefined, data: GameData, owner: Owner | null): string[] {
+  return flattenEffects(effects).flatMap((e) => ('goto' in e ? expandId(e.goto, data, owner) : []))
 }
 
-/** 場面から行ける先（次の場面、goto、出来事が無いときの場面） */
+/** 場面から行ける先（次の場面、goto） */
 function sceneLinks(scene: Scene, data: GameData): string[] {
-  const story = ownerOf(scene.id, data)
-  return scene.choices.flatMap((ch) => [...(ch.next ? expandId(ch.next, data, story) : []), ...effectLinks(ch.effects, data, story)])
+  const owner = ownerOf(scene.id, data)
+  return scene.choices.flatMap((ch) => [...(ch.next ? expandId(ch.next, data, owner) : []), ...effectLinks(ch.effects, data, owner)])
+}
+
+function rootScenes(data: GameData): string[] {
+  const { world } = data
+  return [
+    world.mishaps.fuel,
+    world.mishaps.wounds,
+    ...Object.values(data.items).flatMap((item) => effectLinks(item.use, data, null)),
+    ...Object.values(data.places).flatMap((p) => (p.people ?? []).map((o) => o.scene)),
+    ...Object.values(data.events).map((e) => e.scene),
+    ...Object.values(data.scenarios).flatMap((s) => {
+      const owner: Owner = { kind: 'scenario', def: s }
+      return [
+        s.start.scene,
+        s.shipScene,
+        ...s.beats.flatMap((b) => expandId(b.scene, data, owner)),
+        ...(s.transit ?? []).flatMap((t) => expandId(t.scene, data, owner)),
+      ]
+    }),
+  ]
 }
 
 /** どこからも入れない場面を探す */
 function checkReachable(data: GameData, out: string[]): void {
-  const { world } = data
-  const roots = [
-    world.adriftScene,
-    ...world.events.map((e) => e.scene),
-    ...Object.values(data.items).flatMap((item) => effectLinks(item.use, data, null)),
-    ...Object.values(data.areas).flatMap((a) => a.objects.flatMap((o) => (o.scene ? [o.scene] : []))),
-    ...Object.values(data.stories).flatMap((s) => [
-      s.start.scene,
-      s.shipScene,
-      ...(s.adriftScene ? [s.adriftScene] : []),
-      ...s.beats.flatMap((b) => expandId(b.scene, data, s)),
-      ...s.events.flatMap((e) => expandId(e.scene, data, s)),
-    ]),
-  ]
   const seen = new Set<string>()
-  const queue = [...roots]
+  const queue = rootScenes(data)
   while (queue.length > 0) {
     const id = queue.pop() as string
     const scene = data.scenes[id]
@@ -106,22 +109,23 @@ function checkReachable(data: GameData, out: string[]): void {
 /** 物語の流れの抜け（入れない章、たどり着けない結末）を探す */
 function checkFlow(data: GameData, out: string[]): void {
   const effects = Object.values(data.scenes).flatMap((s) => {
-    const story = ownerOf(s.id, data)
-    return s.choices.flatMap((ch) => flattenEffects(ch.effects).map((e) => ({ e, story })))
+    const owner = ownerOf(s.id, data)
+    return s.choices.flatMap((ch) => flattenEffects(ch.effects).map((e) => ({ e, owner })))
   })
-  const endingIds = effects.flatMap(({ e, story }) => ('ending' in e ? expandId(e.ending, data, story) : []))
-  const usedEndings = new Set([...Object.values(data.world.deathEndings), ...endingIds])
+  const endingIds = effects.flatMap(({ e, owner }) => ('ending' in e ? expandId(e.ending, data, owner) : []))
+  const usedEndings = new Set([data.world.mishaps.ending, ...endingIds])
   Object.keys(data.endings).forEach((id) => {
     if (!usedEndings.has(id)) out.push(`結末 ${id}: どの場面からもたどり着けません`)
   })
-  Object.values(data.stories).forEach((story) => {
-    const entered = new Set(effects.flatMap(({ e, story: s }) => (s?.id === story.id && 'chapter' in e ? expandId(e.chapter, data, story) : [])))
-    story.chapters.slice(1).forEach((ch) => {
-      if (!entered.has(ch.id)) out.push(`物語 ${story.id}: 章 ${ch.id} に進む選択肢がありません`)
+  Object.values(data.scenarios).forEach((scenario) => {
+    const owner: Owner = { kind: 'scenario', def: scenario }
+    const entered = new Set(effects.flatMap(({ e, owner: o }) => (o?.def.id === scenario.id && 'chapter' in e ? expandId(e.chapter, data, owner) : [])))
+    scenario.chapters.slice(1).forEach((ch) => {
+      if (!entered.has(ch.id)) out.push(`シナリオ ${scenario.id}: 章 ${ch.id} に進む選択肢がありません`)
     })
-    story.chapters.forEach((ch) => {
-      const hasBeat = story.beats.some((b) => (Array.isArray(b.chapter) ? b.chapter : [b.chapter]).includes(ch.id))
-      if (!hasBeat) out.push(`物語 ${story.id}: 章 ${ch.id} に物語の場面がありません`)
+    scenario.chapters.forEach((ch) => {
+      const hasBeat = scenario.beats.some((b) => (Array.isArray(b.chapter) ? b.chapter : [b.chapter]).includes(ch.id))
+      if (!hasBeat) out.push(`シナリオ ${scenario.id}: 章 ${ch.id} に物語の場面がありません`)
     })
   })
 }
@@ -129,25 +133,37 @@ function checkFlow(data: GameData, out: string[]): void {
 function checkWorld(data: GameData, out: string[]): void {
   const { world } = data
   const c = ctxFor(data, null, out)
-  ;(['planet', 'station', 'wreck'] as const).forEach((kind) => {
-    world.areaPools[kind].forEach((id) => {
-      const area = data.areas[id]
-      if (!area) out.push(`世界設定: 存在しない地図 ${id}`)
-      else if (area.kind !== kind) out.push(`世界設定: 地図 ${id} は ${kind} ではありません`)
-    })
-    if (world.areaPools[kind].length < world.sector.counts[kind] + 1) {
-      out.push(`世界設定: ${kind} の地図が足りません（開始地点と重なっても数が揃うように）`)
-    }
-  })
-  checkSceneRef(world.adriftScene, c, '世界設定 漂流の場面')
-  Object.values(world.deathEndings).forEach((id) => {
-    if (!data.endings[id]) out.push(`世界設定: 存在しない結末 ${id}`)
-  })
-  world.events.forEach((e) => {
-    checkSceneRef(e.scene, c, `共通の出来事 ${e.id}`)
-    checkCondition(e.when, c, `共通の出来事 ${e.id}`)
+  checkSceneRef(world.mishaps.fuel, c, '世界設定 燃料切れの場面')
+  checkSceneRef(world.mishaps.wounds, c, '世界設定 大けがの場面')
+  if (!data.endings[world.mishaps.ending]) out.push(`世界設定: 存在しない結末 ${world.mishaps.ending}`)
+  world.startNotes.forEach((id) => {
+    if (!data.notes[id]) out.push(`世界設定: 存在しない日誌の項目 ${id}`)
   })
   world.endings.forEach((e) => checkSegments(e.text, c, `結末 ${e.id}`))
+  world.jobs.forEach((job) => {
+    if (!Object.values(data.scenarios).some((s) => s.jobs.includes(job.id))) out.push(`職業 ${job.id}: 合うシナリオがありません`)
+    Object.keys(job.bonus?.items ?? {}).forEach((id) => {
+      if (!data.items[id]) out.push(`職業 ${job.id}: 存在しない道具 ${id}`)
+    })
+  })
+}
+
+const SUPPLIES = new Set(['fuel', 'oxygen'])
+
+function checkPlaces(data: GameData, out: string[]): void {
+  const c = ctxFor(data, null, out)
+  Object.values(data.places).forEach((p) => {
+    const at = `場所 ${p.id}`
+    ;(p.shop ?? []).forEach((id) => {
+      if (!SUPPLIES.has(id) && !data.items[id]) out.push(`${at}: 店に存在しない品 ${id}`)
+    })
+    ;(p.people ?? []).forEach((o) => {
+      checkSceneRef(o.scene, c, `${at} ${o.id}`)
+      checkCondition(o.when, c, `${at} ${o.id}`)
+    })
+    ;(p.arrival ?? []).forEach((s, i) => checkPage(s.t, c.sizes, `${at} 到着 ${i + 1}`, out))
+    if (p.timeWarp) checkPage(p.timeWarp.text, c.sizes, `${at} 時の歪み`, out)
+  })
 }
 
 function checkItems(data: GameData, out: string[]): void {
@@ -158,17 +174,29 @@ function checkItems(data: GameData, out: string[]): void {
   })
 }
 
+/** 人物のIDは、シナリオとイベントをまたいで重ならないようにする（同じ周に出会うことがあるため） */
+function checkCastIds(data: GameData, out: string[]): void {
+  const owners = new Map<string, string>()
+  const all = [...Object.values(data.scenarios), ...Object.values(data.events)]
+  all.forEach((s) =>
+    s.cast.forEach((m) => {
+      const other = owners.get(m.id)
+      if (other) out.push(`人物 ${m.id}: ${other} と ${s.id} で重なっています`)
+      owners.set(m.id, s.id)
+    }),
+  )
+}
+
 /** ゲームデータの矛盾をすべて洗い出す。空の配列なら問題なし。 */
 export function validateData(data: GameData): string[] {
   const out: string[] = []
   Object.values(data.scenes).forEach((scene) => checkScene(scene, ctxFor(data, ownerOf(scene.id, data), out)))
-  Object.values(data.stories).forEach((story) => checkStory(story, ctxFor(data, story, out)))
-  Object.values(data.areas).forEach((area) => {
-    validateArea(area, data, out, TILES)
-    ;(area.arrival ?? []).forEach((s, i) => checkPage(s.t, placeholderSizes(data, null, MAX_NAME_LENGTH), `地図 ${area.id} 到着 ${i + 1}`, out))
-  })
+  Object.values(data.scenarios).forEach((s) => checkScenario(s, ctxFor(data, { kind: 'scenario', def: s }, out)))
+  Object.values(data.events).forEach((e) => checkEvent(e, ctxFor(data, { kind: 'event', def: e }, out)))
   checkWorld(data, out)
+  checkPlaces(data, out)
   checkItems(data, out)
+  checkCastIds(data, out)
   checkFlow(data, out)
   checkReachable(data, out)
   return out

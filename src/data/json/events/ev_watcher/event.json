@@ -1,0 +1,44 @@
+{
+  "id": "ev_watcher",
+  "name": "井戸の縁の観測者",
+  "glyph": "観",
+  "where": { "places": ["erebus_observatory"] },
+  "scene": "ev_watcher_meet",
+  "cast": [
+    {
+      "id": "ev_watcher_sera",
+      "name": "セラ",
+      "role": "井戸の縁の観測者",
+      "look": { "kind": "human", "color": "#ffb347" },
+      "epilogue": [
+        { "t": "セラは井戸を出て、八十年後の世界を歩いている。", "when": { "resolved": "ev_watcher", "is": "ev_watcher_out" } },
+        { "t": "セラは井戸の縁で、遠い星からの返事を受け取ったという。", "when": { "resolved": "ev_watcher", "is": "ev_watcher_reply" } },
+        { "t": "セラは今も、一日に一通ずつ、娘の便りを読んでいる。", "when": { "resolved": "ev_watcher", "is": "ev_watcher_sealed" } },
+        { "t": "セラは今も、井戸の縁で暗い画面を見つめている。" }
+      ]
+    },
+    {
+      "id": "ev_watcher_lisa",
+      "name": "リサ",
+      "role": "遠い星へ渡った娘",
+      "look": { "kind": "human", "color": "#9fd8c8" },
+      "epilogue": [{ "t": "リサの便りは、遠い星の町の古い記録にも残っている。" }]
+    }
+  ],
+  "notes": [
+    {
+      "id": "ev_watcher_note_mail",
+      "title": "井戸の縁の郵便",
+      "text": [
+        "円盤観測所のアンテナは、井戸のほうを向いている。外からの便りは、寄る船が運んでくる。",
+        "井戸に入る船は、途中の中継ブイで観測所あての便りを預かるのが決まりだ。",
+        "船が来るのは、観測所の時計で数日に一度。外では、そのあいだに何十年も過ぎる。"
+      ]
+    }
+  ],
+  "outcomes": [
+    { "id": "ev_watcher_out", "title": "井戸を出た観測者" },
+    { "id": "ev_watcher_reply", "title": "返事を預かった" },
+    { "id": "ev_watcher_sealed", "title": "最後の一通だけ" }
+  ]
+}

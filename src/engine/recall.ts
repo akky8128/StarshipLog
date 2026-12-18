@@ -1,4 +1,4 @@
-import { CAST_LOOKS, type GameData } from '../data/schema'
+import { CAST_LOOKS, type Cast, type GameData } from '../data/schema'
 import { buildContext, fill, renderPages } from './text'
 import type { LogEntry, RunState } from './state'
 
@@ -25,12 +25,18 @@ export interface PersonCard {
 
 export type RecallCard = ChoiceCard | PersonCard
 
+/** その周に出てきうる人物（シナリオと、航路図に置かれたイベントの人物） */
+export function castOfRun(run: RunState, data: GameData): Cast[] {
+  const scenario = data.scenarios[run.setup.scenario]?.cast ?? []
+  const events = run.setup.route.nodes.flatMap((n) => (n.event ? (data.events[n.event]?.cast ?? []) : []))
+  return [...scenario, ...events]
+}
+
 /** 結末の前に1枚ずつ見せる回想。選んだことを順に、次に出会った人々を。 */
 export function recallCards(run: RunState, data: GameData): RecallCard[] {
   const ctx = buildContext(run, data)
   const choices: RecallCard[] = run.log.map((entry) => ({ kind: 'choice', entry }))
-  const cast = data.stories[run.setup.story]?.cast ?? []
-  const people: RecallCard[] = cast
+  const people: RecallCard[] = castOfRun(run, data)
     .filter((c) => run.met.includes(c.id))
     .map((c) => ({
       kind: 'person',
@@ -45,9 +51,9 @@ export function recallCards(run: RunState, data: GameData): RecallCard[] {
   return [...choices, ...people]
 }
 
-/** 船内の絵に座る仲間（{companion} の人物）。まだ出会っていないか、去っていれば null。 */
+/** 船内の絵に座る同乗者（aboard の人物）。まだ出会っていないか、去っていれば null。 */
 export function shipmate(run: RunState, data: GameData): { id: string; look: LookKind; color: string | null } | null {
-  const mate = data.stories[run.setup.story]?.cast.find((c) => c.name === '{companion}')
-  if (!mate || !run.met.includes(mate.id) || run.left.includes(mate.id)) return null
+  const mate = (data.scenarios[run.setup.scenario]?.cast ?? []).find((c) => c.aboard && run.met.includes(c.id) && !run.left.includes(c.id))
+  if (!mate) return null
   return { id: mate.id, look: mate.look?.kind ?? 'human', color: mate.look?.color ?? null }
 }

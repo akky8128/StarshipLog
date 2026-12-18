@@ -5,11 +5,12 @@ import type { GameData } from './schema'
 
 type JsonFiles = Record<string, { default: unknown }>
 
-const areaFiles: JsonFiles = import.meta.glob('./json/areas/*.json', { eager: true })
+const systemFiles: JsonFiles = import.meta.glob('./json/systems/*.json', { eager: true })
 const sharedFiles: JsonFiles = import.meta.glob('./json/shared/*.json', { eager: true })
-const storyFiles: JsonFiles = import.meta.glob('./json/stories/*/story.json', { eager: true })
-const storySceneFiles: JsonFiles = import.meta.glob('./json/stories/*/scenes*.json', { eager: true })
-const storyAreaFiles: JsonFiles = import.meta.glob('./json/stories/*/area*.json', { eager: true })
+const scenarioFiles: JsonFiles = import.meta.glob('./json/scenarios/*/scenario.json', { eager: true })
+const scenarioSceneFiles: JsonFiles = import.meta.glob('./json/scenarios/*/scenes*.json', { eager: true })
+const eventFiles: JsonFiles = import.meta.glob('./json/events/*/event.json', { eager: true })
+const eventSceneFiles: JsonFiles = import.meta.glob('./json/events/*/scenes*.json', { eager: true })
 
 function sortedValues(files: JsonFiles, filter: (path: string) => boolean = () => true): unknown[] {
   return Object.keys(files)
@@ -18,27 +19,33 @@ function sortedValues(files: JsonFiles, filter: (path: string) => boolean = () =
     .map((k) => (files[k] as { default: unknown }).default)
 }
 
-function stories(only?: readonly string[]): RawStory[] {
-  return Object.keys(storyFiles)
-    .filter((path) => !only || only.some((id) => path.includes(`/stories/${id}/`)))
+/** 定義ファイル（scenario.json・event.json）と、同じフォルダの場面ファイルをまとめる */
+function stories(defs: JsonFiles, scenes: JsonFiles, defName: string, only?: readonly string[]): RawStory[] {
+  return Object.keys(defs)
+    .filter((path) => !only || only.some((id) => path.endsWith(`/${id}/${defName}`)))
     .sort()
     .map((path) => {
-      const dir = path.replace(/story\.json$/, '')
-      return {
-        story: (storyFiles[path] as { default: unknown }).default,
-        scenes: sortedValues(storySceneFiles, (p) => p.startsWith(dir)),
-        areas: sortedValues(storyAreaFiles, (p) => p.startsWith(dir)),
-      }
+      const dir = path.slice(0, path.length - defName.length)
+      return { def: (defs[path] as { default: unknown }).default, scenes: sortedValues(scenes, (p) => p.startsWith(dir)) }
     })
 }
 
-/** ゲームデータを読む。only を渡すと、その物語だけを読む（執筆中の他の物語に左右されない） */
+const namesAny = (defs: JsonFiles, defName: string, only: readonly string[]) =>
+  only.some((id) => Object.keys(defs).some((path) => path.endsWith(`/${id}/${defName}`)))
+
+/**
+ * ゲームデータを読む。only を渡すと、そのシナリオだけを読む（執筆中の他の物語に左右されずに検査できる）。
+ * 道中イベントは、only にイベントのIDが1つも無ければすべて読む（実際の1周と同じ長さで遊ぶため）。
+ * イベントのIDがあれば、そのイベントだけを読む。
+ */
 export function loadGameData(only?: readonly string[]): GameData {
+  const onlyEvents = only && namesAny(eventFiles, 'event.json', only) ? only : undefined
   return buildGameData({
     world,
     items,
-    areas: sortedValues(areaFiles),
+    systems: sortedValues(systemFiles),
     shared: sortedValues(sharedFiles),
-    stories: stories(only),
+    scenarios: stories(scenarioFiles, scenarioSceneFiles, 'scenario.json', only),
+    events: stories(eventFiles, eventSceneFiles, 'event.json', onlyEvents),
   })
 }

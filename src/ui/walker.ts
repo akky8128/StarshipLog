@@ -35,7 +35,7 @@ export function createWalker(opt: WalkerOptions): Walker {
     if (!before || before.mode.kind !== 'explore') return false
     opt.move(dir)
     const after = opt.getRun()
-    return !!after && after.mode.kind === 'explore' && after.area === before.area && (after.x !== before.x || after.y !== before.y)
+    return !!after && after.mode.kind === 'explore' && after.node === before.node && after.landed && (after.x !== before.x || after.y !== before.y)
   }
   const repeat = (next: () => Dir | null, delay: number): void => {
     timer = setTimeout(() => {

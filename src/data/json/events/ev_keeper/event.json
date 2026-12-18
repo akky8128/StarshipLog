@@ -1,0 +1,53 @@
+{
+  "id": "ev_keeper",
+  "name": "灯台守",
+  "glyph": "灯",
+  "where": { "places": ["lux_lighthouse"] },
+  "scene": "ev_keeper_count",
+  "cast": [
+    {
+      "id": "ev_keeper_olga",
+      "name": "オルガ",
+      "role": "ルクスの灯台守",
+      "look": { "kind": "human", "color": "#fff3c4" },
+      "epilogue": [
+        { "t": "オルガの残した小さな灯は、今もルクスの陰で瞬いている。", "when": { "resolved": "ev_keeper", "is": "ev_keeper_kept" } },
+        { "t": "オルガは閉鎖の知らせを破り捨て、今も灯室で数を数えている。", "when": { "resolved": "ev_keeper", "is": "ev_keeper_answer" } },
+        { "t": "オルガは灯台を降り、どこかの港町で静かに暮らしている。", "when": { "resolved": "ev_keeper", "is": "ev_keeper_dark" } },
+        { "t": "オルガは今も、ルクスの灯を数えている。" }
+      ]
+    },
+    {
+      "id": "ev_keeper_iori",
+      "name": "イオリ",
+      "role": "帰らない船の操縦士",
+      "look": { "kind": "human", "color": "#7fa3c0" },
+      "epilogue": [{ "t": "イオリの船は、ルクスの灯をたどって帰ってきたという。" }]
+    }
+  ],
+  "notes": [
+    {
+      "id": "ev_keeper_note_relay",
+      "title": "灯の直し方",
+      "text": [
+        "ルクスの瞬きは時計より正確だが、ほんのわずかずつ遅くなっていく。",
+        "灯台ステーションは、その瞬きを受けて、ずれを直し、船に聞こえる形で送り直している。",
+        "古い船の航法は、直された瞬きを当てにしている。ずれた灯は、古い船には嘘になる。"
+      ]
+    },
+    {
+      "id": "ev_keeper_note_ledger",
+      "title": "灯台守の台帳",
+      "text": [
+        "灯台ステーションを通った船の名を、灯台守は一隻ずつ書きとめてきた。",
+        "灯を見たと知らせてきた船には、名の横に小さな印がつく。",
+        "最後のページに、印のない名が一つだけ残っている。"
+      ]
+    }
+  ],
+  "outcomes": [
+    { "id": "ev_keeper_kept", "title": "灯を残した" },
+    { "id": "ev_keeper_dark", "title": "灯から手を離した" },
+    { "id": "ev_keeper_answer", "title": "灯に応えた船" }
+  ]
+}

@@ -1,206 +1,165 @@
 import { buildGameData, type RawGameData } from '../src/data/load'
 import type { GameData } from '../src/data/schema'
+import { createRun } from '../src/engine/run'
 import type { RunState } from '../src/engine/state'
 
-const slots = (y: number) => ({
-  a: { x: 1, y, name: '坑道' },
-  b: { x: 3, y, name: '観測所' },
-  c: { x: 5, y, name: '裂け目' },
-})
+type Json = Record<string, unknown>
 
-function area(id: string, kind: 'planet' | 'station' | 'wreck', extra: Record<string, unknown> = {}): Record<string, unknown> {
+function place(id: string, kind: 'planet' | 'station' | 'wreck', orbit: number, map: Json, extra: Json = {}): Json {
   return {
     id,
     name: `${id}の地`,
     kind,
-    theme: 'rust',
+    desc: '試しの場所',
+    orbit,
     look: { color: '#a63', accent: '#fc8' },
-    rows: ['#######', '#.....#', '#.%=..#', '#.....#', '#######'],
-    start: { x: 3, y: 3 },
-    hazard: { name: '毒ガス', damage: 10 },
-    objects: [{ id: 'ship', x: 1, y: 3, glyph: '船', kind: 'ship' }],
-    slots: slots(1),
+    map,
+    spots: ['北の塔', '東の穴', '南の丘'],
     ...extra,
   }
 }
 
-/** エンジンのテスト用の小さな世界（検証前の生データ） */
+const INDOOR_AIR = { style: 'indoor', theme: 'station', air: true }
+const OUTDOOR = { style: 'outdoor', theme: 'rust', air: false, water: true, hazard: { name: '毒ガス', damage: 10 } }
+const WRECK = { style: 'indoor', theme: 'wreck', air: false, hazard: { name: '漏電', damage: 7 } }
+
+const scene = (id: string, text: string, choices: readonly Json[] = [{ label: '進む' }], extra: Json = {}): Json => ({
+  id,
+  text: [{ t: text }],
+  choices,
+  ...extra,
+})
+
+/**
+ * エンジンのテスト用の小さな世界（検証前の生データ）。
+ * 星系 alpha（港と岩の惑星）と、5光年離れた beta（駅と漂流船）。
+ * シナリオ trip：alpha の港 → beta の寄港地1段 → alpha の岩の惑星（終点）。
+ */
 export function fixtureRaw(): RawGameData {
   return {
     world: {
-      sector: { width: 1200, height: 900, counts: { planet: 1, station: 1, wreck: 0, signal: 2 }, asteroids: 1, storms: 1 },
-      flight: {
-        accel: 100,
-        maxSpeed: 200,
-        turnRate: 3,
-        drag: 0,
-        fuelPerSec: 10,
-        approach: 30,
-        sensor: 300,
-        asteroidDamagePerSec: 10,
-        stormFuelPerSec: 5,
-      },
-      areaPools: { planet: ['p1', 'p2'], station: ['s1', 's2'], wreck: ['hulk'] },
-      histories: [{ id: 'gate', name: '門の崩壊', desc: '', fuelPrice: 40, vars: { original: '博士' } }],
-      aliens: [{ id: 'swarm', name: '群れ', ecology: '', taboo: '' }],
-      personas: [{ id: 'doctor', name: '船医' }],
-      companionNames: ['リオ'],
-      shipNames: ['ミラ号'],
-      playerNames: ['ソラ'],
+      jobs: [
+        { id: 'pilot', name: '操縦士', desc: '飛ぶのが仕事。', bonus: { fuel: 10, money: 5, items: { medpack: 1 } } },
+        { id: 'cook', name: '料理人', desc: '食べさせるのが仕事。' },
+      ],
+      travel: { localFuelBase: 5, localFuelPerAu: 1, localDaysBase: 2, localDaysPerAu: 10, jumpFuelBase: 10, jumpFuelPerLy: 2, speed: 0.9, accelYears: 0.5 },
+      hazards: [{ id: 'storm', name: '嵐', detour: { fuel: 5, days: 10 }, through: { hp: 20 } }],
+      hazardChance: 0,
+      branches: { min: 2, max: 2 },
+      mishaps: { fuel: 'sh_fuel', wounds: 'sh_wounds', limit: 2, ending: 'end_lost' },
       oxygenOutDamage: 5,
       products: {
-        fuel: { name: '燃料', amount: 20, desc: '' },
+        fuel: { name: '燃料', amount: 20, price: 30, desc: '' },
         oxygen: { name: '酸素', amount: 30, price: 10, desc: '' },
       },
-      adriftScene: 'adrift',
-      deathEndings: { oxygen: 'death_oxygen', wounds: 'death_wounds' },
-      events: [{ id: 'merchant', at: 'signal', scene: 'merchant' }],
-      endings: [
-        { id: 'death_oxygen', title: '酸素切れ', text: [{ t: '息が尽きた。' }] },
-        { id: 'death_wounds', title: '力尽きる', text: [{ t: '倒れた。' }] },
-      ],
+      shipNames: ['ミラ号'],
+      playerNames: ['ソラ'],
+      startNotes: ['note_world'],
+      notes: [{ id: 'note_world', title: '世界', text: ['試しの世界。'] }],
+      endings: [{ id: 'end_lost', title: '漂流', text: [{ t: '漂い続けた。' }] }],
     },
     items: [
-      { id: 'tank', name: '酸素ボンベ', kind: 'consumable', desc: '', price: 20, use: [{ stat: 'oxygen', add: 50 }] },
-      { id: 'suit', name: '防護服', kind: 'equipment', desc: '', price: 30, perks: { hazardImmune: true } },
-      { id: 'plate', name: '装甲板', kind: 'equipment', desc: '', perks: { shield: 0.5 } },
+      { id: 'medpack', name: '医療パック', kind: 'consumable', desc: '', price: 30, use: [{ stat: 'hp', add: 35 }] },
+      { id: 'plate', name: '装甲板', kind: 'equipment', desc: '', price: 70, perks: { shield: 0.5 } },
     ],
-    areas: [
-      area('hulk', 'wreck', {
-        objects: [
-          { id: 'ship', x: 1, y: 3, glyph: '船', kind: 'ship' },
-          { id: 'friend', x: 5, y: 3, glyph: '人', kind: 'npc', scene: 'friend' },
+    systems: [
+      {
+        id: 'alpha',
+        name: 'アルファ',
+        desc: '始まりの星系',
+        star: 'yellow',
+        x: 0,
+        y: 0,
+        note: { id: 'note_alpha', title: 'アルファ', text: ['ふるさと。'] },
+        places: [
+          place('a_port', 'station', 1, INDOOR_AIR, { shop: ['fuel', 'oxygen', 'medpack'], people: [{ id: 'clerk', glyph: '人', kind: 'npc', scene: 'sh_clerk' }] }),
+          place('a_rock', 'planet', 3, OUTDOOR, { stopover: false }),
         ],
-      }),
-      area('p1', 'planet', {
-        shop: ['tank', 'suit', 'fuel', 'oxygen'],
-        objects: [
-          { id: 'ship', x: 1, y: 3, glyph: '船', kind: 'ship' },
-          { id: 'shop', x: 5, y: 3, glyph: '店', kind: 'shop' },
+      },
+      {
+        id: 'beta',
+        name: 'ベータ',
+        desc: '遠い星系',
+        star: 'blackhole',
+        x: 3,
+        y: 4,
+        note: { id: 'note_beta', title: 'ベータ', text: ['遠い。'] },
+        places: [
+          place('b_base', 'station', 1, INDOOR_AIR, { timeWarp: { homeDays: 730, text: '時が歪む。故郷では2年が過ぎる。' } }),
+          place('b_wreck', 'wreck', 2, WRECK),
         ],
-      }),
-      area('p2', 'planet'),
-      area('s1', 'station', { safeAll: true }),
-      area('s2', 'station', { safeAll: true }),
+      },
     ],
     shared: [
       [
-        {
-          id: 'adrift',
-          text: [{ t: '燃料が尽きた。' }],
-          choices: [
-            { label: '救難信号（お金30）', require: { stat: 'money', gte: 30 }, effects: [{ stat: 'money', add: -30 }, { stat: 'fuel', add: 20 }] },
-            { label: '諦める', effects: [{ stat: 'hp', add: -999 }] },
-          ],
-        },
-        { id: 'merchant', text: [{ t: '商人の船だ。' }], choices: [{ label: '別れる', effects: [{ log: '商人と別れた' }] }] },
-        { id: 'friend', text: [{ t: 'やあ、{name}。' }], choices: [{ label: 'じゃあね' }] },
+        scene('sh_clerk', '受付の人が手を振った。'),
+        scene('sh_fuel', '燃料が尽きた。助けが来た。', [{ label: '助けてもらう', effects: [{ stat: 'fuel', add: 40 }] }]),
+        scene('sh_wounds', '医務室で目を覚ました。', [{ label: '休む', effects: [{ stat: 'hp', add: 50 }] }]),
       ],
     ],
-    stories: [
+    scenarios: [
       {
-        story: {
-          id: 'test',
-          name: '試しの物語',
-          tagline: '試す',
-          start: {
-            stats: { hp: 100, oxygen: 20, maxOxygen: 50, fuel: 30, maxFuel: 100, money: 50 },
-            area: 'hulk',
-            scene: 'test_intro',
-            items: { tank: 1 },
-          },
-          picks: { identity: [{ id: 'clone', name: 'クローン' }, { id: 'android', name: 'アンドロイド' }] },
-          shipScene: 'test_ship',
-          chapters: [
-            { id: 'c1', goal: [{ t: '日誌を探す', when: { item: 'log', has: false } }, { t: '船を調べる' }] },
-            { id: 'c2', goal: '{place:b_signal}へ向かう' },
+        def: {
+          id: 'trip',
+          name: '小さな旅',
+          tagline: '港から岩の惑星へ。',
+          jobs: ['pilot', 'cook'],
+          kind: 'oneway',
+          start: { stats: { hp: 100, oxygen: 30, maxOxygen: 30, fuel: 60, maxFuel: 100, money: 100 }, scene: 'trip_start' },
+          route: [
+            { stop: 'start', system: 'alpha', place: 'a_port', leaveWhen: { chapter: 'go' }, leaveText: 'まだ支度が済んでいない。' },
+            { stops: 1, systems: ['beta'] },
+            { stop: 'goal', system: 'alpha', place: 'a_rock' },
           ],
           beats: [
-            { id: 'b_start', chapter: 'c1', at: 'start', scene: 'test_bridge', glyph: '！' },
-            { id: 'b_planet', chapter: 'c1', at: 'planet', scene: 'test_planet', glyph: '？', keep: true },
-            { id: 'b_near', chapter: 'c2', at: { with: 'b_planet' }, scene: 'test_truth_{identity}', glyph: '真' },
-            { id: 'b_signal', chapter: 'c2', at: 'signal', scene: 'test_signal', glyph: '信' },
+            { id: 'brief', stop: 'start', chapter: 'prep', scene: 'trip_brief', glyph: '官' },
+            { id: 'finale', stop: 'goal', chapter: 'go', scene: 'trip_finale', auto: true },
           ],
-          words: { kin: [{ t: 'イオナ', when: { pick: 'identity', is: 'clone' } }, { t: 'トーマ' }] },
-          closures: [{ at: { area: 'p1' }, when: { flag: 'lockdown' }, block: ['land', 'shop'], text: '{here}は封鎖されている。' }],
-          events: [
-            { id: 'talk1', at: 'ship', scene: 'test_talk1', priority: 1, when: { chapter: 'c1' } },
-            { id: 'talk2', at: 'ship', scene: 'test_talk2' },
+          transit: [{ id: 'sleep', scene: 'trip_sleep', leg: 'jump' }],
+          shipScene: 'trip_ship',
+          chapters: [
+            { id: 'prep', goal: '支度をする' },
+            { id: 'go', goal: '{stop:goal}へ向かう' },
           ],
-          cast: [
-            {
-              id: 'rio',
-              name: '{companion}',
-              role: '仲間',
-              look: { kind: 'human', color: '#c84' },
-              epilogue: [{ t: '{companion}は笑っていた。', when: { counter: 'trust', gte: 1 } }, { t: '{companion}は去った。' }],
-            },
-          ],
-          endings: [{ id: 'test_good', title: '良い結末', text: [{ t: '{name}は旅を終えた。' }] }],
-          items: [{ id: 'log', name: '航海日誌', kind: 'key', desc: '' }],
+          cast: [{ id: 'trip_mate', name: 'リオ', role: '相棒', aboard: true, epilogue: [{ t: 'リオは今も飛んでいる。' }] }],
+          endings: [{ id: 'trip_end', title: '着いた', text: [{ t: '{stop:goal}に着いた。' }] }],
         },
-        areas: [],
         scenes: [
           [
-            {
-              id: 'test_intro',
-              text: [
-                { t: '目覚めた。' },
-                { t: '機械の声がする。', who: 'AI', when: { pick: 'identity', is: 'android' } },
-              ],
-              choices: [
-                { label: '起きる', effects: [{ meet: 'rio' }] },
-                { label: '隠し', when: { flag: 'never' }, next: 'test_intro' },
-              ],
-            },
-            {
-              id: 'test_ship',
-              text: [{ t: '{ship}だ。' }],
-              choices: [
-                { label: '飛び立つ', when: { docked: true }, effects: [{ launch: true }] },
-                { label: '話す', effects: [{ event: 'ship', else: 'test_quiet' }] },
-                { label: 'やめる' },
-              ],
-            },
-            { id: 'test_quiet', text: [{ t: '静かだ。' }], choices: [{ label: '戻る' }, { label: 'もう一度', effects: [{ goto: 'test_ship' }] }] },
-            { id: 'test_talk1', text: [{ t: '話1' }], choices: [{ label: 'うん', effects: [{ counter: 'trust', add: 1 }] }] },
-            { id: 'test_talk2', text: [{ t: '話2' }], choices: [{ label: 'うん' }] },
-            {
-              id: 'test_bridge',
-              text: [{ t: '航海日誌がある。' }],
-              choices: [
-                { label: '日誌を取る', effects: [{ give: 'log' }, { log: '日誌を持ち出した' }] },
-                { label: '置いていく', effects: [{ log: '日誌を残した' }] },
-              ],
-            },
-            {
-              id: 'test_planet',
-              text: [{ t: '{site:b_planet}に着いた。' }],
-              choices: [
-                { label: '賄賂（お金100）', require: { stat: 'money', gte: 100 }, effects: [{ done: 'b_planet' }, { chapter: 'c2' }] },
-                { label: '調べる', effects: [{ done: 'b_planet' }, { chapter: 'c2' }], next: 'test_planet2' },
-                { label: '後にする' },
-              ],
-            },
-            { id: 'test_planet2', text: [{ t: '次は{place:b_signal}だ。' }], choices: [{ label: '行く' }] },
-            {
-              id: 'test_truth_clone',
-              text: [{ t: 'あなたは{pick:identity}だ。' }],
-              choices: [{ label: '受け入れる', effects: [{ learn: 'identity' }] }],
-            },
-            {
-              id: 'test_truth_android',
-              text: [{ t: 'あなたは{pick:identity}だ。' }],
-              choices: [{ label: '受け入れる', effects: [{ learn: 'identity' }] }],
-            },
-            {
-              id: 'test_signal',
-              text: [{ t: '{a:name}がいる。{v:original}。' }],
-              choices: [
-                { label: '連れ去られる', effects: [{ land: 'b_planet' }], next: 'test_signal' },
-                { label: '終える', effects: [{ discover: 'swarm' }, { ending: 'test_good' }] },
-              ],
-            },
+            scene('trip_start', '{name}は{job}として旅に出る。', [{ label: '始める', effects: [{ meet: 'trip_mate' }] }]),
+            scene('trip_brief', '支度をした。', [{ label: '出発する', effects: [{ chapter: 'go' }, { log: '旅立ちを決めた' }] }]),
+            scene('trip_sleep', '眠って目覚めた。故郷では{hometime}が過ぎた。'),
+            scene('trip_finale', '岩の惑星に着いた。', [{ label: '終える', effects: [{ ending: 'trip_end' }] }]),
+            scene('trip_ship', '船の中だ。', [
+              { label: '出航する', when: { landed: true }, effects: [{ launch: true }] },
+              { label: '航路図に戻る', when: { landed: false }, effects: [{ launch: true }] },
+              { label: '外に出る', when: { landed: true } },
+            ]),
+          ],
+        ],
+      },
+    ],
+    events: [
+      {
+        def: {
+          id: 'ev_test',
+          name: '試しの出来事',
+          glyph: '声',
+          where: { systems: ['beta'] },
+          scene: 'ev_test_meet',
+          cast: [{ id: 'ev_test_voice', name: 'ノア', role: '声の主', epilogue: [{ t: 'ノアは眠った。' }] }],
+          outcomes: [
+            { id: 'ev_test_ok', title: '助けた' },
+            { id: 'ev_test_no', title: '去った' },
+          ],
+        },
+        scenes: [
+          [
+            scene('ev_test_meet', '声がする。', [
+              { label: '助ける', effects: [{ meet: 'ev_test_voice' }, { resolve: 'ev_test_ok' }, { stat: 'fuel', add: 10 }, { log: '声の主を助けた' }] },
+              { label: '去る', effects: [{ resolve: 'ev_test_no' }] },
+              { label: 'あとで来る' },
+            ]),
           ],
         ],
       },
@@ -208,28 +167,26 @@ export function fixtureRaw(): RawGameData {
   }
 }
 
-/** エンジンのテスト用の小さな世界。edit で生データを差し替えた版も作れる。 */
 export function fixtureData(edit: (raw: RawGameData) => RawGameData = (raw) => raw): GameData {
   return buildGameData(edit(fixtureRaw()))
 }
 
-type Json = Record<string, unknown>
-
-/** テスト用の物語の定義だけを差し替える */
-export function editStory(raw: RawGameData, edit: (story: Json) => Json): RawGameData {
-  const [first, ...rest] = raw.stories
+/** シナリオの定義だけを書き換える */
+export function editScenario(raw: RawGameData, edit: (def: Json) => Json): RawGameData {
+  const [first, ...rest] = raw.scenarios
   if (!first) return raw
-  return { ...raw, stories: [{ ...first, story: edit(first.story as Json) }, ...rest] }
+  return { ...raw, scenarios: [{ ...first, def: edit(first.def as Json) }, ...rest] }
 }
 
-/** テスト用の物語に場面を足す */
+/** シナリオに場面を足す */
 export function addScenes(raw: RawGameData, scenes: readonly Json[]): RawGameData {
-  const [first, ...rest] = raw.stories
+  const [first, ...rest] = raw.scenarios
   if (!first) return raw
-  return { ...raw, stories: [{ ...first, scenes: [...first.scenes, scenes] }, ...rest] }
+  return { ...raw, scenarios: [{ ...first, scenes: [...first.scenes, scenes] }, ...rest] }
 }
 
-/** 抽選結果を固定したい時に使う */
-export function withPicks(state: RunState, picks: Record<string, string>): RunState {
-  return { ...state, setup: { ...state.setup, picks: { ...state.setup.picks, ...picks } } }
+/** 始まりの場面を閉じて、出発地の地上に立った状態 */
+export function startRun(data: GameData, seed = 1, job = 'pilot'): RunState {
+  const run = createRun('ソラ', seed, data, 'trip', job)
+  return { ...run, mode: { kind: 'explore' } }
 }
