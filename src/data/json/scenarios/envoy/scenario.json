@@ -18,17 +18,17 @@
     { "stop": "home", "system": "sol", "place": "luna_port" }
   ],
   "beats": [
-    { "id": "brief", "stop": "start", "chapter": "prep", "scene": "envoy_brief", "glyph": "長", "slot": "b" },
-    { "id": "gift", "stop": "start", "chapter": "prep", "scene": "envoy_gift", "glyph": "贈", "slot": "c", "when": { "flag": "envoy_briefed" } },
-    { "id": "sendoff", "stop": "start", "chapter": "prep", "scene": "envoy_sendoff", "glyph": "窓", "slot": "a", "when": { "flag": "envoy_gift_chosen" } },
+    { "id": "brief", "stop": "start", "chapter": "prep", "scene": "envoy_brief", "icon": "envoy_misato", "slot": "b" },
+    { "id": "gift", "stop": "start", "chapter": "prep", "scene": "envoy_gift", "icon": "gift", "slot": "c", "when": { "flag": "envoy_briefed" } },
+    { "id": "sendoff", "stop": "start", "chapter": "prep", "scene": "envoy_sendoff", "icon": "window", "slot": "a", "when": { "flag": "envoy_gift_chosen" } },
     { "id": "arrive", "stop": "goal", "chapter": "go", "scene": "envoy_arrive", "auto": true },
-    { "id": "hall", "stop": "goal", "chapter": "meet", "scene": "envoy_hall", "glyph": "歌", "slot": "a" },
+    { "id": "hall", "stop": "goal", "chapter": "meet", "scene": "envoy_hall", "icon": "stage", "slot": "a" },
     {
       "id": "garden_stone",
       "stop": "goal",
       "chapter": "meet",
       "scene": "envoy_garden_stone",
-      "glyph": "庭",
+      "icon": "garden",
       "slot": "b",
       "when": { "all": [{ "flag": "envoy_talked" }, { "flag": "envoy_gift_stone" }] }
     },
@@ -37,7 +37,7 @@
       "stop": "goal",
       "chapter": "meet",
       "scene": "envoy_garden_song",
-      "glyph": "庭",
+      "icon": "garden",
       "slot": "b",
       "when": { "all": [{ "flag": "envoy_talked" }, { "flag": "envoy_gift_song" }] }
     },
@@ -46,19 +46,19 @@
       "stop": "goal",
       "chapter": "meet",
       "scene": "envoy_garden_seed",
-      "glyph": "庭",
+      "icon": "garden",
       "slot": "b",
       "when": { "all": [{ "flag": "envoy_talked" }, { "flag": "envoy_gift_seed" }] }
     },
-    { "id": "gate", "stop": "goal", "chapter": "farewell", "scene": "envoy_gate", "glyph": "門", "slot": "c" },
+    { "id": "gate", "stop": "goal", "chapter": "farewell", "scene": "envoy_gate", "icon": "gate", "slot": "c" },
     { "id": "back", "stop": "home", "chapter": "return", "scene": "envoy_home", "auto": true },
-    { "id": "letters", "stop": "home", "chapter": "home", "scene": "envoy_home_letter", "glyph": "便", "slot": "b" },
+    { "id": "letters", "stop": "home", "chapter": "home", "scene": "envoy_home_letter", "icon": "mailbox", "slot": "b" },
     {
       "id": "dome",
       "stop": "home",
       "chapter": "home",
       "scene": "envoy_home_misato",
-      "glyph": "窓",
+      "icon": "window",
       "slot": "a",
       "when": { "all": [{ "flag": "envoy_heard" }, { "not": { "clock": "home", "gteYears": 55 } }] }
     },
@@ -67,7 +67,7 @@
       "stop": "home",
       "chapter": "home",
       "scene": "envoy_home_record",
-      "glyph": "碑",
+      "icon": "monument",
       "slot": "a",
       "when": { "all": [{ "flag": "envoy_heard" }, { "clock": "home", "gteYears": 55 }] }
     }
@@ -112,7 +112,7 @@
       "id": "envoy_misato",
       "name": "ミサト",
       "role": "計画の長",
-      "look": { "kind": "human", "color": "#e0c49a" },
+      "look": { "kind": "human", "color": "#e8e8e0", "outfit": "coat", "hair": "tied" },
       "epilogue": [
         { "t": "ミサトは最後まで、{name}の帰りを待っていた。", "when": { "clock": "home", "gteYears": 55 } },
         { "t": "ミサトは、ユラの話を何度も聞きたがった。" }

@@ -41,7 +41,7 @@ function walkPad(ctx: UiContext, enabled: boolean): HTMLElement {
 
 /** 画面下の操作：十字ボタンと、持ち物・日誌などのボタン（宇宙にいる間は十字ボタンを畳む） */
 export function renderControls(ctx: UiContext, run: RunState): HTMLElement {
-  const free = !ctx.state.inventoryOpen && !ctx.state.journalOpen
+  const free = !ctx.state.inventoryOpen && !ctx.state.journalOpen && ctx.state.cinema.length === 0
   const exploring = run.mode.kind === 'explore' && free
   const routing = run.mode.kind === 'route' && free
   return h(

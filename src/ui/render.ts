@@ -5,6 +5,7 @@ import { offerScenarios, sanitizeName, MAX_NAME_LENGTH } from '../engine/run'
 import type { UiContext } from './app'
 import { button, h, windowBox } from './dom'
 import { renderGame } from './game'
+import { renderOutfit } from './outfit'
 import { renderRecords } from './records'
 
 export const GAME_TITLE = 'Starship Log'
@@ -125,7 +126,7 @@ function renderJob(ctx: UiContext): HTMLElement {
         ),
       ),
       notice(ctx),
-      h('div', { class: 'row' }, button('名前を決め直す', () => actions.goto('name'), { class: 'btn choice' })),
+      h('div', { class: 'row' }, button('服装を選び直す', () => actions.goto('outfit'), { class: 'btn choice' }), button('名前を決め直す', () => actions.goto('name'), { class: 'btn choice' })),
     ),
   )
 }
@@ -134,6 +135,8 @@ export function renderScreen(ctx: UiContext): HTMLElement {
   switch (ctx.state.screen) {
     case 'name':
       return renderName(ctx)
+    case 'outfit':
+      return ctx.state.pending ? renderOutfit(ctx) : renderName(ctx)
     case 'job':
       return renderJob(ctx)
     case 'records':

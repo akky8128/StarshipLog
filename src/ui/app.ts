@@ -4,6 +4,8 @@ import type { RunState } from '../engine/state'
 import { createActions, playStep, type ActionDeps } from './appActions'
 import { commitPatch, initialState, isFree, type UiState } from './appState'
 import { createRenderer, listenToPage } from './appView'
+import { prefersStill } from './art/animate'
+import { shotsFor } from './cinema'
 import { createWalker } from './walker'
 import type { SafeStore } from './storage'
 
@@ -23,8 +25,13 @@ export function startApp(root: HTMLElement, data: GameData, store: SafeStore): v
     setQuiet(patch)
     render()
   }
-  const commit = (prev: RunState, run: RunState): void => set(commitPatch(state, prev, run, store))
-  const playable = (): RunState | null => (state.screen === 'game' && !state.inventoryOpen && !state.journalOpen && state.run && isFree(state.run) ? state.run : null)
+  const commit = (prev: RunState, run: RunState, extra: Partial<UiState> = {}): void => {
+    // 動きを減らす設定なら、演出は流さない
+    const shots = prefersStill() ? [] : shotsFor(prev, run, data)
+    set({ ...commitPatch(state, prev, run, store), cinema: [...state.cinema, ...shots], ...extra })
+  }
+  const playable = (): RunState | null =>
+    state.screen === 'game' && !state.inventoryOpen && !state.journalOpen && state.cinema.length === 0 && state.run && isFree(state.run) ? state.run : null
   const walker = createWalker({
     data,
     getRun: playable,

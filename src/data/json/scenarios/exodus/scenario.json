@@ -31,13 +31,13 @@
     { "stop": "goal", "system": "hespera", "place": "hespera_town" }
   ],
   "beats": [
-    { "id": "tower", "stop": "start", "chapter": "pack", "scene": "exodus_tower", "glyph": "姉", "slot": "a" },
-    { "id": "greenhouse", "stop": "start", "chapter": "pack", "scene": "exodus_greenhouse", "glyph": "種", "slot": "b" },
-    { "id": "canyon", "stop": "start", "chapter": "pack", "scene": "exodus_canyon", "glyph": "谷", "slot": "c" },
+    { "id": "tower", "stop": "start", "chapter": "pack", "scene": "exodus_tower", "icon": "exodus_sae", "slot": "a" },
+    { "id": "greenhouse", "stop": "start", "chapter": "pack", "scene": "exodus_greenhouse", "icon": "greenhouse", "slot": "b" },
+    { "id": "canyon", "stop": "start", "chapter": "pack", "scene": "exodus_canyon", "icon": "rocks", "slot": "c" },
     { "id": "arrive", "stop": "goal", "chapter": "voyage", "scene": "exodus_arrive", "auto": true },
-    { "id": "stone", "stop": "goal", "chapter": "settle", "scene": "exodus_stone", "glyph": "碑", "slot": "b" },
-    { "id": "field", "stop": "goal", "chapter": "settle", "scene": "exodus_field", "glyph": "畑", "slot": "c" },
-    { "id": "hill", "stop": "goal", "chapter": "last", "scene": "exodus_hill", "glyph": "丘", "slot": "a" }
+    { "id": "stone", "stop": "goal", "chapter": "settle", "scene": "exodus_stone", "icon": "monument", "slot": "b" },
+    { "id": "field", "stop": "goal", "chapter": "settle", "scene": "exodus_field", "icon": "field", "slot": "c" },
+    { "id": "hill", "stop": "goal", "chapter": "last", "scene": "exodus_hill", "icon": "rocks", "slot": "a" }
   ],
   "transit": [
     { "id": "leave", "scene": "exodus_t_radio", "leg": "local", "priority": 3 },
@@ -71,7 +71,7 @@
       "id": "exodus_sae",
       "name": "サエ",
       "role": "火星に残る姉",
-      "look": { "kind": "human", "color": "#e8a25c" },
+      "look": { "kind": "human", "color": "#e8a25c", "outfit": "overalls", "hair": "long" },
       "epilogue": [
         { "t": "サエの温室は、孫の代まで火星の町に緑を残したという。", "when": { "flag": "exodus_reply_true" } },
         { "t": "サエは待たずに生きた。それが、何よりの返事だった。", "when": { "flag": "exodus_reply_free" } },
@@ -83,7 +83,7 @@
       "id": "exodus_isa",
       "name": "イサ",
       "role": "境目の町の古い開拓者",
-      "look": { "kind": "human", "color": "#c8b8a8" },
+      "look": { "kind": "human", "color": "#c8b8a8", "outfit": "coat", "age": "elder" },
       "epilogue": [{ "t": "イサは、新しい船が着くたびに、着陸場の端で手を振り続けた。" }]
     }
   ],

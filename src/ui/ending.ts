@@ -80,7 +80,7 @@ function choiceCard(ctx: UiContext, run: RunState, card: ChoiceCard): HTMLElemen
   return h(
     'div',
     { class: 'recall-card' },
-    vignetteCanvas(entry, ctx.data, run.seed),
+    vignetteCanvas(entry, ctx.data, run.seed, run.setup.outfit),
     entry.quote ? h('p', { class: 'recall-quote' }, entry.quote) : null,
     entry.choice ? h('p', { class: 'recall-choice' }, `▶ ${entry.choice}`) : null,
     h('p', { class: 'recall-text' }, entry.text),

@@ -1,4 +1,4 @@
-import type { GameData } from '../../data/schema'
+import type { GameData, Outfit } from '../../data/schema'
 import { shipmate, type PersonCard } from '../../engine/recall'
 import type { LogEntry, RunState } from '../../engine/state'
 import { animate } from './animate'
@@ -19,14 +19,14 @@ export function cabinCanvas(run: RunState, data: GameData): HTMLCanvasElement {
   const scale = Math.min(fitScale(room, CABIN_W), fitScale(BANNER_MAX_H, CABIN_H))
   canvas.setAttribute('role', 'img')
   canvas.setAttribute('aria-label', crew ? `${run.setup.shipName}の船内。隣の席に同乗者がいる。` : `${run.setup.shipName}の船内。隣の席は空いている。`)
-  return animate(canvas, (frame) => drawCabin(createPainter(CABIN_W, CABIN_H, scale, canvas), crew, run.seed, frame))
+  return animate(canvas, (frame) => drawCabin(createPainter(CABIN_W, CABIN_H, scale, canvas), crew, run.seed, frame, run.setup.outfit))
 }
 
 /** 回想の絵の高さの上限（CSS ピクセル） */
 const RECALL_MAX_H = 150
 
 /** 回想の「選んだこと」に添える、その時いた場所の絵 */
-export function vignetteCanvas(entry: LogEntry, data: GameData, seed: number): HTMLCanvasElement {
+export function vignetteCanvas(entry: LogEntry, data: GameData, seed: number, outfit: Outfit = 'suit'): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
   canvas.className = 'recall-art'
   const width = entry.place === 'space' ? CABIN_W : VIGNETTE_W
@@ -38,7 +38,7 @@ export function vignetteCanvas(entry: LogEntry, data: GameData, seed: number): H
   canvas.setAttribute('role', 'img')
   canvas.setAttribute('aria-label', `${where}の情景`)
   const salt = hashOf(entry.text) ^ seed
-  return animate(canvas, (frame) => drawVignette(createPainter(width, VIGNETTE_H, scale, canvas), entry.place, look, salt, frame))
+  return animate(canvas, (frame) => drawVignette(createPainter(width, VIGNETTE_H, scale, canvas), entry.place, look, salt, frame, outfit))
 }
 
 /** 回想の「出会った人々」に添える顔 */

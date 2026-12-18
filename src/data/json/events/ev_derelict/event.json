@@ -1,7 +1,7 @@
 {
   "id": "ev_derelict",
   "name": "漂流船の声",
-  "glyph": "声",
+  "icon": "signal",
   "where": { "kinds": ["wreck", "planet"] },
   "scene": "ev_derelict_start",
   "cast": [

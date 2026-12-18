@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { lorentz, formatDays, jumpTime } from '../src/engine/clock'
 import { reduce } from '../src/engine/game'
+import { loadGameData } from '../src/data/index'
 import { buildGameData } from '../src/data/load'
+import { systemLabel } from '../src/engine/names'
 import { visibleObjects } from '../src/engine/map'
 import { createRoute, edgeKey, layerCount, nextNodes } from '../src/engine/route'
 import { createRng } from '../src/engine/rng'
@@ -263,5 +265,17 @@ describe('場面に入った時の効果', () => {
     expect(again.counters['trip_loops']).toBe(2)
     const nothing = reduce(again, { type: 'choose', index: 9 }, looped)
     expect(nothing.counters['trip_loops']).toBe(2)
+  })
+})
+
+describe('星系の呼び名', () => {
+  it('ふつうは「星系」を足し、「系」で終わる名前はそのまま', () => {
+    expect(systemLabel('エレボス')).toBe('エレボス星系')
+    expect(systemLabel('太陽系')).toBe('太陽系')
+  })
+
+  it('収録した太陽系は「太陽系」と呼ぶ', () => {
+    const real = loadGameData()
+    expect(real.systems['sol']?.name).toBe('太陽系')
   })
 })

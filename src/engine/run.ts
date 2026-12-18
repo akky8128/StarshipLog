@@ -1,4 +1,4 @@
-import type { GameData } from '../data/schema'
+import type { GameData, Outfit } from '../data/schema'
 import type { Scenario } from '../data/schemaStory'
 import type { Job } from '../data/schemaWorld'
 import { areaFor } from './area'
@@ -40,7 +40,7 @@ export function offerScenarios(seed: number, data: GameData, jobId: string, last
   return [...matching, ...others].slice(0, OFFER_COUNT)
 }
 
-export function createSetup(seed: number, data: GameData, scenario: Scenario, job: Job): RunSetup {
+export function createSetup(seed: number, data: GameData, scenario: Scenario, job: Job): Omit<RunSetup, 'outfit'> {
   const rng = createRng(seed)
   const options = pickOptions(data, scenario.id)
   const picks: Record<string, string> = {}
@@ -73,13 +73,13 @@ function startItems(scenario: Scenario, job: Job): Record<string, number> {
   return items
 }
 
-export function createRun(playerName: string, seed: number, data: GameData, scenarioId: string, jobId: string): RunState {
+export function createRun(playerName: string, seed: number, data: GameData, scenarioId: string, jobId: string, outfit: Outfit = 'suit'): RunState {
   const name = sanitizeName(playerName)
   if (name.length === 0) throw new Error('名前が入力されていません')
   const scenario = data.scenarios[scenarioId]
   const job = data.world.jobs.find((j) => j.id === jobId)
   if (!scenario || !job) throw new Error(`シナリオか職業がありません: ${scenarioId} / ${jobId}`)
-  const setup = createSetup(seed, data, scenario, job)
+  const setup = { ...createSetup(seed, data, scenario, job), outfit }
   const first = setup.route.nodes[0]
   const place = first ? data.places[first.place] : undefined
   const system = first ? data.systems[first.system] : undefined

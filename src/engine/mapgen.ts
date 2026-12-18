@@ -36,7 +36,7 @@ function placePeople(rng: Rng, place: PlaceInfo, candidates: readonly Point[], d
   for (const person of place.people ?? []) {
     const spot = near.find((c) => apart(c, [...taken, ...placed]) && rng.next() < 0.5) ?? near.find((c) => apart(c, [...taken, ...placed]))
     if (!spot) return null
-    placed.push({ id: person.id, x: spot.x, y: spot.y, glyph: person.glyph, kind: person.kind, scene: person.scene, ...(person.when ? { when: person.when } : {}) })
+    placed.push({ id: person.id, x: spot.x, y: spot.y, ...(person.icon ? { icon: person.icon } : {}), kind: person.kind, scene: person.scene, ...(person.when ? { when: person.when } : {}), ...(person.look ? { look: person.look } : {}) })
   }
   return placed
 }
@@ -54,8 +54,8 @@ function finish(layout: MapLayout, place: PlaceInfo, rng: Rng): Area | null {
   const people = placePeople(rng, place, candidates, dist, [start, ...fixed, ...slots])
   if (!people || !everyObjectReachable(grid, start, [...fixed, ...slots, ...people])) return null
   const objects: AreaObject[] = [
-    { id: 'ship', x: ship.x, y: ship.y, glyph: '船', kind: 'ship', scene: null },
-    ...(shop ? [{ id: 'shop', x: shop.x, y: shop.y, glyph: '店', kind: 'shop' as const, scene: null }] : []),
+    { id: 'ship', x: ship.x, y: ship.y, kind: 'ship', scene: null },
+    ...(shop ? [{ id: 'shop', x: shop.x, y: shop.y, kind: 'shop' as const, scene: null }] : []),
     ...people,
   ]
   const slotOf = (i: number) => ({ ...(slots[i] as Point), name: place.spots[i] as string })

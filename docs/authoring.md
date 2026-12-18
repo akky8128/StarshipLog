@@ -7,7 +7,7 @@
 
 - 周の始めに主人公の職業が決まり、その職業に合うシナリオを3つから選ぶ。
 - シナリオの**航路の形**から**航路図**ができる。固定の寄港地（出発地・目的地など）の間に、自由な寄港地の段が挟まる。自由な寄港地の候補は周ごとに選ばれ、そこに道中のイベントが1つずつ置かれる。
-- 航路図で次の寄港地を選ぶと、自動で飛んで降り立つ。降りた地上の地図は自動で作られる。地図の中に目印（光る枠の1文字）があり、ぶつかると場面が始まる。
+- 航路図で次の寄港地を選ぶと、自動で飛んで降り立つ。降りた地上の地図は自動で作られる。地図の中に目印（物の絵と、上に浮かぶ「！」）があり、ぶつかると場面が始まる。
 - 船（「船」の字）にぶつかると船内の場面が開き、そこから出航して航路図に戻る。
 - 場面の選択肢に `next` も、場面や場所を動かす効果も無ければ、地上にいれば地上へ、宇宙にいれば航路図へ戻る。
 
@@ -116,7 +116,7 @@ src/data/json/
     { "stop": "home", "system": "sol", "place": "luna_port" }
   ],
   "beats": [
-    { "id": "brief", "stop": "start", "chapter": "prep", "scene": "envoy_brief", "glyph": "官" },
+    { "id": "brief", "stop": "start", "chapter": "prep", "scene": "envoy_brief", "icon": "envoy_misato" },
     { "id": "arrive", "stop": "goal", "chapter": "go", "scene": "envoy_arrive", "auto": true },
     { "id": "back", "stop": "home", "chapter": "return", "scene": "envoy_back", "auto": true }
   ],
@@ -153,6 +153,8 @@ src/data/json/
 - **最後の寄港地には、結末へつながる物語の場面を置く**（`auto: true` で降り立つとすぐ始まるのがよい）。
 - `transit`：移動の途中、着く前に挟む場面。`leg` は `jump`（星系の間）・`local`（星系の中）・`any`。1度だけ起きる（`repeat: true` なら何度でも）。優先度の高いものから、書いた順に1つだけ出る。冷凍睡眠、届いた手紙、同乗者との会話などに使う。
 - `shipScene`：船内の場面。**出航する選択肢（効果 `{ "launch": true }`）を必ず置く**。地上では「出航する」、宇宙（航路図から開いた時）では「航路図に戻る」がよい。条件 `{ "landed": true }` で分けられる。同乗者と話す選択肢もここに置く。
+- `beats` の `icon`：地図に置く物の絵。決まった絵（monument 記念碑・garden 庭・greenhouse 温室・field 畑・rocks 岩場・window 窓・tower 塔・books 本棚・house 家・gift 贈り物・stage 舞台・gate 門・mailbox 郵便受け・telescope 望遠鏡・lighthouse 灯台・cargo 積み荷・signal アンテナ・terminal 端末・locker ロッカー・board 掲示板・capsule 睡眠槽・rover 探査車・plate 銘板・sign 道しるべ・pad 発着台）から選ぶ。登場人物がそこで待っているなら、その人の cast の ID を書くと、その人の姿で立つ。絵の上には「！」が浮かぶ。
+- `cast` の `look`：姿。`kind`（human・machine・alien・creature・thing）に加えて、人なら `outfit`（suit 宇宙服・overalls 作業着・jacket ジャケット・coat コート・plain ふだん着）、`hair`（short・long・tied・bald）、`age`（adult・kid・elder）、`color`（服の色）、`hairColor`・`skin` を書ける。書かなかった所は ID から決まる。
 - `cast`：名前の付く人物（3人まで）。`aboard: true` の人物は、出会っていれば船内の絵に座る。`epilogue` は結末の回想で出る一行（条件つきで書き分けられる）。効果 `{ "meet": "<id>" }` で出会ったことになる。
 - `words`：シナリオだけの差し込み語。条件つきの候補を並べ、条件の無い候補を必ず1つ置く。
 - `picks`：周ごとに抽選する項目（例：同乗する家族の顔ぶれ）。条件 `{ "pick": "kin", "is": "son" }` で分岐できる。
@@ -163,7 +165,7 @@ src/data/json/
 {
   "id": "ev_cargo",
   "name": "積荷の中身",
-  "glyph": "荷",
+  "icon": "cargo",
   "where": { "shop": true },
   "scene": "ev_cargo_open",
   "cast": [{ "id": "ev_cargo_rin", "name": "リン", "role": "荷を預ける女", "epilogue": [{ "t": "…" }] }],

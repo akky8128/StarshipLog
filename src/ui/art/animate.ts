@@ -18,7 +18,7 @@ function tick(): void {
 }
 
 /** 動きを減らす設定なら、絵は止めたままにする */
-function prefersStill(): boolean {
+export function prefersStill(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 

@@ -91,7 +91,7 @@ describe('地上の地図の自動生成', () => {
 describe('地図の控えと、作れない時', () => {
   it('人が多すぎて置ききれなくても、人を置かない広場にして降りられるようにする', () => {
     const place = placeOf('a_rock')
-    const people = Array.from({ length: 60 }, (_, i) => ({ id: `p${i}`, glyph: '人', kind: 'npc' as const, scene: 'sh_clerk' }))
+    const people = Array.from({ length: 60 }, (_, i) => ({ id: `p${i}`, kind: 'npc' as const, scene: 'sh_clerk' }))
     const area = generateArea({ ...place, people }, 3)
     expect(area.objects.some((o) => o.kind === 'npc')).toBe(false)
     expect(area.objects.some((o) => o.kind === 'ship')).toBe(true)

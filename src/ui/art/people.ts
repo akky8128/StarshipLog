@@ -1,4 +1,7 @@
+import type { HairStyle, Look, Outfit } from '../../data/schema'
 import type { LookKind } from '../../engine/recall'
+import type { Dir } from '../../engine/state'
+import { drawPerson, playerLook, type PersonLook, type Step } from './figures'
 import { hashOf, shade, stamp, type Painter } from './paint'
 
 const SKINS = ['#f1c9a5', '#d9a47a', '#a8724a', '#7a4f32', '#f5dcc4']
@@ -23,36 +26,6 @@ export function colorsFor(id: string, cloth?: string | null): Colors {
   }
 }
 
-const FIGURE = [
-  '............',
-  '....hhhh....',
-  '...hhhhhh...',
-  '...hssssh...',
-  '...sesses...',
-  '....ssss....',
-  '...cccccc...',
-  '..cccccccc..',
-  '..scccccccs.',
-  '....cccc....',
-  '....p..p....',
-  '...pp..pp...',
-]
-
-const SUIT = [
-  '............',
-  '....wwww....',
-  '...wvvvvw...',
-  '...wvcvvw...',
-  '...wwwwww...',
-  '....wyyw....',
-  '...wwyyww...',
-  '..wwwyywww..',
-  '..w.wwww.w..',
-  '....wwww....',
-  '....w..w....',
-  '...ww..ww...',
-]
-
 const ROBOT = [
   '.....g......',
   '...gggggg...',
@@ -68,34 +41,51 @@ const ROBOT = [
   '...gg..gg...',
 ]
 
-/** 地図や船内に立つ、12ドットの小さな姿 */
-export function drawFigure(p: Painter, x: number, y: number, id: string, look: LookKind, cloth?: string | null): void {
-  const c = colorsFor(id, cloth)
-  if (look === 'machine') {
-    stamp(p, x, y, ROBOT, { g: '#9aa4b0', v: c.cloth === GREY_CLOTH ? '#60e0ff' : shade(c.cloth, 1.4), d: '#4a5260', c: c.cloth })
+/** 人の姿の詳しい見た目。書かれていない所は ID から決める（同じ人はいつも同じ姿） */
+export function personLookFor(id: string, look: Look | null): PersonLook {
+  const c = colorsFor(id, look?.color)
+  const h = hashOf(id)
+  if (look?.kind === 'alien') {
+    return { outfit: look.outfit ?? 'plain', hair: 'bald', kid: false, skin: look.skin ?? look.color ?? '#7ac87a', hairColor: '#000000', cloth: '#6a5a9a' }
+  }
+  const elder = look?.age === 'elder'
+  return {
+    outfit: look?.outfit ?? 'plain',
+    hair: look?.hair ?? (HAIR_ORDER[(h >>> 9) % HAIR_ORDER.length] as HairStyle),
+    kid: look?.age === 'kid',
+    skin: look?.skin ?? c.skin,
+    hairColor: look?.hairColor ?? (elder ? '#d8d8d0' : c.hair),
+    cloth: c.cloth,
+  }
+}
+
+const HAIR_ORDER: readonly HairStyle[] = ['short', 'long', 'tied', 'short']
+
+/** 地図や船内に立つ、12ドットの小さな姿。人は向きと足踏みのコマで描き分ける */
+export function drawFigure(p: Painter, x: number, y: number, id: string, look: Look | null, facing: Dir = 'down', step: Step = 0): void {
+  const kind = look?.kind ?? 'human'
+  const c = colorsFor(id, look?.color)
+  if (kind === 'machine') {
+    stamp(p, x, y, ROBOT, { g: '#9aa4b0', v: step === 0 ? '#60e0ff' : '#3aa0c0', d: '#4a5260', c: c.cloth })
     return
   }
-  if (look === 'creature' || look === 'thing') {
-    p.rect(x + 3, y + 4, 6, 7, c.cloth)
-    p.rect(x + 4, y + 3, 4, 1, c.cloth)
-    p.rect(x + 4, y + 5, 2, 2, shade(c.cloth, 1.5))
-    if (look === 'creature') {
-      p.put(x + 4, y + 6, '#111')
-      p.put(x + 7, y + 6, '#111')
+  if (kind === 'creature' || kind === 'thing') {
+    const bob = step
+    p.rect(x + 3, y + 4 + bob, 6, 7 - bob, c.cloth)
+    p.rect(x + 4, y + 3 + bob, 4, 1, c.cloth)
+    p.rect(x + 4, y + 5 + bob, 2, 2, shade(c.cloth, 1.5))
+    if (kind === 'creature') {
+      p.put(x + 4, y + 6 + bob, '#111')
+      p.put(x + 7, y + 6 + bob, '#111')
     }
     return
   }
-  const skin = look === 'alien' ? (cloth ?? '#7ac87a') : c.skin
-  const hair = look === 'alien' ? skin : c.hair
-  const body = look === 'alien' ? '#6a5a9a' : c.cloth
-  p.rect(x + 3, y + 11, 6, 1, 'rgba(0,0,0,0.45)')
-  stamp(p, x, y, FIGURE, { h: hair, s: skin, e: '#1a1a22', c: body, p: shade(body, 0.6) })
+  drawPerson(p, x, y, personLookFor(id, look), facing, step)
 }
 
-/** 主人公（宇宙服） */
-export function drawPlayer(p: Painter, x: number, y: number): void {
-  p.rect(x + 3, y + 11, 6, 1, 'rgba(0,0,0,0.45)')
-  stamp(p, x, y, SUIT, { w: '#f4f1e8', v: '#3070c0', c: '#9ee8ff', y: '#ffd84a' })
+/** 主人公（選んだ服装） */
+export function drawPlayer(p: Painter, x: number, y: number, outfit: Outfit = 'suit', facing: Dir = 'down', step: Step = 0): void {
+  drawPerson(p, x, y, playerLook(outfit), facing, step)
 }
 
 function ellipse(p: Painter, cx: number, cy: number, rx: number, ry: number, color: string): void {

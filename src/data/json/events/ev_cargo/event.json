@@ -1,7 +1,7 @@
 {
   "id": "ev_cargo",
   "name": "積荷の中身",
-  "glyph": "荷",
+  "icon": "cargo",
   "where": { "shop": true },
   "scene": "ev_cargo_start",
   "cast": [
@@ -9,7 +9,7 @@
       "id": "ev_cargo_rin",
       "name": "リン",
       "role": "荷を預ける女",
-      "look": { "kind": "human", "color": "#5f8fb4" },
+      "look": { "kind": "human", "color": "#5f8fb4", "outfit": "coat", "hair": "long" },
       "epilogue": [
         { "t": "リンは今も、妹を探して港から港へ渡り歩いている。", "when": { "resolved": "ev_cargo", "is": "ev_cargo_sold" } },
         { "t": "リンとミリは、星図の端の小さな町で暮らしているという。", "when": { "resolved": "ev_cargo" } },
@@ -20,7 +20,7 @@
       "id": "ev_cargo_miri",
       "name": "ミリ",
       "role": "箱の中の少女",
-      "look": { "kind": "human", "color": "#e98aa3" },
+      "look": { "kind": "human", "color": "#e98aa3", "age": "kid", "hair": "tied" },
       "epilogue": [
         { "t": "ミリは鉱区の学校にいる。姉からの手紙は、まだ届かない。", "when": { "resolved": "ev_cargo", "is": "ev_cargo_sold" } },
         { "t": "ミリは、遠くの星の学校で、よく笑う子に育ったという。" }
@@ -30,7 +30,7 @@
       "id": "ev_cargo_magda",
       "name": "マグダ",
       "role": "賞金稼ぎ",
-      "look": { "kind": "human", "color": "#a04048" },
+      "look": { "kind": "human", "color": "#a04048", "outfit": "jacket", "hair": "tied" },
       "epilogue": [
         { "t": "マグダは賞金稼ぎをやめ、眠る娘の病室に通っているという。", "when": { "flag": "ev_cargo_moved" } },
         { "t": "マグダは受け取った金で、娘の治療費をひと月分払ったという。", "when": { "resolved": "ev_cargo", "is": "ev_cargo_sold" } },

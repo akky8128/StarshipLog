@@ -158,6 +158,7 @@ function checkPlaces(data: GameData, out: string[]): void {
       if (!SUPPLIES.has(id) && !data.items[id]) out.push(`${at}: 店に存在しない品 ${id}`)
     })
     ;(p.people ?? []).forEach((o) => {
+      if (o.kind === 'thing' && !o.icon) out.push(`${at} ${o.id}: 物（thing）には icon（物の絵）が要ります`)
       checkSceneRef(o.scene, c, `${at} ${o.id}`)
       checkCondition(o.when, c, `${at} ${o.id}`)
     })

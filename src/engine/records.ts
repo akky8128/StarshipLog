@@ -1,4 +1,5 @@
-import type { RunState } from './state'
+import type { Outfit } from '../data/schema'
+import type { RouteNode, RunState } from './state'
 
 export const MAX_RECENT = 10
 
@@ -21,6 +22,10 @@ export interface Records {
   readonly outcomes: readonly string[]
   /** 訪れた星系 */
   readonly systems: readonly string[]
+  /** 降り立った場所 */
+  readonly places: readonly string[]
+  /** 最後に選んだ主人公の服装（次の周で初めに選んでおく） */
+  readonly outfit?: Outfit
   readonly recent: readonly RecentRun[]
 }
 
@@ -31,6 +36,7 @@ export const EMPTY_RECORDS: Records = {
   scenarios: [],
   outcomes: [],
   systems: [],
+  places: [],
   recent: [],
 }
 
@@ -39,22 +45,33 @@ function union(list: readonly string[], add: readonly string[]): readonly string
   return fresh.length === 0 ? list : [...list, ...fresh]
 }
 
-function visitedSystems(run: RunState): string[] {
+function visitedNodes(run: RunState): RouteNode[] {
   return run.visited.flatMap((id) => {
     const node = run.setup.route.nodes.find((n) => n.id === id)
-    return node ? [node.system] : []
+    return node ? [node] : []
   })
 }
 
+/** 今回の旅で訪れた（降り立った）星系と場所。寄港地に着けば、必ず降り立つ */
+export function visitedSystems(run: RunState): string[] {
+  return visitedNodes(run).map((n) => n.system)
+}
+
+export function visitedPlaces(run: RunState): string[] {
+  return visitedNodes(run).map((n) => n.place)
+}
+
 export function startRunRecord(records: Records, run: RunState): Records {
-  return { ...records, runs: records.runs + 1, scenarios: union(records.scenarios, [run.setup.scenario]) }
+  return { ...records, runs: records.runs + 1, scenarios: union(records.scenarios, [run.setup.scenario]), outfit: run.setup.outfit }
 }
 
 /** 周の途中で分かったこと（イベントの結び・訪れた星系）を記録に足す。何も増えなければ同じ記録を返す。 */
 export function syncRecords(records: Records, run: RunState): Records {
   const outcomes = union(records.outcomes, Object.values(run.resolved))
   const systems = union(records.systems, visitedSystems(run))
-  return outcomes === records.outcomes && systems === records.systems ? records : { ...records, outcomes, systems }
+  const places = union(records.places, visitedPlaces(run))
+  const same = outcomes === records.outcomes && systems === records.systems && places === records.places
+  return same ? records : { ...records, outcomes, systems, places }
 }
 
 export function finishRunRecord(records: Records, run: RunState, ending: string, date: string): Records {

@@ -24,7 +24,7 @@
       "map": { "style": "indoor", "theme": "station", "air": true },
       "shop": ["fuel", "oxygen", "medpack", "hull_plate"],
       "spots": ["灯室", "整備通路", "古い居住区"],
-      "people": [{ "id": "sh_lux_tech", "glyph": "人", "kind": "npc", "scene": "sh_lux_tech" }],
+      "people": [{ "id": "sh_lux_tech", "kind": "npc", "look": { "kind": "human", "outfit": "overalls" }, "scene": "sh_lux_tech" }],
       "arrival": [{ "t": "灯台ステーションに降り立った。窓の外で、光が規則正しく瞬く。" }]
     },
     {
@@ -36,7 +36,7 @@
       "look": { "color": "#5a4e44", "accent": "#ff8a3c" },
       "map": { "style": "outdoor", "theme": "dead", "air": false, "hazard": { "name": "放射線", "damage": 9 } },
       "spots": ["ガラスの平原", "古い基地跡", "黒い崖"],
-      "people": [{ "id": "sh_lux_rover", "glyph": "車", "kind": "thing", "scene": "sh_lux_rover" }],
+      "people": [{ "id": "sh_lux_rover", "icon": "rover", "kind": "thing", "scene": "sh_lux_rover" }],
       "arrival": [{ "t": "焼けた惑星に降り立った。地面が、溶けて固まったガラスのように光る。" }]
     }
   ]

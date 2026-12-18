@@ -83,7 +83,8 @@
   }
 
   .game-screen .map,
-  .game-screen .route {
+  .game-screen .route,
+  .game-screen .cinema {
     flex: 1 1 0;
     min-height: 0;
     height: auto;
@@ -193,6 +194,8 @@
     flex: 1 1 0;
   }
 
+  .game-screen.mode-cinema .controls,
+  .game-screen.mode-cinema .message,
   .game-screen.mode-scene .controls,
   .game-screen.mode-shop .controls,
   .game-screen.mode-inventory .controls,

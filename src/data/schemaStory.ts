@@ -32,7 +32,7 @@ export type RouteSpec = z.infer<typeof RouteSpecSchema>
 export const SLOT_IDS = ['a', 'b', 'c'] as const
 export type SlotId = (typeof SLOT_IDS)[number]
 
-/** 物語の場面。固定の寄港地の地図に、目印（1文字）として置く。 */
+/** 物語の場面。固定の寄港地の地図に、物の絵（icon）として置く。 */
 export const BeatSchema = z.strictObject({
   id,
   /** 置く寄港地（route の stop） */
@@ -40,8 +40,8 @@ export const BeatSchema = z.strictObject({
   /** この章のあいだだけ現れる（配列ならそのどれか） */
   chapter: z.union([id, z.array(id).min(1)]),
   scene: id,
-  /** 地上の地図での目印（1文字）。auto の場面には要らない */
-  glyph: z.string().min(1).max(1).optional(),
+  /** 地上の地図に置く物の絵（SITE_ICONS か、その人が待つなら cast の ID）。auto の場面には要らない */
+  icon: z.string().min(1).optional(),
   /** 地図の中のどの目印の場所に置くか（既定は a） */
   slot: z.enum(SLOT_IDS).optional(),
   when: ConditionSchema.optional(),
@@ -125,8 +125,8 @@ export type Outcome = z.infer<typeof OutcomeSchema>
 export const GameEventSchema = z.strictObject({
   id,
   name: z.string().min(1).max(12),
-  /** 地上の地図での目印（1文字） */
-  glyph: z.string().min(1).max(1),
+  /** 地上の地図に置く物の絵（SITE_ICONS か、cast の ID） */
+  icon: z.string().min(1),
   where: WhereSchema,
   /** 入口の場面 */
   scene: id,

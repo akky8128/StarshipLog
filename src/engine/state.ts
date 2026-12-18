@@ -1,4 +1,4 @@
-import type { PlaceKind } from '../data/schema'
+import type { Outfit, PlaceKind } from '../data/schema'
 
 /** 航路図の寄港地1つ。layer が航路図の段（左から0, 1, 2…）。 */
 export interface RouteNode {
@@ -31,6 +31,8 @@ export interface RunSetup {
   readonly route: Route
   /** 燃料1回分の値段 */
   readonly fuelPrice: number
+  /** 主人公の服装 */
+  readonly outfit: Outfit
 }
 
 export interface Stats {

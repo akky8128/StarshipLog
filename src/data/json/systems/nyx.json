@@ -37,7 +37,7 @@
       "map": { "style": "outdoor", "theme": "ice", "air": false, "hazard": { "name": "間欠泉", "damage": 9 } },
       "shop": ["oxygen"],
       "spots": ["噴気の谷", "古い探査旗", "氷の洞"],
-      "people": [{ "id": "sh_nyx_lookout", "glyph": "人", "kind": "npc", "scene": "sh_nyx_lookout" }],
+      "people": [{ "id": "sh_nyx_lookout", "kind": "npc", "look": { "kind": "human", "outfit": "jacket" }, "scene": "sh_nyx_lookout" }],
       "arrival": [{ "t": "双子の氷原に降り立った。空には、もう一つの惑星が大きく浮かぶ。" }]
     }
   ]

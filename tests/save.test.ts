@@ -94,3 +94,22 @@ describe('周をまたぐ記録', () => {
     expect(loadRecords(memoryStore({ [RECORDS_KEY]: '{"version":2}' }))).toEqual(EMPTY_RECORDS)
   })
 })
+
+describe('記録：降り立った場所と服装', () => {
+  it('降り立った場所を記録し、旅を始めた時の服装を覚える', () => {
+    const run = startRun(data)
+    const started = startRunRecord(EMPTY_RECORDS, { ...run, setup: { ...run.setup, outfit: 'coat' } })
+    expect(started.outfit).toBe('coat')
+    const synced = syncRecords(started, run)
+    const first = run.setup.route.nodes[0]?.place
+    expect(synced.places).toEqual([first])
+    expect(syncRecords(synced, run)).toBe(synced)
+  })
+
+  it('場所と服装の無い、前の記録も読める', () => {
+    const { places: _p, outfit: _o, ...old } = { ...EMPTY_RECORDS, outfit: undefined }
+    const store = memoryStore({ [RECORDS_KEY]: JSON.stringify(old) })
+    expect(loadRecords(store).places).toEqual([])
+    expect(loadRecords(store).outfit).toBeUndefined()
+  })
+})

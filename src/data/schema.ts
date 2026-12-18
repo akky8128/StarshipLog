@@ -190,6 +190,33 @@ export const EndingSchema = z.strictObject({
 export type Ending = z.infer<typeof EndingSchema>
 
 export const CAST_LOOKS = ['human', 'machine', 'alien', 'creature', 'thing'] as const
+/** 人の服装。主人公はこのうち PLAYER_OUTFITS から選ぶ */
+export const OUTFITS = ['suit', 'overalls', 'jacket', 'coat', 'plain'] as const
+export type Outfit = (typeof OUTFITS)[number]
+export const PLAYER_OUTFITS = ['suit', 'overalls', 'jacket', 'coat'] as const satisfies readonly Outfit[]
+export const HAIR_STYLES = ['short', 'long', 'tied', 'bald'] as const
+export type HairStyle = (typeof HAIR_STYLES)[number]
+export const AGES = ['adult', 'kid', 'elder'] as const
+
+/** 地図に置く物の絵（物語の場面・イベントの場所・調べられる物）。登場人物が待つ場所は、cast の ID を書く */
+export const SITE_ICONS = [
+  'monument', 'garden', 'greenhouse', 'field', 'rocks', 'window', 'tower', 'books', 'house', 'gift', 'stage', 'gate',
+  'mailbox', 'telescope', 'lighthouse', 'cargo', 'signal', 'terminal', 'locker', 'board', 'capsule', 'rover', 'plate', 'sign', 'pad',
+] as const
+export type SiteIcon = (typeof SITE_ICONS)[number]
+
+/** 人物の見た目。書かなかった所は ID から決まる（同じ人はいつも同じ姿） */
+export const LookSchema = z.strictObject({
+  kind: z.enum(CAST_LOOKS),
+  /** 服の色（人以外は体の色） */
+  color: HEX_COLOR.optional(),
+  outfit: z.enum(OUTFITS).optional(),
+  hair: z.enum(HAIR_STYLES).optional(),
+  hairColor: HEX_COLOR.optional(),
+  skin: HEX_COLOR.optional(),
+  age: z.enum(AGES).optional(),
+})
+export type Look = z.infer<typeof LookSchema>
 
 /** 名前の付く人物。1つのシナリオ・イベントで3人まで。 */
 export const CastSchema = z.strictObject({
@@ -198,8 +225,8 @@ export const CastSchema = z.strictObject({
   role: z.string().min(1),
   /** 船に同乗している（船内の絵に座る） */
   aboard: z.boolean().optional(),
-  /** 回想で出す小さな姿（既定は人） */
-  look: z.strictObject({ kind: z.enum(CAST_LOOKS), color: HEX_COLOR.optional() }).optional(),
+  /** 姿（既定は ID から決まる人） */
+  look: LookSchema.optional(),
   /** 結末で出る後日談。条件に合う最初の1行 */
   epilogue: z.array(SegmentSchema).min(1),
 })

@@ -1,17 +1,20 @@
-import type { GameData } from '../data/schema'
+import type { GameData, Outfit } from '../data/schema'
 import { finishRunRecord, syncRecords, type Records } from '../engine/records'
 import { clearRun, loadRecords, saveRecords, saveRun, type LoadResult } from '../engine/save'
 import type { Cell } from '../engine/path'
 import type { Action, Dir, RunState } from '../engine/state'
+import type { Shot } from './cinema'
 import type { SafeStore } from './storage'
 
-export type Screen = 'title' | 'name' | 'job' | 'game' | 'records'
+export type Screen = 'title' | 'name' | 'outfit' | 'job' | 'game' | 'records'
 
 /** 名前を決めてから、シナリオを選ぶまでの間に決まっていること */
 export interface Pending {
   readonly name: string
   readonly seed: number
   readonly job: string
+  /** 主人公の服装 */
+  readonly outfit: Outfit
 }
 
 export interface UiState {
@@ -36,6 +39,10 @@ export interface UiState {
   readonly endingSummary: boolean
   /** スマホで、地上の地図を拡大せず全体で見ているか */
   readonly wholeMap: boolean
+  /** 主人公の向き（最後に動こうとした向き。絵のためだけに持つ） */
+  readonly facing: Dir
+  /** これから流す、離陸・移動・着陸の演出（先頭が今流れているもの） */
+  readonly cinema: readonly Shot[]
 }
 
 export interface UiActions {
@@ -43,8 +50,10 @@ export interface UiActions {
   askConfirm(kind: UiState['confirm']): void
   setNameDraft(name: string): void
   rollName(): void
-  /** 名前を決めて、職業とシナリオの選択へ進む */
+  /** 名前を決めて、服装・職業・シナリオの選択へ進む */
   startRun(): void
+  /** 服装を選んで、職業の発表とシナリオの選択へ進む */
+  pickOutfit(outfit: Outfit): void
   /** シナリオを選んで旅を始める */
   pickScenario(id: string): void
   continueRun(): void
@@ -63,6 +72,8 @@ export interface UiActions {
   stopWalking(): void
   /** スマホの地図の、拡大と全体の切り替え */
   toggleWholeMap(): void
+  /** 流れている演出を終える（最後まで流れたか、飛ばした） */
+  endShot(shot: Shot): void
 }
 
 export interface UiContext {
@@ -98,6 +109,8 @@ export function initialState(loaded: LoadResult['status'], store: SafeStore): Ui
     pending: null,
     confirm: null,
     wholeMap: false,
+    facing: 'down',
+    cinema: [],
     ...FRESH_PAGER,
     notice:
       loaded === 'broken'

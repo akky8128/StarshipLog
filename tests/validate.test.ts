@@ -143,3 +143,26 @@ describe('世界の設定', () => {
     expect(() => buildGameData(withBranches({ min: 2, max: 4 }))).not.toThrow()
   })
 })
+
+describe('地図に置く物の絵', () => {
+  it('物語の場所の絵は、決まった絵か、その物語の登場人物の ID。物には絵が要る', () => {
+    const raw = editScenario(fixtureRaw(), (def) => ({
+      ...def,
+      beats: (def['beats'] as Record<string, unknown>[]).map((b) => (b['id'] === 'brief' ? { ...b, icon: 'dragon' } : b)),
+    }))
+    const problems = validateData(buildGameData(raw))
+    expect(problems.some((p) => p.includes('brief') && p.includes('dragon'))).toBe(true)
+    expect(validateData(buildGameData(fixtureRaw()))).toEqual([])
+  })
+
+  it('地図に置く場面に絵が無ければ指摘する', () => {
+    const raw = editScenario(fixtureRaw(), (def) => ({
+      ...def,
+      beats: (def['beats'] as Record<string, unknown>[]).map((b) => {
+        const { icon: _icon, ...rest } = b
+        return b['id'] === 'brief' ? rest : b
+      }),
+    }))
+    expect(validateData(buildGameData(raw)).some((p) => p.includes('brief') && p.includes('icon'))).toBe(true)
+  })
+})

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { GameData } from '../data/schema'
+import { OUTFITS, type GameData } from '../data/schema'
 import { currentArea } from './area'
 import { visibleObjects } from './map'
 import { pickOptions } from './picks'
@@ -62,6 +62,8 @@ const RunStateSchema = z.object({
     shipName: str,
     route: z.object({ nodes: z.array(NodeSchema).min(1), hazards: z.record(str, str) }),
     fuelPrice: int.positive(),
+    // 服装を選べるようになる前の保存は、宇宙服として読む
+    outfit: z.enum(OUTFITS).default('suit'),
   }),
   chapter: str,
   node: str,
@@ -93,6 +95,9 @@ const RecordsSchema = z.object({
   scenarios: z.array(str),
   outcomes: z.array(str),
   systems: z.array(str),
+  // 第3版の最初の記録には、降り立った場所と服装が無い
+  places: z.array(str).default([]),
+  outfit: z.enum(OUTFITS).optional(),
   recent: z.array(z.object({ name: str, scenario: str, job: str, ending: str, date: str })),
 })
 

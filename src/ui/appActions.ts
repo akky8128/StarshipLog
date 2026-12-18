@@ -5,7 +5,7 @@ import { createRng } from '../engine/rng'
 import { createRun, randomName, rollJob, sanitizeName } from '../engine/run'
 import { clearRun, loadRun, saveRecords, saveRun } from '../engine/save'
 import type { Action, RunState } from '../engine/state'
-import { FRESH_PAGER, PLAY_FAILED, newSeed, type UiActions, type UiState } from './appState'
+import { FRESH_PAGER, PLAY_FAILED, newSeed, type Pending, type UiActions, type UiState } from './appState'
 import type { Walker } from './walker'
 import { advancePager, currentPages, inRecall } from './pager'
 import type { SafeStore } from './storage'
@@ -19,7 +19,7 @@ export interface ActionDeps {
   set(patch: Partial<UiState>): void
   /** 画面を描き直さずに状態だけ変える（名前の入力中にカーソルを失わないように） */
   setQuiet(patch: Partial<UiState>): void
-  commit(prev: RunState, run: RunState): void
+  commit(prev: RunState, run: RunState, extra?: Partial<UiState>): void
 }
 
 /** 遊びを1手進める。データの不備で進められなければ、止まらずに知らせる */
@@ -38,13 +38,14 @@ function startRun(d: ActionDeps): void {
   const name = sanitizeName(state.nameDraft)
   if (name.length === 0) return
   const seed = newSeed()
-  d.set({ screen: 'job', pending: { name, seed, job: rollJob(seed, d.data).id }, confirm: null, notice: null })
+  const outfit = state.records.outfit ?? 'suit'
+  d.set({ screen: 'outfit', pending: { name, seed, job: rollJob(seed, d.data).id, outfit }, confirm: null, notice: null })
 }
 
 function pickScenario(d: ActionDeps, scenarioId: string): void {
   const { pending, records } = d.getState()
   if (!pending) return
-  const run = safeCreate(d, pending.name, pending.seed, scenarioId, pending.job)
+  const run = safeCreate(d, pending, scenarioId)
   if (!run) return d.set({ notice: 'この旅を始められませんでした。別の依頼を選んでください。' })
   clearRun(d.store)
   const started = startRunRecord(records, run)
@@ -53,9 +54,9 @@ function pickScenario(d: ActionDeps, scenarioId: string): void {
   d.set({ screen: 'game', run, records: started, pending: null, inventoryOpen: false, journalOpen: false, notice: null, nameDraft: '', ...FRESH_PAGER })
 }
 
-function safeCreate(d: ActionDeps, name: string, seed: number, scenarioId: string, job: string): RunState | null {
+function safeCreate(d: ActionDeps, pending: Pending, scenarioId: string): RunState | null {
   try {
-    return createRun(name, seed, d.data, scenarioId, job)
+    return createRun(pending.name, pending.seed, d.data, scenarioId, pending.job, pending.outfit)
   } catch (error: unknown) {
     console.error('旅を始められませんでした', scenarioId, error)
     return null
@@ -73,11 +74,15 @@ function advance(d: ActionDeps): void {
 
 /** 遊びを1手進めて画面に反映する（自動の歩きの1歩もここを通る） */
 export function playStep(d: ActionDeps, action: Action): void {
-  const prev = d.getState().run
+  const state = d.getState()
+  const prev = state.run
   if (!prev || prev.mode.kind === 'ending') return
   const run = safeReduce(prev, action, d.data)
   if (run === null) return d.set({ notice: PLAY_FAILED })
-  if (run !== prev) d.commit(prev, run)
+  // 歩こうとした向きを向く（壁にぶつかって動けなくても向きは変わる）
+  const facing = action.type === 'move' ? { facing: action.dir } : {}
+  if (run !== prev) return d.commit(prev, run, facing)
+  if (action.type === 'move' && state.facing !== action.dir) d.set(facing)
 }
 
 export function createActions(d: ActionDeps): UiActions {
@@ -92,11 +97,15 @@ export function createActions(d: ActionDeps): UiActions {
     },
     rollName: () => set({ nameDraft: randomName(data, createRng(newSeed())) }),
     startRun: () => startRun(d),
+    pickOutfit: (outfit) => {
+      const { pending } = d.getState()
+      if (pending) set({ screen: 'job', pending: { ...pending, outfit } })
+    },
     pickScenario: (id) => pickScenario(d, id),
     continueRun: () => {
       const result = loadRun(store, data)
       if (result.status !== 'ok') return set({ notice: '続きのデータが見つかりませんでした。' })
-      set({ screen: 'game', run: result.run, inventoryOpen: false, journalOpen: false, notice: null, ...FRESH_PAGER })
+      set({ screen: 'game', run: result.run, inventoryOpen: false, journalOpen: false, notice: null, cinema: [], ...FRESH_PAGER })
     },
     dispatch: (action) => {
       // 自分で動かしたら、タップで始めた自動の歩きはやめる
@@ -107,7 +116,7 @@ export function createActions(d: ActionDeps): UiActions {
     showSummary: () => set({ endingSummary: true }),
     toggleInventory: (inventoryOpen) => set({ inventoryOpen, journalOpen: false }),
     toggleJournal: (journalOpen) => set({ journalOpen, inventoryOpen: false }),
-    backToTitle: () => set({ screen: 'title', run: null, pending: null, inventoryOpen: false, journalOpen: false, confirm: null, ...FRESH_PAGER }),
+    backToTitle: () => set({ screen: 'title', run: null, pending: null, inventoryOpen: false, journalOpen: false, confirm: null, cinema: [], ...FRESH_PAGER }),
     clearRecords: () => {
       saveRecords(store, EMPTY_RECORDS)
       set({ records: EMPTY_RECORDS, confirm: null })
@@ -116,5 +125,10 @@ export function createActions(d: ActionDeps): UiActions {
     walkTo: (cell) => d.walker.to(cell),
     stopWalking: () => d.walker.stop(),
     toggleWholeMap: () => set({ wholeMap: !d.getState().wholeMap }),
+    endShot: (shot) => {
+      // 最後まで流れたのと、飛ばしたのが重なっても、1つだけ進める
+      const [current, ...rest] = d.getState().cinema
+      if (current === shot) set({ cinema: rest })
+    },
   }
 }

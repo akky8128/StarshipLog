@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ConditionSchema, EndingSchema, HEX_COLOR, NoteSchema, PlaceKindSchema, SegmentSchema } from './schema'
+import { ConditionSchema, EndingSchema, HEX_COLOR, LookSchema, NoteSchema, PlaceKindSchema, SegmentSchema, SITE_ICONS } from './schema'
 
 // 世界（職業・移動・航路の危険・回り道・店）と、星系・寄れる場所の形式
 
@@ -77,6 +77,7 @@ export const WorldSchema = z.strictObject({
 export type World = z.infer<typeof WorldSchema>
 
 export const STAR_KINDS = ['yellow', 'red', 'pulsar', 'blackhole', 'none'] as const
+export type StarKind = (typeof STAR_KINDS)[number]
 
 /** 地上の地図の作り方。indoor は部屋と通路、outdoor は地表と着陸場の基地。 */
 export const MapSpecSchema = z.strictObject({
@@ -95,8 +96,11 @@ export type MapSpec = z.infer<typeof MapSpecSchema>
 /** その場所にいる人や物（話しかける・調べると短い場面が出る） */
 export const PlacePersonSchema = z.strictObject({
   id,
-  glyph: z.string().min(1).max(1),
   kind: z.enum(['npc', 'thing']),
+  /** 物（thing）の絵 */
+  icon: z.enum(SITE_ICONS).optional(),
+  /** 人（npc）の姿。書かなければ ID から決まる */
+  look: LookSchema.optional(),
   scene: id,
   when: ConditionSchema.optional(),
 })

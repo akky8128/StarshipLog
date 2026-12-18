@@ -25,7 +25,7 @@
       "map": { "style": "outdoor", "theme": "rust", "air": false, "hazard": { "name": "熱風", "damage": 6 } },
       "shop": ["fuel", "oxygen", "medpack", "suit"],
       "spots": ["夕陽の丘", "開拓者の碑", "新しい畑"],
-      "people": [{ "id": "sh_hespera_farmer", "glyph": "人", "kind": "npc", "scene": "sh_hespera_farmer" }],
+      "people": [{ "id": "sh_hespera_farmer", "kind": "npc", "look": { "kind": "human", "outfit": "overalls" }, "scene": "sh_hespera_farmer" }],
       "arrival": [{ "t": "境目の町に降り立った。赤い星は、地平線に沈みかけたまま動かない。" }]
     },
     {
@@ -38,7 +38,7 @@
       "map": { "style": "indoor", "theme": "station", "air": true },
       "shop": ["oxygen", "fuel_cell"],
       "spots": ["望遠鏡の間", "凍った温室", "記録保管庫"],
-      "people": [{ "id": "sh_hespera_night_guard", "glyph": "人", "kind": "npc", "scene": "sh_hespera_night_guard" }],
+      "people": [{ "id": "sh_hespera_night_guard", "kind": "npc", "look": { "kind": "human", "outfit": "jacket" }, "scene": "sh_hespera_night_guard" }],
       "arrival": [{ "t": "夜の面の観測所に降り立った。窓の外は、永遠の夜だ。" }]
     }
   ]

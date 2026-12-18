@@ -19,7 +19,7 @@ export interface ViewDeps {
 export function viewKey(state: UiState): string {
   const mode = state.run?.mode
   const detail = mode?.kind === 'scene' ? mode.scene : mode?.kind === 'ending' ? `${mode.ending}${state.recall}${state.endingSummary}` : ''
-  return `${state.screen}|${mode?.kind ?? ''}|${detail}|${state.inventoryOpen}|${state.journalOpen}|${state.confirm}`
+  return `${state.screen}|${mode?.kind ?? ''}|${detail}|${state.inventoryOpen}|${state.journalOpen}|${state.confirm}|${state.cinema.length}`
 }
 
 function focusAfterRender(root: HTMLElement, sameView: boolean, focusedIndex: number): void {

@@ -2,11 +2,12 @@ import type { GameData } from '../../data/schema'
 import { currentArea, type Area } from '../../engine/area'
 import { visibleObjects, type PlacedObject } from '../../engine/map'
 import type { Cell } from '../../engine/path'
-import type { RunState } from '../../engine/state'
+import type { Dir, RunState } from '../../engine/state'
 import { isCompact } from '../device'
 import { animate } from './animate'
 import { cameraWindow, chooseView, edgeMarker, type EdgeMarker, type ViewChoice, type ViewWindow } from './camera'
-import { drawObject } from './objects'
+import type { Step } from './figures'
+import { drawObject, drawSiteMarks } from './objects'
 import { createPainter, pixelRatio, type Painter } from './paint'
 import { drawPlayer } from './people'
 import { themeOf } from './themes'
@@ -18,6 +19,8 @@ const MAX_WIDTH = 680
 export interface GroundOptions {
   /** スマホで地図全体を見たいか（拡大表示との切り替え） */
   readonly wantWhole: boolean
+  /** 主人公の向き（最後に動いた向き） */
+  readonly facing?: Dir
   /** 地図のマスをタップした */
   onTap?(cell: Cell): void
   /** 見せ方が決まった（切り替えボタンを出すかどうかに使う） */
@@ -75,8 +78,10 @@ function paint(canvas: HTMLCanvasElement, run: RunState, area: Area, objects: re
   p.ctx?.translate(-view.x * TILE * p.px, -view.y * TILE * p.px)
   const theme = themeOf(area.theme)
   for (let y = view.y; y < view.y + view.h; y++) for (let x = view.x; x < view.x + view.w; x++) drawTile(p, area, x, y, theme, f)
-  objects.forEach((o) => drawObject(p, o, f))
-  drawPlayer(p, run.x * TILE, run.y * TILE)
+  objects.forEach((o) => drawObject(p, o, f, run))
+  // 歩くたびに足が入れ替わり、立ち止まっている間はその場で足踏みする
+  drawPlayer(p, run.x * TILE, run.y * TILE, run.setup.outfit, opt.facing ?? 'down', ((run.steps + f) % 2) as Step)
+  drawSiteMarks(p, objects, f)
   p.ctx?.setTransform(1, 0, 0, 1, 0, 0)
   objects.filter((o) => o.kind === 'site').forEach((o) => {
     const marker = edgeMarker(o, view)
@@ -110,7 +115,7 @@ export function groundCanvas(run: RunState, data: GameData, opt: GroundOptions =
     const tile = rect.width / last.view.w
     opt.onTap({ x: last.view.x + Math.floor((event.clientX - rect.left) / tile), y: last.view.y + Math.floor((event.clientY - rect.top) / tile) })
   })
-  const sites = objects.filter((o) => o.kind === 'site').map((o) => `${o.label ?? ''}（${o.glyph}）`)
+  const sites = objects.filter((o) => o.kind === 'site').map((o) => o.label ?? '')
   canvas.setAttribute('role', 'img')
   canvas.setAttribute('aria-label', `${area.name}の地図。${sites.length > 0 ? `物語の場所：${sites.join('、')}` : ''}`)
   return animate(canvas, draw)

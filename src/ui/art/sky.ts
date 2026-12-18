@@ -1,3 +1,4 @@
+import type { StarKind } from '../../data/schemaWorld'
 import { noise, shade, type Painter } from './paint'
 
 /** 星空を塗る */
@@ -24,5 +25,25 @@ export function sphere(p: Painter, cx: number, cy: number, r: number, color: str
       const level = light > 1 ? 1.25 : light > 0.6 ? 1 : light > 0.25 ? 0.7 : 0.45
       p.put(cx + x, cy + y, shade(band ? accent : color, level))
     }
+  }
+}
+
+/** 恒星（跳躍の先・星図）。size は半径のドット数 */
+export function starBody(p: Painter, kind: StarKind, x: number, y: number, size: number, frame: number): void {
+  if (kind === 'none' || size <= 0) return
+  if (kind === 'blackhole') {
+    for (let a = 0; a < 40; a++) {
+      const r = size + 3
+      const th = (a / 40) * Math.PI * 2
+      p.put(x + Math.round(Math.cos(th) * r * 1.6), y + Math.round(Math.sin(th) * r * 0.5), a % 2 === 0 ? '#ff9a40' : '#ffd080')
+    }
+    sphere(p, x, y, size, '#000000', '#000000')
+    return
+  }
+  const color = kind === 'red' ? '#ff6a4a' : kind === 'pulsar' ? '#d8ecff' : '#ffe070'
+  sphere(p, x, y, kind === 'pulsar' ? Math.max(1, Math.round(size / 3)) : size, color, shade(color, 1.2))
+  if (kind === 'pulsar' && frame % 2 === 0) {
+    p.rect(x - size * 3, y, size * 6, 1, '#d8ecff')
+    p.rect(x, y - size * 2, 1, size * 4, '#d8ecff')
   }
 }

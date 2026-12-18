@@ -72,7 +72,7 @@ export function fixtureRaw(): RawGameData {
         y: 0,
         note: { id: 'note_alpha', title: 'アルファ', text: ['ふるさと。'] },
         places: [
-          place('a_port', 'station', 1, INDOOR_AIR, { shop: ['fuel', 'oxygen', 'medpack'], people: [{ id: 'clerk', glyph: '人', kind: 'npc', scene: 'sh_clerk' }] }),
+          place('a_port', 'station', 1, INDOOR_AIR, { shop: ['fuel', 'oxygen', 'medpack'], people: [{ id: 'clerk', kind: 'npc', look: { kind: 'human', outfit: 'plain' }, scene: 'sh_clerk' }] }),
           place('a_rock', 'planet', 3, OUTDOOR, { stopover: false }),
         ],
       },
@@ -112,7 +112,7 @@ export function fixtureRaw(): RawGameData {
             { stop: 'goal', system: 'alpha', place: 'a_rock' },
           ],
           beats: [
-            { id: 'brief', stop: 'start', chapter: 'prep', scene: 'trip_brief', glyph: '官' },
+            { id: 'brief', stop: 'start', chapter: 'prep', scene: 'trip_brief', icon: 'trip_mate' },
             { id: 'finale', stop: 'goal', chapter: 'go', scene: 'trip_finale', auto: true },
           ],
           transit: [{ id: 'sleep', scene: 'trip_sleep', leg: 'jump' }],
@@ -144,7 +144,7 @@ export function fixtureRaw(): RawGameData {
         def: {
           id: 'ev_test',
           name: '試しの出来事',
-          glyph: '声',
+          icon: 'signal',
           where: { systems: ['beta'] },
           scene: 'ev_test_meet',
           cast: [{ id: 'ev_test_voice', name: 'ノア', role: '声の主', epilogue: [{ t: 'ノアは眠った。' }] }],

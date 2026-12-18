@@ -16,14 +16,14 @@
     { "stop": "home", "system": "sol", "place": "mars_town" }
   ],
   "beats": [
-    { "id": "request", "stop": "start", "chapter": "prep", "scene": "homecoming_greenhouse", "glyph": "温", "slot": "b", "keep": true },
-    { "id": "tower", "stop": "start", "chapter": ["prep", "go"], "scene": "homecoming_tower", "glyph": "塔", "slot": "a" },
-    { "id": "canyon", "stop": "start", "chapter": ["prep", "go"], "scene": "homecoming_canyon", "glyph": "谷", "slot": "c" },
+    { "id": "request", "stop": "start", "chapter": "prep", "scene": "homecoming_greenhouse", "icon": "greenhouse", "slot": "b", "keep": true },
+    { "id": "tower", "stop": "start", "chapter": ["prep", "go"], "scene": "homecoming_tower", "icon": "tower", "slot": "a" },
+    { "id": "canyon", "stop": "start", "chapter": ["prep", "go"], "scene": "homecoming_canyon", "icon": "rocks", "slot": "c" },
     { "id": "arrive", "stop": "goal", "chapter": "go", "scene": "homecoming_earth_arrive", "auto": true },
-    { "id": "library", "stop": "goal", "chapter": ["earth", "return"], "scene": "homecoming_library", "glyph": "書", "slot": "a", "keep": true },
-    { "id": "port", "stop": "goal", "chapter": ["earth", "return"], "scene": "homecoming_port", "glyph": "港", "slot": "b", "keep": true },
-    { "id": "house", "stop": "goal", "chapter": ["earth", "return"], "scene": "homecoming_house", "glyph": "家", "slot": "b", "when": { "seen": "homecoming_port_walk" } },
-    { "id": "hill", "stop": "goal", "chapter": "earth", "scene": "homecoming_hill", "glyph": "碑", "slot": "c", "keep": true },
+    { "id": "library", "stop": "goal", "chapter": ["earth", "return"], "scene": "homecoming_library", "icon": "books", "slot": "a", "keep": true },
+    { "id": "port", "stop": "goal", "chapter": ["earth", "return"], "scene": "homecoming_port", "icon": "pad", "slot": "b", "keep": true },
+    { "id": "house", "stop": "goal", "chapter": ["earth", "return"], "scene": "homecoming_house", "icon": "house", "slot": "b", "when": { "seen": "homecoming_port_walk" } },
+    { "id": "hill", "stop": "goal", "chapter": "earth", "scene": "homecoming_hill", "icon": "monument", "slot": "c", "keep": true },
     { "id": "back", "stop": "home", "chapter": "return", "scene": "homecoming_home_arrive", "auto": true }
   ],
   "transit": [
@@ -44,7 +44,7 @@
       "id": "homecoming_chiyo",
       "name": "チヨ",
       "role": "温室の老婦人",
-      "look": { "kind": "human", "color": "#d9c7a8" },
+      "look": { "kind": "human", "color": "#d9c7a8", "hair": "tied", "age": "elder" },
       "epilogue": [
         { "t": "チヨは、{name}が話した青い港の絵を、温室の壁に飾っている。", "when": { "flag": "homecoming_gentle" } },
         { "t": "チヨは夜ごと峡谷の縁に立ち、小さな地球に手を振っている。", "when": { "flag": "homecoming_returned" } },
@@ -68,7 +68,7 @@
       "id": "homecoming_aoi",
       "name": "アオイ",
       "role": "録音の中の少女",
-      "look": { "kind": "human", "color": "#7fb2e0" },
+      "look": { "kind": "human", "color": "#7fb2e0", "age": "kid", "hair": "long" },
       "epilogue": [
         { "t": "アオイの声は、一万の声とともに、火星の文書館に収められた。", "when": { "item": "homecoming_core" } },
         { "t": "アオイの声は、チヨの温室で、ときどき静かに流れている。", "when": { "item": "homecoming_voice" } },

@@ -1,13 +1,13 @@
 {
   "id": "sol",
-  "name": "ソル",
+  "name": "太陽系",
   "desc": "人類のふるさと、太陽のまわる星系。",
   "star": "yellow",
   "x": 0,
   "y": 0,
   "note": {
     "id": "note_sol",
-    "title": "ソル（太陽系）",
+    "title": "太陽系",
     "text": [
       "黄色い恒星・太陽をめぐる、人類のふるさとの星系。",
       "地球はもう人の住めない星になり、人々は月と火星、外の衛星で暮らす。",
@@ -25,7 +25,7 @@
       "map": { "style": "indoor", "theme": "station", "air": true },
       "shop": ["fuel", "oxygen", "medpack", "fuel_cell", "hull_plate"],
       "spots": ["展望ドーム", "古い管制室", "貨物区画"],
-      "people": [{ "id": "sh_luna_clerk", "glyph": "人", "kind": "npc", "scene": "sh_luna_clerk" }],
+      "people": [{ "id": "sh_luna_clerk", "kind": "npc", "look": { "kind": "human", "outfit": "plain" }, "scene": "sh_luna_clerk" }],
       "arrival": [{ "t": "月面港に降り立った。窓の外に、青くない地球が浮かぶ。" }]
     },
     {
@@ -38,7 +38,7 @@
       "map": { "style": "outdoor", "theme": "rust", "air": false, "hazard": { "name": "砂嵐", "damage": 6 } },
       "shop": ["fuel", "oxygen", "medpack", "suit", "rebreather"],
       "spots": ["古い着陸塔", "砂に埋もれた温室", "峡谷の縁"],
-      "people": [{ "id": "sh_mars_kid", "glyph": "子", "kind": "npc", "scene": "sh_mars_kid" }],
+      "people": [{ "id": "sh_mars_kid", "kind": "npc", "look": { "kind": "human", "age": "kid" }, "scene": "sh_mars_kid" }],
       "arrival": [{ "t": "火星の町に降り立った。赤い砂が、ドームの外を流れていく。" }]
     },
     {
@@ -51,7 +51,7 @@
       "map": { "style": "indoor", "theme": "military", "air": true },
       "shop": ["fuel", "oxygen", "fuel_cell", "hull_plate"],
       "spots": ["選鉱場", "休憩所", "閉じた坑道"],
-      "people": [{ "id": "sh_ceres_miner", "glyph": "人", "kind": "npc", "scene": "sh_ceres_miner" }],
+      "people": [{ "id": "sh_ceres_miner", "kind": "npc", "look": { "kind": "human", "outfit": "overalls" }, "scene": "sh_ceres_miner" }],
       "arrival": [{ "t": "ケレス採掘場に降り立った。床が、掘削機の音で震えている。" }]
     },
     {
@@ -64,7 +64,7 @@
       "map": { "style": "outdoor", "theme": "ice", "air": false, "water": true, "hazard": { "name": "氷の割れ目", "damage": 8 } },
       "shop": ["oxygen", "medpack"],
       "spots": ["観測坑", "割れた氷丘", "海への縦穴"],
-      "people": [{ "id": "sh_europa_listener", "glyph": "人", "kind": "npc", "scene": "sh_europa_listener" }],
+      "people": [{ "id": "sh_europa_listener", "kind": "npc", "look": { "kind": "human", "outfit": "coat", "hair": "long" }, "scene": "sh_europa_listener" }],
       "arrival": [{ "t": "エウロパの氷原に降り立った。空の半分を、木星が占めている。" }]
     },
     {
@@ -77,7 +77,7 @@
       "map": { "style": "outdoor", "theme": "cloud", "air": false, "water": true, "hazard": { "name": "メタンの雨", "damage": 6 } },
       "shop": ["fuel", "oxygen"],
       "spots": ["湖畔の灯台", "沈んだ探査機", "霧の丘"],
-      "people": [{ "id": "sh_titan_painter", "glyph": "人", "kind": "npc", "scene": "sh_titan_painter" }],
+      "people": [{ "id": "sh_titan_painter", "kind": "npc", "look": { "kind": "human", "outfit": "plain", "hair": "tied" }, "scene": "sh_titan_painter" }],
       "arrival": [{ "t": "タイタンの湖に降り立った。橙色の霧の向こうに、黒い湖が光る。" }]
     },
     {
@@ -89,7 +89,7 @@
       "look": { "color": "#6a7a6a", "accent": "#c8b87a" },
       "map": { "style": "outdoor", "theme": "dead", "air": false, "water": true, "hazard": { "name": "熱い嵐", "damage": 8 } },
       "spots": ["崩れた図書館", "干上がった港", "丘の上の記念碑"],
-      "people": [{ "id": "sh_earth_sign", "glyph": "標", "kind": "thing", "scene": "sh_earth_sign" }],
+      "people": [{ "id": "sh_earth_sign", "icon": "sign", "kind": "thing", "scene": "sh_earth_sign" }],
       "stopover": false,
       "arrival": [{ "t": "地球に降り立った。灰色の空の下に、崩れた街が続いている。" }]
     }

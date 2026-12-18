@@ -4,6 +4,7 @@ import { EMPTY_RECORDS } from '../src/engine/records'
 import type { Action, RunState } from '../src/engine/state'
 import type { UiActions, UiContext, UiState } from '../src/ui/app'
 import { FRESH_PAGER } from '../src/ui/appState'
+import { shotsFor } from '../src/ui/cinema'
 import { handleKey } from '../src/ui/keys'
 import { renderScreen } from '../src/ui/render'
 import { fixtureData, startRun } from './fixture'
@@ -41,6 +42,8 @@ function state(patch: Partial<UiState>): UiState {
     confirm: null,
     notice: null,
     wholeMap: false,
+    facing: 'down',
+    cinema: [],
     ...FRESH_PAGER,
     ...patch,
   }
@@ -71,8 +74,18 @@ describe('画面', () => {
     expect(root.textContent).toContain('第3版')
   })
 
+  it('名前の次に、主人公の服装を4つから選ぶ。前に選んだ服装にカーソルを置く', () => {
+    const { root, calls } = render({ screen: 'outfit', pending: { name: 'ソラ', seed: 1, job: 'pilot', outfit: 'jacket' } })
+    const options = root.querySelectorAll<HTMLButtonElement>('.outfit-option')
+    expect([...options].map((b) => b.querySelector('.item-name')?.textContent)).toEqual(['宇宙服', '作業着', 'フライトジャケット', 'コート'])
+    expect(options[2]?.getAttribute('aria-pressed')).toBe('true')
+    expect(options[0]?.querySelector('canvas')).not.toBeNull()
+    options[1]?.click()
+    expect(calls).toContain('pickOutfit:overalls')
+  })
+
   it('職業を明かし、合う依頼を選べる', () => {
-    const { root, calls } = render({ screen: 'job', pending: { name: 'ソラ', seed: 1, job: 'pilot' } })
+    const { root, calls } = render({ screen: 'job', pending: { name: 'ソラ', seed: 1, job: 'pilot', outfit: 'suit' } })
     expect(root.querySelector('.job-name')?.textContent).toBe('操縦士')
     expect(root.textContent).toContain('燃料+10')
     expect(root.querySelectorAll('.offer')).toHaveLength(1)
@@ -133,6 +146,22 @@ describe('画面', () => {
     expect(onGround.querySelector('.walk-pad')).not.toBeNull()
   })
 
+  it('演出の間は、地図や場面の代わりに演出を映し、クリックかキーで飛ばせる', () => {
+    const run = startRun(data)
+    const [shot] = shotsFor(run, { ...run, landed: false, mode: { kind: 'route' } }, data)
+    if (!shot) throw new Error('no shot')
+    const { root, calls } = render({ run, cinema: [shot] })
+    expect(root.querySelector('.cinema-caption')?.textContent).toContain('飛び立つ')
+    expect(root.querySelector('.ground-canvas')).toBeNull()
+    ;(root.querySelector('.cinema') as HTMLElement).click()
+    expect(calls).toContain('endShot:')
+    const keyed = recorder()
+    expect(handleKey(new KeyboardEvent('keydown', { key: 'ArrowRight' }), { state: state({ run, cinema: [shot] }), data, actions: keyed.actions, hasSave: false })).toBe(true)
+    expect(keyed.calls).toEqual([])
+    handleKey(new KeyboardEvent('keydown', { key: 'Enter' }), { state: state({ run, cinema: [shot] }), data, actions: keyed.actions, hasSave: false })
+    expect(keyed.calls).toEqual(['endShot:'])
+  })
+
   it('航海日誌に、記した項目を新しい順に出す', () => {
     const run = { ...startRun(data), notes: ['note_world', 'note_alpha'] }
     const { root, calls } = render({ run, journalOpen: true })
@@ -140,6 +169,28 @@ describe('画面', () => {
     expect(titles).toEqual(['アルファ', '世界'])
     click(root, '閉じる')
     expect(calls).toContain('toggleJournal:')
+  })
+
+  it('航海日誌の星図には、今回の旅で訪れた所だけを描く', () => {
+    const run = startRun(data)
+    const { root } = render({ run, journalOpen: true })
+    click(root, '星図')
+    const pane = [...root.querySelectorAll<HTMLElement>('.tab-pane')].find((p) => !p.hidden)
+    expect(pane?.querySelectorAll('.chart-system')).toHaveLength(1)
+    expect(pane?.textContent).toContain('a_portの地')
+    expect(pane?.textContent).toContain('恒星から1番目の軌道')
+    expect(pane?.textContent).not.toContain('b_baseの地')
+    expect(pane?.textContent).not.toContain('？')
+  })
+
+  it('記録の星図は、まだ訪れていない所を名前を伏せた影で出す', () => {
+    const records = { ...EMPTY_RECORDS, runs: 1, systems: ['alpha'], places: ['a_port'] }
+    const { root } = render({ screen: 'records', records })
+    expect(root.querySelectorAll('.chart-system')).toHaveLength(2)
+    expect(root.querySelectorAll('.chart-system.unknown')).toHaveLength(1)
+    expect(root.textContent).toContain('a_portの地')
+    expect(root.textContent).not.toContain('a_rockの地')
+    expect(root.textContent).not.toContain('b_baseの地')
   })
 
   it('記録の画面に、依頼・道中の出来事・星系を出す', () => {

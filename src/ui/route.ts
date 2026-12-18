@@ -1,3 +1,4 @@
+import { systemLabel } from '../engine/names'
 import type { GameData } from '../data/schema'
 import { formatDays } from '../engine/clock'
 import { leaveBlock, nodePlace, travelOptions, type TravelOption } from '../engine/travel'
@@ -18,7 +19,7 @@ export function legText(option: TravelOption): string {
 
 function tags(option: TravelOption, data: GameData): string {
   const system = data.systems[option.node.system]?.name ?? ''
-  const where = option.leg.jump ? `${system}星系へ ${option.leg.ly}光年` : `${system}星系`
+  const where = option.leg.jump ? `${systemLabel(system)}へ ${option.leg.ly}光年` : systemLabel(system)
   const marks = [option.node.stop ? '目的地' : null, option.node.event ? '寄り道' : null].filter(Boolean)
   return [where, KIND_NAMES[option.node.kind] ?? '', ...marks].filter((t) => t !== '').join('・')
 }
@@ -49,7 +50,7 @@ function optionRow(ctx: UiContext, option: TravelOption, index: number): HTMLEle
 function header(run: RunState, data: GameData): HTMLElement {
   const place = nodePlace(run, data)
   const system = place ? data.systems[place.system] : undefined
-  return h('p', { class: 'route-here' }, `${system?.name ?? ''}星系　${place?.name ?? ''}の軌道上`)
+  return h('p', { class: 'route-here' }, `${systemLabel(system?.name ?? '')}　${place?.name ?? ''}の軌道上`)
 }
 
 /** 航路図：次の寄港地を選ぶ。まだ出られない時は、その理由と「降りる」だけを出す。 */

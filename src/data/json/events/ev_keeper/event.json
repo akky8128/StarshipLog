@@ -1,7 +1,7 @@
 {
   "id": "ev_keeper",
   "name": "灯台守",
-  "glyph": "灯",
+  "icon": "lighthouse",
   "where": { "places": ["lux_lighthouse"] },
   "scene": "ev_keeper_count",
   "cast": [
@@ -9,7 +9,7 @@
       "id": "ev_keeper_olga",
       "name": "オルガ",
       "role": "ルクスの灯台守",
-      "look": { "kind": "human", "color": "#fff3c4" },
+      "look": { "kind": "human", "color": "#fff3c4", "outfit": "coat", "hair": "tied", "age": "elder" },
       "epilogue": [
         { "t": "オルガの残した小さな灯は、今もルクスの陰で瞬いている。", "when": { "resolved": "ev_keeper", "is": "ev_keeper_kept" } },
         { "t": "オルガは閉鎖の知らせを破り捨て、今も灯室で数を数えている。", "when": { "resolved": "ev_keeper", "is": "ev_keeper_answer" } },
@@ -21,7 +21,7 @@
       "id": "ev_keeper_iori",
       "name": "イオリ",
       "role": "帰らない船の操縦士",
-      "look": { "kind": "human", "color": "#7fa3c0" },
+      "look": { "kind": "human", "color": "#7fa3c0", "outfit": "jacket", "hair": "short" },
       "epilogue": [{ "t": "イオリの船は、ルクスの灯をたどって帰ってきたという。" }]
     }
   ],

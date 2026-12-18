@@ -750,3 +750,120 @@ p {
     animation: none;
   }
 }
+
+/* 主人公の服装を選ぶ画面 */
+.outfit-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.btn.outfit-option {
+  display: block;
+  width: 100%;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.outfit-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.outfit-option.chosen {
+  border-color: #ffd84a;
+}
+
+.outfit-art {
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+
+.outfit-option .list-desc {
+  font-size: 0.8em;
+}
+
+/* 離陸・移動・着陸の演出 */
+.cinema {
+  min-height: var(--stage-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  cursor: pointer;
+}
+
+.cinema-canvas {
+  display: block;
+  image-rendering: pixelated;
+  background: #05070d;
+}
+
+.cinema-caption {
+  margin: 0;
+  color: #ffe9a0;
+  letter-spacing: 0.1em;
+}
+
+/* 星図と軌道図 */
+.tab-list {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.tab[aria-selected='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tabs {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tab-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tab-pane[hidden] {
+  display: none;
+}
+
+.chart-canvas {
+  display: block;
+  margin: 6px auto;
+  image-rendering: pixelated;
+  background: #05070d;
+}
+
+.chart-system h3 {
+  font-weight: normal;
+  font-size: 1rem;
+  color: var(--accent);
+  margin: 12px 0 2px;
+}
+
+.chart-system.unknown h3 {
+  color: #5a6480;
+}
+
+.chart-ly {
+  color: #9aa4c0;
+  font-size: 0.85rem;
+}
+
+.chart-places {
+  margin-top: 0;
+}

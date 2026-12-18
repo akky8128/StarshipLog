@@ -25,7 +25,7 @@
       "map": { "style": "indoor", "theme": "ship", "air": true },
       "shop": ["fuel", "oxygen", "medpack"],
       "spots": ["観測窓", "計算室", "閉ざされた区画"],
-      "people": [{ "id": "sh_erebus_timekeeper", "glyph": "人", "kind": "npc", "scene": "sh_erebus_timekeeper" }],
+      "people": [{ "id": "sh_erebus_timekeeper", "kind": "npc", "look": { "kind": "human", "outfit": "coat", "age": "elder" }, "scene": "sh_erebus_timekeeper" }],
       "timeWarp": { "homeDays": 2922, "text": "円盤観測所に降り立った。井戸の縁では時が遅れる。故郷では、この間に8年が過ぎる。" }
     },
     {
@@ -37,7 +37,7 @@
       "look": { "color": "#5a4e44", "accent": "#e0b040" },
       "map": { "style": "indoor", "theme": "wreck", "air": false, "hazard": { "name": "漏電", "damage": 7 } },
       "spots": ["裂けた艦橋", "冷えた機関室", "積荷の山"],
-      "people": [{ "id": "sh_erebus_plate", "glyph": "銘", "kind": "thing", "scene": "sh_erebus_plate" }],
+      "people": [{ "id": "sh_erebus_plate", "icon": "plate", "kind": "thing", "scene": "sh_erebus_plate" }],
       "arrival": [{ "t": "船の墓場に降り立った。誰のものとも知れない船が、いくつも重なり合っている。" }]
     }
   ]

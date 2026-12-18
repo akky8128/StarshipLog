@@ -1,6 +1,8 @@
 import type { GameData } from '../data/schema'
+import { starChart } from '../engine/chart'
 import type { Records } from '../engine/records'
 import type { UiContext } from './app'
+import { renderCharts } from './chartView'
 import { button, h, windowBox } from './dom'
 
 const UNKNOWN = '？？？'
@@ -49,17 +51,9 @@ function eventSection(data: GameData, records: Records): HTMLElement | null {
   )
 }
 
+/** これまでのすべての旅で訪れた所の図。まだ訪れていない所は影にして、名前を伏せる */
 function systemSection(data: GameData, records: Records): HTMLElement {
-  return section(
-    '訪れた星系',
-    h(
-      'ul',
-      { class: 'record-list columns' },
-      Object.values(data.systems).map((s) =>
-        records.systems.includes(s.id) ? h('li', {}, h('strong', {}, s.name), h('div', { class: 'list-desc' }, s.desc)) : h('li', { class: 'unknown' }, UNKNOWN),
-      ),
-    ),
-  )
+  return section('星図', renderCharts(data, starChart(data, records, true), null))
 }
 
 function recentSection(data: GameData, records: Records): HTMLElement | null {

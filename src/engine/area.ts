@@ -1,5 +1,5 @@
 import type { GameData, PlaceInfo } from '../data/gameData'
-import type { Condition, PlaceKind, Point } from '../data/schema'
+import type { Condition, Look, PlaceKind, Point } from '../data/schema'
 import type { SlotId } from '../data/schemaStory'
 import { generateArea } from './mapgen'
 import { deriveSeed } from './rng'
@@ -13,10 +13,13 @@ export interface AreaObject {
   readonly id: string
   readonly x: number
   readonly y: number
-  readonly glyph: string
+  /** 物の絵（物・物語の場所のとき） */
+  readonly icon?: string
   readonly kind: AreaObjectKind
   readonly scene: string | null
   readonly when?: Condition
+  /** 人の姿（書かれていれば） */
+  readonly look?: Look
 }
 
 /** 地図の中の目印になる場所（物語やイベントの場所を置く） */

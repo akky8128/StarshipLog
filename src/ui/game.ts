@@ -10,6 +10,7 @@ import { renderControls } from './controls'
 import { byInput } from './device'
 import { button, h, windowBox } from './dom'
 import { groundCanvas } from './art/ground'
+import { renderCinema } from './cinemaView'
 import { renderEnding } from './ending'
 import { renderJournal } from './journal'
 import { renderInventory, renderScene, renderShop } from './overlays'
@@ -75,6 +76,7 @@ function renderMap(ctx: UiContext, run: RunState): HTMLElement {
   toggle.hidden = true
   const canvas = groundCanvas(run, ctx.data, {
     wantWhole: ctx.state.wholeMap,
+    facing: ctx.state.facing,
     onTap: (cell) => ctx.actions.walkTo(cell),
     onChoice: (choice) => {
       toggle.hidden = !choice.canToggle
@@ -86,8 +88,8 @@ function renderMap(ctx: UiContext, run: RunState): HTMLElement {
 
 const HINTS: Readonly<Record<string, [string, string]>> = {
   explore: [
-    '矢印キーで歩く。人や物にぶつかると、話す・調べる。光る枠の場所が物語の続き。船に戻ると酸素を補給し、出航できる。',
-    '十字ボタンか、地図をタップして歩く。人や物をタップすると、話す・調べる。光る枠の場所が物語の続き。',
+    '矢印キーで歩く。人や物にぶつかると、話す・調べる。「！」の浮かぶ場所が物語の続き。船に戻ると酸素を補給し、出航できる。',
+    '十字ボタンか、地図をタップして歩く。人や物をタップすると、話す・調べる。「！」の浮かぶ場所が物語の続き。',
   ],
   route: [
     '数字キーか行き先のボタンで、次の寄港地へ。燃料と、かかる時間を見比べて。L で降りる、M で船内へ。',
@@ -121,12 +123,15 @@ export function renderGame(ctx: UiContext): HTMLElement {
   const run = ctx.state.run
   if (!run) return h('div', { class: 'screen' }, button('タイトルへ', () => ctx.actions.backToTitle()))
   const free = isFree(run)
-  const overlayKind = free && ctx.state.journalOpen ? 'journal' : free && ctx.state.inventoryOpen ? 'inventory' : run.mode.kind
+  const shot = ctx.state.cinema[0]
+  const overlayKind = shot ? 'cinema' : free && ctx.state.journalOpen ? 'journal' : free && ctx.state.inventoryOpen ? 'inventory' : run.mode.kind
+  // 演出の間は、地図・航路図と場面の代わりに演出だけを映す
+  const stage = shot ? [renderCinema(ctx, shot)] : [run.landed ? renderMap(ctx, run) : renderRoute(ctx, run), renderOverlay(ctx, run)]
   return h(
     'div',
     { class: `screen game-screen mode-${overlayKind} ${run.landed ? 'on-ground' : 'in-space'}` },
     renderStatus(run, ctx.data),
-    h('div', { class: 'stage' }, run.landed ? renderMap(ctx, run) : renderRoute(ctx, run), renderOverlay(ctx, run)),
+    h('div', { class: 'stage' }, ...stage),
     renderMessage(run, ctx.state.notice),
     renderControls(ctx, run),
   )

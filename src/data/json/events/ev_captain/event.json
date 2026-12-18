@@ -1,7 +1,7 @@
 {
   "id": "ev_captain",
   "name": "老船長の最後の荷",
-  "glyph": "長",
+  "icon": "ev_captain_halva",
   "where": { "kinds": ["station"] },
   "scene": "ev_captain_start",
   "cast": [
@@ -9,7 +9,7 @@
       "id": "ev_captain_halva",
       "name": "ハルヴァ",
       "role": "引退する救助船の船長",
-      "look": { "kind": "human", "color": "#e6e2d6" },
+      "look": { "kind": "human", "color": "#e6e2d6", "outfit": "jacket", "age": "elder" },
       "epilogue": [
         { "t": "ハルヴァは船を降り、トビの整備場で毎朝お茶をいれている。", "when": { "resolved": "ev_captain", "is": "ev_captain_found" } },
         { "t": "ハルヴァは今も桟橋で、行き交う船の名を数えている。", "when": { "resolved": "ev_captain", "is": "ev_captain_entrusted" } },
@@ -21,7 +21,7 @@
       "id": "ev_captain_tobi",
       "name": "トビ",
       "role": "駅の若い整備士",
-      "look": { "kind": "human", "color": "#d9822b" },
+      "look": { "kind": "human", "color": "#d9822b", "outfit": "overalls" },
       "epilogue": [
         { "t": "トビはハルヴァの船を直し、救助船としてふたたび飛ばしている。", "when": { "resolved": "ev_captain", "is": "ev_captain_found" } },
         { "t": "トビは今も、あの駅の桟橋で古い船の声を聞いている。" }

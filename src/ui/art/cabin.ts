@@ -1,4 +1,4 @@
-import type { LookKind } from '../../engine/recall'
+import type { Look, Outfit } from '../../data/schema'
 import { shade, type Painter } from './paint'
 import { drawFigure, drawPlayer } from './people'
 import { stars } from './sky'
@@ -9,8 +9,7 @@ export const CABIN_H = 56
 /** 船内に座る仲間（居なければ null） */
 export interface CabinCrew {
   readonly id: string
-  readonly look: LookKind
-  readonly color: string | null
+  readonly look: Look | null
 }
 
 const WALL = '#1c2430'
@@ -35,7 +34,7 @@ function seat(p: Painter, x: number): void {
 }
 
 /** 船内の一枚絵。窓の外は星空、操縦席に自分、隣に仲間。 */
-export function drawCabin(p: Painter, crew: CabinCrew | null, seed: number, frame: number): void {
+export function drawCabin(p: Painter, crew: CabinCrew | null, seed: number, frame: number, outfit: Outfit = 'suit'): void {
   p.rect(0, 0, CABIN_W, CABIN_H, WALL)
   for (let x = 0; x < CABIN_W; x += 20) p.rect(x, 0, 1, 48, shade(WALL, 0.6))
   p.rect(0, 2, CABIN_W, 1, shade(WALL, 1.5))
@@ -50,8 +49,8 @@ export function drawCabin(p: Painter, crew: CabinCrew | null, seed: number, fram
   console_(p, frame)
   seat(p, 22)
   seat(p, 128)
-  drawPlayer(p, 21, 36)
-  if (crew) drawFigure(p, 127, 36, crew.id, crew.look, crew.color)
+  drawPlayer(p, 21, 36, outfit)
+  if (crew) drawFigure(p, 127, 36, crew.id, crew.look)
   // 天井の明かり
   p.rect(18, 0, 14, 2, frame % 6 === 0 ? '#c8b060' : '#ffe9a0')
   p.rect(128, 0, 14, 2, '#ffe9a0')

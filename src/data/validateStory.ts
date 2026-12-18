@@ -1,5 +1,5 @@
 import { fits, freePool, freeSpecs, layerCap } from '../engine/route'
-import { flattenEffects, type Cast } from './schema'
+import { flattenEffects, SITE_ICONS, type Cast } from './schema'
 import type { FixedStop, FreeStops, GameEvent, Scenario } from './schemaStory'
 import { checkCondition, checkSceneRef, checkSegments, checkVariants, LABEL_LIMIT, type Ctx } from './validateRefs'
 import { checkPage } from './validateText'
@@ -84,7 +84,8 @@ function checkBeats(scenario: Scenario, c: Ctx, at: string): void {
     ;(Array.isArray(b.chapter) ? b.chapter : [b.chapter]).forEach((ch) => {
       if (!chapters.has(ch)) c.out.push(`${where}: 存在しない章 ${ch}`)
     })
-    if (!b.auto && b.glyph === undefined) c.out.push(`${where}: 地図に置く場面には glyph（目印の1文字）が要ります`)
+    if (!b.auto && b.icon === undefined) c.out.push(`${where}: 地図に置く場面には icon（置く物の絵）が要ります`)
+    if (b.icon !== undefined) checkIcon(b.icon, scenario.cast, c, where)
     checkSceneRef(b.scene, c, where)
     checkCondition(b.when, c, where)
   })
@@ -131,6 +132,14 @@ export function checkScenario(scenario: Scenario, c: Ctx): void {
   scenario.endings.forEach((e) => checkSegments(e.text, c, `${at} 結末 ${e.id}`))
 }
 
+const ICONS: ReadonlySet<string> = new Set(SITE_ICONS)
+
+/** 地図に置く物の絵は、決まった絵か、その物語の登場人物（その人の姿で立つ） */
+function checkIcon(icon: string, cast: readonly Cast[] | undefined, c: Ctx, at: string): void {
+  if (ICONS.has(icon) || (cast ?? []).some((p) => p.id === icon)) return
+  c.out.push(`${at}: 地図に置く絵 ${icon} がありません（SITE_ICONS の名前か、登場人物の ID を書いてください）`)
+}
+
 export function checkEvent(event: GameEvent, c: Ctx): void {
   const at = `イベント ${event.id}`
   const { data, out } = c
@@ -145,6 +154,7 @@ export function checkEvent(event: GameEvent, c: Ctx): void {
   checkSceneRef(event.scene, c, `${at} 入口の場面`)
   checkCondition(event.when, c, at)
   checkCast(event.cast, c, at)
+  checkIcon(event.icon, event.cast, c, at)
   const used = new Set(
     Object.values(data.scenes)
       .filter((s) => s.id.startsWith(`${event.id}_`))

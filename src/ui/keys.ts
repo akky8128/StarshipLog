@@ -135,6 +135,12 @@ export function handleKey(event: KeyboardEvent, ctx: UiContext): boolean {
   const { state } = ctx
   const run = state.run
   if (state.screen !== 'game' || !run || isTyping(event) || event.metaKey || event.ctrlKey || event.altKey) return false
+  // 演出の間は Enter・スペース・Esc で飛ばす。ほかのキーでは何もしない（歩き出したりしない）
+  const shot = state.cinema[0]
+  if (shot) {
+    if (event.key === 'Enter' || event.key === ' ' || event.key === 'Escape') ctx.actions.endShot(shot)
+    return true
+  }
   if (state.inventoryOpen || state.journalOpen) {
     if (event.key === 'Escape' || event.key === 'i' || event.key === 'j') {
       ctx.actions.toggleInventory(false)

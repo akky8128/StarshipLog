@@ -1,4 +1,4 @@
-import { CAST_LOOKS, type Cast, type GameData } from '../data/schema'
+import { CAST_LOOKS, type Cast, type GameData, type Look } from '../data/schema'
 import { buildContext, fill, renderPages } from './text'
 import type { LogEntry, RunState } from './state'
 
@@ -52,8 +52,8 @@ export function recallCards(run: RunState, data: GameData): RecallCard[] {
 }
 
 /** 船内の絵に座る同乗者（aboard の人物）。まだ出会っていないか、去っていれば null。 */
-export function shipmate(run: RunState, data: GameData): { id: string; look: LookKind; color: string | null } | null {
+export function shipmate(run: RunState, data: GameData): { id: string; look: Look | null } | null {
   const mate = (data.scenarios[run.setup.scenario]?.cast ?? []).find((c) => c.aboard && run.met.includes(c.id) && !run.left.includes(c.id))
   if (!mate) return null
-  return { id: mate.id, look: mate.look?.kind ?? 'human', color: mate.look?.color ?? null }
+  return { id: mate.id, look: mate.look ?? null }
 }

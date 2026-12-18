@@ -1,3 +1,4 @@
+import type { Outfit } from '../../data/schema'
 import type { LogPlace } from '../../engine/state'
 import { drawCabin } from './cabin'
 import { noise, shade, type Painter } from './paint'
@@ -14,7 +15,7 @@ export interface Look {
 
 const DEFAULT_LOOK: Look = { color: '#6b6b80', accent: '#e0e0ff' }
 
-function planet(p: Painter, look: Look, seed: number, frame: number): void {
+function planet(p: Painter, look: Look, seed: number, frame: number, outfit: Outfit): void {
   stars(p, 0, 0, VIGNETTE_W, VIGNETTE_H, seed, frame)
   sphere(p, 88, 14, 10, look.accent, look.color)
   // 地平線と山の影
@@ -24,7 +25,7 @@ function planet(p: Painter, look: Look, seed: number, frame: number): void {
     p.rect(x, 44, 1, VIGNETTE_H - 44, shade(look.color, 0.55))
   }
   p.rect(0, 44, VIGNETTE_W, 1, shade(look.color, 0.8))
-  drawPlayer(p, 30, 33)
+  drawPlayer(p, 30, 33, outfit, 'right', 0)
 }
 
 function station(p: Painter, look: Look, seed: number, frame: number): void {
@@ -72,14 +73,14 @@ function wreck(p: Painter, look: Look, seed: number, frame: number): void {
 }
 
 /** 回想の1枚に添える、その時いた場所の小さな絵 */
-export function drawVignette(p: Painter, place: LogPlace | null, look: Look | null, seed: number, frame: number): void {
+export function drawVignette(p: Painter, place: LogPlace | null, look: Look | null, seed: number, frame: number, outfit: Outfit = 'suit'): void {
   const l = look ?? DEFAULT_LOOK
-  if (place === 'planet') return planet(p, l, seed, frame)
+  if (place === 'planet') return planet(p, l, seed, frame, outfit)
   if (place === 'station') return station(p, l, seed, frame)
   if (place === 'wreck') return wreck(p, l, seed, frame)
   if (place === 'space') {
     // 船内の絵（キャンバスは船内の幅で作る）
-    drawCabin(p, null, seed, frame)
+    drawCabin(p, null, seed, frame, outfit)
     return
   }
   stars(p, 0, 0, VIGNETTE_W, VIGNETTE_H, seed, frame)

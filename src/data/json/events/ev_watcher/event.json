@@ -1,7 +1,7 @@
 {
   "id": "ev_watcher",
   "name": "井戸の縁の観測者",
-  "glyph": "観",
+  "icon": "telescope",
   "where": { "places": ["erebus_observatory"] },
   "scene": "ev_watcher_meet",
   "cast": [
@@ -9,7 +9,7 @@
       "id": "ev_watcher_sera",
       "name": "セラ",
       "role": "井戸の縁の観測者",
-      "look": { "kind": "human", "color": "#ffb347" },
+      "look": { "kind": "human", "color": "#ffb347", "outfit": "coat", "hair": "long" },
       "epilogue": [
         { "t": "セラは井戸を出て、八十年後の世界を歩いている。", "when": { "resolved": "ev_watcher", "is": "ev_watcher_out" } },
         { "t": "セラは井戸の縁で、遠い星からの返事を受け取ったという。", "when": { "resolved": "ev_watcher", "is": "ev_watcher_reply" } },
@@ -21,7 +21,7 @@
       "id": "ev_watcher_lisa",
       "name": "リサ",
       "role": "遠い星へ渡った娘",
-      "look": { "kind": "human", "color": "#9fd8c8" },
+      "look": { "kind": "human", "color": "#9fd8c8", "hair": "long" },
       "epilogue": [{ "t": "リサの便りは、遠い星の町の古い記録にも残っている。" }]
     }
   ],
